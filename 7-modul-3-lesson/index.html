@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+
+<html lang="uz">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Camera bilan ishlash — Dars 4</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&amp;family=Fira+Code:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet"/>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cyanBrand: '#19d4e5',
+            deep: '#0f172a',
+            ink: '#082032',
+            slateGlow: '#132238',
+            neon: '#00e5ff',
+            violetSoft: '#7c3aed',
+            pinkSoft: '#ec4899'
+          },
+          boxShadow: {
+            glow: '0 0 40px rgba(25,212,229,.30)',
+            soft: '0 20px 60px rgba(15,23,42,.12)',
+            card: '0 22px 60px rgba(2,6,23,.18)'
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body { font-family: 'Montserrat', sans-serif; overflow: hidden; background: #edf3f7; }
+    .font-mono { font-family: 'Fira Code', monospace; }
+    .slider-window { width: 100%; height: calc(100vh - 82px); overflow: hidden; position: relative; }
+    .slides-wrapper { display: flex; width: 100%; height: 100%; transition: transform .75s cubic-bezier(.65,0,.35,1); will-change: transform; }
+    .slide { min-width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; padding: 2rem 1.1rem 3rem; }
+    .slide-inner { max-width: 1180px; margin: 0 auto; }
+    .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(15,23,42,.18); border-radius: 999px; }
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(15,23,42,.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15,23,42,.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .diamond-bg {
+      background-image: linear-gradient(45deg, rgba(8,32,50,.1) 1px, transparent 1px), linear-gradient(-45deg, rgba(8,32,50,.1) 1px, transparent 1px);
+      background-size: 42px 42px;
+      background-position: center;
+    }
+    @keyframes floatY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+    @keyframes pulseGlow { 0%,100% { box-shadow: 0 0 0 rgba(25,212,229,0); } 50% { box-shadow: 0 0 36px rgba(25,212,229,.35); } }
+    @keyframes pulseRing { 0% { transform: scale(.9); opacity: .55; } 100% { transform: scale(1.2); opacity: 0; } }
+    @keyframes dataFlow { 0% { transform: translateX(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(180px); opacity: 0; } }
+    @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+    @keyframes drawLine { from { width: 0; } to { width: 100%; } }
+    .animate-float { animation: floatY 3.2s ease-in-out infinite; }
+    .animate-glow { animation: pulseGlow 2.8s ease-in-out infinite; }
+    .animate-data { animation: dataFlow 2.2s linear infinite; }
+    .animate-draw { animation: drawLine 2.2s ease-in-out infinite alternate; }
+    .shimmer {
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.42) 50%, rgba(255,255,255,0) 100%);
+      background-size: 200% 100%;
+      animation: shimmer 2.8s linear infinite;
+    }
+    .glass { backdrop-filter: blur(12px); background: rgba(255,255,255,.82); }
+    .code { background: #0b1220; color: #d1d5db; }
+    .reveal { opacity: 0; transform: translateY(24px); transition: all .65s ease; }
+    .reveal.active { opacity: 1; transform: translateY(0); }
+    .code-card { position: relative; border-radius: 1.5rem; overflow: hidden; border: 1px solid rgba(148,163,184,.18); background: linear-gradient(180deg, #0b1220 0%, #111827 100%); box-shadow: 0 20px 60px rgba(2,6,23,.28); }
+    .code-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .9rem 1rem; border-bottom: 1px solid rgba(148,163,184,.16); background: rgba(255,255,255,.03); }
+    .code-meta { display: flex; align-items: center; gap: .8rem; color: #93c5fd; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; font-weight: 800; }
+    .code-dots { display: flex; gap: .38rem; }
+    .code-dots span { width: .72rem; height: .72rem; border-radius: 999px; display: inline-block; }
+    .code-dots span:nth-child(1){ background:#fb7185; }
+    .code-dots span:nth-child(2){ background:#fbbf24; }
+    .code-dots span:nth-child(3){ background:#4ade80; }
+    .copy-btn { display: inline-flex; align-items: center; gap: .45rem; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06); color: #e2e8f0; padding: .52rem .85rem; border-radius: .9rem; font-size: .78rem; font-weight: 700; cursor: pointer; transition: all .2s ease; }
+    .copy-btn:hover { transform: translateY(-1px); background: rgba(255,255,255,.12); }
+    .copy-btn.copied { color: #86efac; border-color: rgba(134,239,172,.35); }
+    .code-card pre { margin: 0; padding: 1.25rem 1.1rem 1.35rem; overflow-x: auto; }
+    .mini-window { border-radius: 24px; background: #060b16; border: 1px solid rgba(148,163,184,.18); box-shadow: 0 25px 60px rgba(2,6,23,.32); overflow: hidden; }
+    .mini-top { padding: 14px 18px; border-bottom: 1px solid rgba(255,255,255,.08); display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,.03); }
+    .shape-stage { position: relative; border-radius: 24px; background: #000; min-height: 280px; overflow: hidden; }
+    .shape-stage .point { position: absolute; width: 14px; height: 14px; border-radius: 999px; background: #fff; box-shadow: 0 0 16px rgba(255,255,255,.55); }
+    .pulse-ring { position: absolute; inset: -8px; border-radius: 999px; border: 2px solid rgba(255,255,255,.45); animation: pulseRing 1.7s infinite; }
+    .hero-card { transform: rotate(-2deg); }
+    .slide { scroll-behavior: smooth; overscroll-behavior: contain; }
+    .slide.needs-scroll { overflow-y: auto !important; }
+    .slide.needs-scroll .slide-inner { min-height: auto !important; }
+    .task-shell { position: relative; overflow: hidden; }
+    .task-shell::before { content:""; position:absolute; inset:0; background:
+      radial-gradient(circle at top left, rgba(25,212,229,.18), transparent 28%),
+      radial-gradient(circle at bottom right, rgba(124,58,237,.16), transparent 26%);
+      pointer-events:none; }
+    .task-panel { border-radius: 2rem; border: 1px solid rgba(148,163,184,.18); box-shadow: 0 24px 60px rgba(15,23,42,.10); }
+    .task-chip { display:inline-flex; align-items:center; gap:.55rem; padding:.55rem 1rem; border-radius:999px; font-weight:900; letter-spacing:.14em; text-transform:uppercase; font-size:.76rem; }
+    .task-step { position:relative; border-radius:1.6rem; padding:1.2rem 1.2rem 1.2rem 4.3rem; }
+    .task-step-num { position:absolute; left:1rem; top:1rem; width:2.5rem; height:2.5rem; border-radius:1rem; display:flex; align-items:center; justify-content:center; font-weight:900; }
+    .upload-preview { position:relative; overflow:hidden; border-radius:1.8rem; min-height:320px; }
+    .upload-preview::before { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,.05)); pointer-events:none; }
+  </style>
+</head>
+<body class="text-deep">
+<header class="h-[82px] glass border-b border-slate-200 flex items-center justify-between px-5 md:px-10 relative z-20">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-full bg-cyanBrand flex items-center justify-center shadow-glow">
+<div class="w-7 h-4 rounded-full bg-deep flex items-center justify-center text-[8px] text-cyanBrand font-black">&gt;_</div>
+</div>
+<div class="leading-none">
+<div class="font-black text-xl tracking-tight text-ink">PDP</div>
+<div class="font-bold text-sm text-cyanBrand">Junior</div>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<button class="w-10 h-10 rounded-full border border-slate-300 bg-white text-slate-500 hover:text-cyanBrand hover:border-cyanBrand transition" id="prevBtn"><i class="fa-solid fa-chevron-left"></i></button>
+<div class="px-4 py-2 rounded-full bg-slate-100 text-slate-600 font-mono font-bold text-sm" id="counter">1 / 11</div>
+<button class="w-10 h-10 rounded-full bg-cyanBrand text-white shadow-glow hover:scale-105 transition" id="nextBtn"><i class="fa-solid fa-chevron-right"></i></button>
+</div>
+</header>
+<main class="slider-window" id="touchArea">
+<div class="slides-wrapper" id="slidesWrapper">
+<section class="slide bg-slate-950 text-white relative custom-scrollbar diamond-bg">
+<div class="absolute top-10 left-8 md:left-16 w-72 h-72 bg-cyanBrand/25 blur-3xl rounded-full animate-float"></div>
+<div class="absolute bottom-10 right-10 w-80 h-80 bg-violetSoft/20 blur-3xl rounded-full animate-float" style="animation-delay:1.2s"></div>
+<div class="slide-inner min-h-full flex items-center justify-center relative z-10">
+<div class="max-w-5xl text-center">
+<div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-cyanBrand/15 border border-cyanBrand/30 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs md:text-sm mb-6">
+<i class="fa-solid fa-camera"></i> Dars 4
+</div>
+<div class="flex items-center justify-center gap-5 md:gap-8 mb-8 flex-wrap">
+<div class="w-24 h-24 rounded-[2rem] bg-white/10 border border-white/15 flex items-center justify-center animate-glow"><i class="fa-solid fa-video text-5xl text-cyanBrand"></i></div>
+<div class="w-24 h-24 rounded-full bg-white/10 border border-white/15 flex items-center justify-center animate-glow"><i class="fa-solid fa-face-viewfinder text-5xl text-pinkSoft"></i></div>
+<div class="w-28 h-20 rounded-[2rem] bg-white/10 border border-white/15 flex items-center justify-center animate-glow"><i class="fa-solid fa-font text-5xl text-violetSoft"></i></div>
+</div>
+<div class="bg-cyanBrand text-slate-950 rounded-[2.4rem] px-8 py-10 shadow-glow hero-card border-4 border-white/10">
+<h1 class="text-5xl md:text-7xl font-black tracking-tighter leading-tight">Camera bilan ishlash</h1>
+<p class="mt-5 text-xl md:text-3xl font-extrabold">OpenCV bilan kamerani yoqish, yuzni aniqlash va matn yozish</p>
+</div>
+</div>
+</div>
+</section>
+<section class="slide bg-white grid-bg custom-scrollbar">
+<div class="slide-inner py-8 md:py-10">
+<div class="text-center mb-10 reveal">
+<div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">1-bo‘lim</div>
+<h2 class="text-4xl md:text-5xl font-black tracking-tight">Kamerani yoqish</h2>
+<p class="mt-4 text-slate-600 text-lg max-w-3xl mx-auto">Dars boshida kamera bilan ulanish va videoni real vaqt rejimida ko‘rsatish sintaksisi berilgan.</p>
+</div>
+<div class="grid lg:grid-cols-[1.05fr_.95fr] gap-7 items-center">
+<div class="code rounded-[2rem] p-7 shadow-card reveal">
+<div class="text-xs uppercase tracking-[0.2em] text-cyan-300 font-black mb-4">Asosiy kod</div>
+<pre class="font-mono text-sm md:text-base leading-8 whitespace-pre-wrap">camera = cv2.VideoCapture(0)
+
+while camera.isOpened():
+    flag, window = camera.read()
+    if flag:
+        cv2.imshow("Camera", window)
+        if cv2.waitKey(1) &amp; 0xFF == ord('q'):
+            break</pre>
+</div>
+<div class="bg-white rounded-[2rem] border border-slate-200 shadow-soft p-7 reveal">
+<h3 class="text-2xl font-black mb-5">Mazmuni</h3>
+<div class="space-y-4 text-slate-600 leading-relaxed">
+<div class="rounded-2xl bg-slate-50 border border-slate-100 p-4"><b>cv2.VideoCapture(0)</b> — kompyuterdagi asosiy kamerani ishga tushiradi.</div>
+<div class="rounded-2xl bg-slate-50 border border-slate-100 p-4"><b>camera.read()</b> — kameradan navbatdagi kadrni o‘qiydi.</div>
+<div class="rounded-2xl bg-slate-50 border border-slate-100 p-4"><b>cv2.imshow()</b> — olingan tasvirni oynada ko‘rsatadi.</div>
+<div class="rounded-2xl bg-cyanBrand/10 border border-cyanBrand/20 p-4 text-slate-700"><b>Muhim:</b> <b>q</b> tugmasi bosilganda sikl to‘xtaydi va kamera yopiladi.</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+<div class="slide-inner py-8 md:py-10 relative z-10">
+<div class="text-center mb-10 reveal">
+<div class="task-chip bg-emerald-100 text-emerald-700"><i class="fa-solid fa-face-smile"></i> Yuzni aniqlash</div>
+<h2 class="text-4xl md:text-5xl font-black tracking-tight mt-4">Bu texnologiya qanday ishlaydi?</h2>
+<p class="mt-4 text-slate-600 text-lg max-w-3xl mx-auto">3-bet endi oddiy rasmlar emas, balki yuzni topish jarayonini bosqichma-bosqich, ancha vizual va animatsion usulda ko‘rsatadi.</p>
+</div>
+<div class="grid lg:grid-cols-[1.02fr_.98fr] gap-7 items-stretch">
+<div class="task-panel bg-white/90 p-7 reveal">
+<div class="flex items-center justify-between gap-4 mb-6">
+<div>
+<div class="text-emerald-600 text-xs uppercase tracking-[0.18em] font-black mb-2">Visual flow</div>
+<h3 class="text-2xl font-black">Yuz topish bosqichlari</h3>
+</div>
+<div class="w-14 h-14 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-2xl shadow-lg"><i class="fa-solid fa-wave-square"></i></div>
+</div>
+<div class="space-y-4">
+<div class="task-step bg-emerald-50 border border-emerald-100 reveal active">
+<div class="task-step-num bg-emerald-600 text-white">1</div>
+<h4 class="text-xl font-black mb-1">Kamera yoki rasm olinadi</h4>
+<p class="text-slate-600">Dastur avval kadrni o‘qiydi va ishlash uchun tayyorlaydi.</p>
+</div>
+<div class="task-step bg-sky-50 border border-sky-100 reveal active">
+<div class="task-step-num bg-sky-600 text-white">2</div>
+<h4 class="text-xl font-black mb-1">Yuz konturi va nuqtalar topiladi</h4>
+<p class="text-slate-600">Ko‘z, burun, lab va tashqi shakl bo‘yicha yuz joyi aniqlanadi.</p>
+</div>
+<div class="task-step bg-violet-50 border border-violet-100 reveal active">
+<div class="task-step-num bg-violet-600 text-white">3</div>
+<h4 class="text-xl font-black mb-1">Natija ekranga chiziladi</h4>
+<p class="text-slate-600">Rectangle, landmark yoki tekst bilan foydalanuvchiga ko‘rsatiladi.</p>
+</div>
+</div>
+<div class="mt-6 grid sm:grid-cols-3 gap-4">
+<div class="rounded-[1.5rem] overflow-hidden border border-slate-200 shadow-soft bg-slate-50">
+<img alt="Landmark" class="w-full h-40 object-cover" src="03_face_detection_1.jpg"/>
+<div class="p-4"><div class="font-black">Landmark</div><p class="text-sm text-slate-600 mt-1">Yuz nuqtalari.</p></div>
+</div>
+<div class="rounded-[1.5rem] overflow-hidden border border-slate-200 shadow-soft bg-slate-50">
+<img alt="Processing" class="w-full h-40 object-cover" src="04_face_detection_2.jpg"/>
+<div class="p-4"><div class="font-black">Processing</div><p class="text-sm text-slate-600 mt-1">Jarayon holati.</p></div>
+</div>
+<div class="rounded-[1.5rem] overflow-hidden border border-slate-200 shadow-soft bg-slate-50">
+<img alt="Recognition" class="w-full h-40 object-cover" src="05_face_detection_3.jpg"/>
+<div class="p-4"><div class="font-black">Recognition</div><p class="text-sm text-slate-600 mt-1">Tekshirish natijasi.</p></div>
+</div>
+</div>
+</div>
+<div class="task-panel bg-slate-950 text-white p-7 reveal overflow-hidden relative">
+<div class="absolute -top-10 -right-8 w-40 h-40 bg-cyanBrand/20 blur-3xl rounded-full"></div>
+<div class="absolute bottom-6 left-6 right-6 h-[2px] bg-white/10"></div>
+<div class="relative z-10">
+<div class="flex items-center justify-between mb-5">
+<div>
+<div class="text-cyanBrand text-xs uppercase tracking-[0.2em] font-black mb-2">Animated demo</div>
+<h3 class="text-2xl font-black">Jonli ko‘rinish</h3>
+</div>
+<div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-cyanBrand text-2xl"><i class="fa-solid fa-camera"></i></div>
+</div>
+<div class="rounded-[2rem] overflow-hidden border border-white/10 bg-black relative">
+<div class="relative w-full aspect-[800/571]">
+<img alt="Live preview" class="w-full h-full object-cover object-center" src="03_face_detection_1.jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent"></div>
+<div class="absolute left-[25.5%] top-[20.5%] w-[33.6%] h-[47.1%] border-[4px] border-[#00f5b4] rounded-[1.6rem] animate-glow shadow-[0_0_25px_rgba(0,245,180,.35)]"></div>
+<div class="absolute left-[31.2%] top-[27.6%] w-3 h-3 rounded-full bg-[#00f5b4] shadow-[0_0_18px_rgba(0,245,180,.8)] animate-pulse"></div>
+<div class="absolute left-[42.2%] top-[26.4%] w-3 h-3 rounded-full bg-[#00f5b4] shadow-[0_0_18px_rgba(0,245,180,.8)] animate-pulse"></div>
+<div class="absolute left-[52.2%] top-[31.4%] w-3 h-3 rounded-full bg-[#00f5b4] shadow-[0_0_18px_rgba(0,245,180,.8)] animate-pulse"></div>
+<div class="absolute left-[30%] top-[40.3%] w-3 h-3 rounded-full bg-[#00f5b4] shadow-[0_0_18px_rgba(0,245,180,.8)] animate-pulse"></div>
+<div class="absolute left-[38%] top-[37.8%] w-3 h-3 rounded-full bg-[#00f5b4] shadow-[0_0_18px_rgba(0,245,180,.8)] animate-pulse"></div>
+<div class="absolute left-[49.4%] top-[39.2%] w-3 h-3 rounded-full bg-[#00f5b4] shadow-[0_0_18px_rgba(0,245,180,.8)] animate-pulse"></div>
+<div class="absolute left-[37%] top-[54%] w-3 h-3 rounded-full bg-[#00f5b4] shadow-[0_0_18px_rgba(0,245,180,.8)] animate-pulse"></div>
+<div class="absolute left-[46%] top-[53.2%] w-3 h-3 rounded-full bg-[#00f5b4] shadow-[0_0_18px_rgba(0,245,180,.8)] animate-pulse"></div>
+<div class="absolute left-[39.8%] top-[61.8%] w-3 h-3 rounded-full bg-[#00f5b4] shadow-[0_0_18px_rgba(0,245,180,.8)] animate-pulse"></div>
+<div class="absolute left-[31%] top-[27.9%] w-[21.5%] h-[2px] bg-[#00f5b4]/90 origin-left animate-draw"></div>
+<div class="absolute left-[31.4%] top-[28%] w-[2px] h-[34%] bg-[#00f5b4]/50"></div>
+<div class="absolute right-4 top-4 rounded-full bg-black/55 border border-white/10 px-4 py-2 text-sm font-bold text-emerald-300">Face detected</div>
+</div>
+</div>
+<div class="mt-5 grid grid-cols-3 gap-3 text-center">
+<div class="rounded-2xl bg-white/5 border border-white/10 p-4"><div class="text-cyanBrand font-black text-sm uppercase">frame</div><div class="mt-1 text-slate-300 text-sm">Kadr o‘qildi</div></div>
+<div class="rounded-2xl bg-white/5 border border-white/10 p-4"><div class="text-cyanBrand font-black text-sm uppercase">scan</div><div class="mt-1 text-slate-300 text-sm">Nuqtalar topildi</div></div>
+<div class="rounded-2xl bg-white/5 border border-white/10 p-4"><div class="text-cyanBrand font-black text-sm uppercase">show</div><div class="mt-1 text-slate-300 text-sm">Natija chizildi</div></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="slide bg-white custom-scrollbar">
+<div class="slide-inner py-8 md:py-10">
+<div class="text-center mb-10 reveal">
+<div class="inline-block px-4 py-1 rounded-full bg-red-100 text-red-600 font-black uppercase tracking-[0.18em] text-xs mb-4">2-bo‘lim</div>
+<h2 class="text-4xl md:text-5xl font-black tracking-tight">CascadeClassifier bilan yuz topish</h2>
+<p class="mt-4 text-slate-600 text-lg max-w-3xl mx-auto">Bu bo‘limda tayyor OpenCV komandalaridan foydalanib yuzni topish tushuntiriladi.</p>
+</div>
+<div class="grid lg:grid-cols-[1fr_.95fr] gap-7 items-center">
+<div class="code rounded-[2rem] p-7 shadow-card reveal">
+<div class="text-xs uppercase tracking-[0.2em] text-cyan-300 font-black mb-4">Misol kod</div>
+<pre class="font-mono text-sm md:text-base leading-8 whitespace-pre-wrap">face_cascade = cv2.CascadeClassifier(
+    cv2.data.haarcascades + 'haarcascade_frontalface_default.xml'
+)
+
+faces = face_cascade.detectMultiScale(window, 1.1, 4)
+for x, y, w, h in faces:
+    cv2.rectangle(window, (x, y), (x + w, y + h), (0, 255, 0), 3)</pre>
+</div>
+<div class="mini-window reveal">
+<div class="mini-top text-slate-300"><div class="font-mono text-xs">face detection preview</div><div class="text-xs text-cyan-300">haar cascade</div></div>
+<div class="relative bg-gradient-to-b from-cyanBrand/80 to-cyanBrand/50 p-0 flex justify-center items-center">
+<div class="w-full aspect-[800/571] overflow-hidden relative bg-slate-200">
+<img alt="Face detection sample" class="w-full h-full object-cover object-center block" src="03_face_detection_1.jpg">
+<div class="absolute left-[25.5%] top-[20.5%] w-[33.6%] h-[47.1%] border-[4px] border-[#00ff9d] rounded-xl shadow-[0_0_18px_rgba(0,255,157,.35)]"></div>
+</img></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="slide bg-slate-950 text-white custom-scrollbar">
+<div class="slide-inner py-8 md:py-10">
+<div class="text-center mb-10 reveal">
+<div class="inline-block px-4 py-1 rounded-full bg-white/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4 border border-white/10">Tushuncha</div>
+<h2 class="text-4xl md:text-5xl font-black tracking-tight">Nega tayyor komandalardan foydalanamiz?</h2>
+<p class="mt-4 text-slate-300 text-lg max-w-3xl mx-auto">Darsning o‘rtasida dasturchi hamma narsani noldan yozmasligi, ba’zan tayyor vositalardan oqilona foydalanishi kerakligi ta’kidlangan.</p>
+</div>
+<div class="grid lg:grid-cols-[.9fr_1.1fr] gap-7 items-start">
+<div class="code rounded-[2rem] p-7 shadow-card reveal overflow-hidden relative">
+<div class="absolute inset-0 shimmer opacity-15 pointer-events-none"></div>
+<div class="text-xs uppercase tracking-[0.2em] text-cyan-300 font-black mb-4">Asosiy fikrlar</div>
+<pre class="font-mono text-sm md:text-base leading-8 whitespace-pre-wrap"># Tayyor kutubxona afzalliklari
+- vaqtni tejaydi
+- xatoni kamaytiradi
+- tezroq natija beradi
+- ko‘proq amaliyot qilishga yordam beradi</pre>
+</div>
+<div class="grid sm:grid-cols-2 gap-4 reveal">
+<div class="rounded-[1.8rem] p-5 bg-white/5 border border-white/10"><div class="text-cyanBrand text-3xl mb-3"><i class="fa-regular fa-clock"></i></div><div class="font-black text-xl">Vaqt tejaladi</div><div class="text-slate-400 text-sm mt-2">Tayyor classifier va metodlar bilan tez boshlash mumkin.</div></div>
+<div class="rounded-[1.8rem] p-5 bg-white/5 border border-white/10"><div class="text-cyanBrand text-3xl mb-3"><i class="fa-solid fa-graduation-cap"></i></div><div class="font-black text-xl">Ko‘proq o‘rganiladi</div><div class="text-slate-400 text-sm mt-2">Asosiy e’tibor logika va amaliy qo‘llashga qaratiladi.</div></div>
+<div class="rounded-[1.8rem] p-5 bg-white/5 border border-white/10"><div class="text-cyanBrand text-3xl mb-3"><i class="fa-solid fa-gears"></i></div><div class="font-black text-xl">Barqaror yechim</div><div class="text-slate-400 text-sm mt-2">Sinovdan o‘tgan funksiyalar ishonchliroq ishlaydi.</div></div>
+<div class="rounded-[1.8rem] p-5 bg-white/5 border border-white/10"><div class="text-cyanBrand text-3xl mb-3"><i class="fa-solid fa-bicycle"></i></div><div class="font-black text-xl">Velosipedni qayta ixtiro qilmaymiz</div><div class="text-slate-400 text-sm mt-2">Tayyor yechimdan foydali maqsadda foydalanamiz.</div></div>
+</div>
+</div>
+</div>
+</section>
+<section class="slide bg-slate-50 custom-scrollbar">
+<div class="slide-inner py-8 md:py-10">
+<div class="text-center mb-10 reveal">
+<div class="inline-block px-5 py-2 rounded-full bg-red-100 text-red-600 font-black uppercase tracking-[0.18em] text-sm mb-4">Mustaqil ish</div>
+<h2 class="text-4xl md:text-6xl font-black tracking-tight">Rasmga yuzni aniqlash qo‘shish</h2>
+<p class="mt-4 text-slate-600 text-lg max-w-3xl mx-auto">Bu sahifa mustaqil ish ekanligi yaqqol ko‘rinib turadi. Endi guruh rasmidagi yuzlar aniqroq ramkalar bilan ko‘rsatildi.</p>
+</div>
+<div class="grid md:grid-cols-3 gap-6">
+<div class="bg-white rounded-[2rem] p-6 shadow-soft border border-slate-200 reveal"><div class="w-16 h-16 rounded-2xl bg-cyanBrand/10 text-cyanBrand flex items-center justify-center text-3xl mb-5"><i class="fa-solid fa-image"></i></div><h3 class="font-black text-2xl mb-2">1. Rasmni yuklang</h3><p class="text-slate-600">OpenCV bilan ishlaydigan papkaga rasmni joylashtiring.</p></div>
+<div class="bg-white rounded-[2rem] p-6 shadow-soft border border-slate-200 reveal"><div class="w-16 h-16 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center text-3xl mb-5"><i class="fa-solid fa-expand"></i></div><h3 class="font-black text-2xl mb-2">2. Yuzni toping</h3><p class="text-slate-600">detectMultiScale yordamida koordinatalarni oling.</p></div>
+<div class="bg-white rounded-[2rem] p-6 shadow-soft border border-slate-200 reveal"><div class="w-16 h-16 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center text-3xl mb-5"><i class="fa-solid fa-vector-square"></i></div><h3 class="font-black text-2xl mb-2">3. Ramka chizing</h3><p class="text-slate-600">Har bir topilgan yuz atrofiga rectangle chizing.</p></div>
+</div>
+<div class="mt-8 grid lg:grid-cols-[1fr_.95fr] gap-6 reveal">
+<div class="bg-white rounded-[2rem] p-7 shadow-soft border border-slate-200">
+<h3 class="text-2xl font-black mb-3">Guruh rasmi bilan amaliyot</h3>
+<p class="text-slate-600 leading-relaxed">Siz yuborgan guruh rasmini mustaqil ish bo‘limiga moslab qo‘shdim. Shu kabi rasmda bir nechta yuzni topish orqali amaliy tajriba kuchayadi.</p>
+<div class="mt-5 rounded-[1.6rem] overflow-hidden border border-slate-200"><img alt="Group photo" class="w-full h-[290px] object-cover" src="06_group_photo.jpg"/></div>
+</div>
+<div class="mini-window">
+<div class="mini-top text-slate-300"><div class="font-mono text-xs">homework idea</div><div class="text-xs text-emerald-300">multiple faces</div></div>
+<div class="relative bg-gradient-to-b from-cyanBrand/80 to-cyanBrand/50 p-0">
+<div class="w-full aspect-[800/541] overflow-hidden relative border-t border-cyanBrand/30 bg-slate-200">
+<img alt="Group homework precise" class="w-full h-full object-cover object-center block" src="06_group_photo.jpg"/>
+<div class="absolute inset-0 border-[4px] border-cyanBrand/70 rounded-b-[1.7rem]"></div>
+<div class="absolute left-[29.88%] top-[16.45%] w-[4.50%] h-[6.65%] border-[3px] border-[#00e5ff] rounded-lg shadow-[0_0_14px_rgba(0,229,255,.24)]"></div>
+<div class="absolute left-[26.12%] top-[23.48%] w-[4.38%] h-[6.47%] border-[3px] border-[#00e5ff] rounded-lg shadow-[0_0_14px_rgba(0,229,255,.24)]"></div>
+<div class="absolute left-[66.38%] top-[19.22%] w-[5.00%] h-[7.39%] border-[3px] border-[#00e5ff] rounded-lg shadow-[0_0_14px_rgba(0,229,255,.24)]"></div>
+<div class="absolute left-[33.00%] top-[36.97%] w-[4.88%] h-[7.21%] border-[3px] border-[#00e5ff] rounded-lg shadow-[0_0_14px_rgba(0,229,255,.24)]"></div>
+<div class="absolute left-[3.62%] top-[33.46%] w-[4.62%] h-[6.84%] border-[3px] border-[#00e5ff] rounded-lg shadow-[0_0_14px_rgba(0,229,255,.24)]"></div>
+<div class="absolute left-[45.62%] top-[18.48%] w-[4.88%] h-[7.21%] border-[3px] border-[#00e5ff] rounded-lg shadow-[0_0_14px_rgba(0,229,255,.24)]"></div>
+<div class="absolute left-[15.50%] top-[25.69%] w-[4.50%] h-[6.65%] border-[3px] border-[#00e5ff] rounded-lg shadow-[0_0_14px_rgba(0,229,255,.24)]"></div>
+<div class="absolute left-[61.00%] top-[27.36%] w-[5.75%] h-[8.50%] border-[3px] border-[#00e5ff] rounded-lg shadow-[0_0_14px_rgba(0,229,255,.24)]"></div>
+<div class="absolute left-[72.75%] top-[27.91%] w-[5.25%] h-[7.76%] border-[3px] border-[#22c55e] rounded-lg shadow-[0_0_14px_rgba(34,197,94,.24)]"></div>
+<div class="absolute left-[44.25%] top-[35.49%] w-[4.38%] h-[6.47%] border-[3px] border-[#22c55e] rounded-lg shadow-[0_0_14px_rgba(34,197,94,.24)]"></div>
+<div class="absolute left-[56.00%] top-[20.33%] w-[4.38%] h-[6.47%] border-[3px] border-[#22c55e] rounded-lg shadow-[0_0_14px_rgba(34,197,94,.24)]"></div>
+<div class="absolute left-[36.12%] top-[22.55%] w-[4.50%] h-[6.65%] border-[3px] border-[#22c55e] rounded-lg shadow-[0_0_14px_rgba(34,197,94,.24)]"></div>
+<div class="absolute left-[86.38%] top-[36.78%] w-[5.00%] h-[7.39%] border-[3px] border-[#22c55e] rounded-lg shadow-[0_0_14px_rgba(34,197,94,.24)]"></div>
+<div class="absolute left-[22.12%] top-[31.05%] w-[4.75%] h-[7.02%] border-[3px] border-[#22c55e] rounded-lg shadow-[0_0_14px_rgba(34,197,94,.24)]"></div>
+<div class="absolute left-[85.75%] top-[22.00%] w-[4.12%] h-[6.10%] border-[3px] border-[#22c55e] rounded-lg shadow-[0_0_14px_rgba(34,197,94,.24)]"></div>
+<div class="absolute left-[78.75%] top-[22.18%] w-[5.12%] h-[7.58%] border-[3px] border-[#22c55e] rounded-lg shadow-[0_0_14px_rgba(34,197,94,.24)]"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="slide bg-[linear-gradient(135deg,#f8fcff_0%,#eef8ff_48%,#f7fbff_100%)] custom-scrollbar task-shell">
+<div class="slide-inner py-8 md:py-10 relative z-10">
+<div class="text-center mb-10 reveal">
+<div class="task-chip bg-cyanBrand/10 text-cyanBrand"><i class="fa-solid fa-font"></i> 4-bo‘lim</div>
+<h2 class="text-4xl md:text-5xl font-black tracking-tight mt-4">cv2.putText() bilan matn yozish</h2>
+<p class="mt-4 text-slate-600 text-lg max-w-3xl mx-auto">Bu bo‘limda rasm yoki kamera oynasi ustiga ism yoki izoh yozish ko‘rsatilgan.</p>
+</div>
+<div class="grid lg:grid-cols-[.9fr_1.1fr] gap-7 items-center">
+<div class="task-panel bg-slate-950 text-white p-7 reveal overflow-hidden relative">
+<div class="absolute inset-0 opacity-30" style="background-image: radial-gradient(circle at top left, rgba(25,212,229,.25), transparent 28%), radial-gradient(circle at bottom right, rgba(59,130,246,.2), transparent 30%)"></div>
+<div class="relative z-10">
+<div class="flex items-center gap-3 mb-6"><div class="w-14 h-14 rounded-2xl bg-cyanBrand/15 text-cyanBrand flex items-center justify-center text-2xl"><i class="fa-solid fa-keyboard"></i></div><div><div class="text-cyanBrand text-xs uppercase tracking-[0.2em] font-black">PutText</div><h3 class="text-2xl font-black">Nimalar belgilanadi?</h3></div></div>
+<div class="space-y-4">
+<div class="task-step bg-white/5 border border-white/10"><div class="task-step-num bg-cyanBrand text-slate-950">1</div><h4 class="text-xl font-black mb-1">Matnning o‘zi</h4><p class="text-slate-300">Masalan, "Ustozim" yoki o‘z ismingiz.</p></div>
+<div class="task-step bg-white/5 border border-white/10"><div class="task-step-num bg-blue-600 text-white">2</div><h4 class="text-xl font-black mb-1">Joylashuvi</h4><p class="text-slate-300">(100, 200) kabi koordinata bilan yozuv o‘rni beriladi.</p></div>
+<div class="task-step bg-white/5 border border-white/10"><div class="task-step-num bg-red-500 text-white">3</div><h4 class="text-xl font-black mb-1">Shrift, o‘lcham, qalinlik</h4><p class="text-slate-300">FONT_HERSHEY, size va thickness bilan boshqariladi.</p></div>
+</div>
+</div>
+</div>
+<div class="mini-window reveal">
+<div class="mini-top text-slate-300"><div class="font-mono text-xs">text preview</div><div class="text-xs text-cyan-300">teacher label</div></div>
+<div class="relative bg-gradient-to-b from-cyanBrand/80 to-cyanBrand/50 p-0 flex justify-center items-center">
+<div class="w-full aspect-square overflow-hidden relative bg-slate-200">
+<img alt="Teacher label" class="w-full h-full object-cover object-center block" src="10_men_ustozim_photo.jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-slate-950/25 to-transparent"></div>
+<div class="absolute left-[20.63%] top-[12.03%] w-[21.25%] h-[21.25%] border-[4px] border-[#ef4444] rounded-xl shadow-[0_0_18px_rgba(239,68,68,.35)]"></div>
+<div class="absolute left-[54.38%] top-[11.56%] w-[20.47%] h-[20.47%] border-[4px] border-[#ef4444] rounded-xl shadow-[0_0_18px_rgba(239,68,68,.35)]"></div>
+<div class="absolute left-[20.5%] top-[34.8%] bg-red-500/95 text-white px-3 py-1 rounded-full text-sm font-black shadow-lg">Men</div>
+<div class="absolute left-[54.8%] top-[33.6%] bg-red-500/95 text-white px-3 py-1 rounded-full text-sm font-black shadow-lg">Ustozim</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="slide bg-slate-950 text-white custom-scrollbar">
+<div class="slide-inner py-8 md:py-10">
+<div class="text-center mb-10 reveal">
+<div class="inline-block px-4 py-1 rounded-full bg-white/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4 border border-white/10">Kod</div>
+<h2 class="text-4xl md:text-5xl font-black tracking-tight">putText() parametrlari</h2>
+<p class="mt-4 text-slate-300 text-lg max-w-3xl mx-auto">Bu yerda matnning har bir qismi alohida tushuntirilgan: yozuv, koordinata, shrift, o‘lcham va qalinlik.</p>
+</div>
+<div class="grid lg:grid-cols-[1fr_.9fr] gap-7 items-center">
+<div class="code rounded-[2rem] p-7 shadow-card reveal">
+<div class="text-xs uppercase tracking-[0.2em] text-cyan-300 font-black mb-4">Misol kod</div>
+<pre class="font-mono text-sm md:text-base leading-8 whitespace-pre-wrap">cv2.putText(
+    window,
+    "Ustozim",
+    (100, 200),
+    cv2.FONT_HERSHEY_COMPLEX_SMALL,
+    2,
+    green,
+    2
+)</pre>
+</div>
+<div class="bg-white/5 rounded-[2rem] border border-white/10 p-7 reveal">
+<div class="grid gap-4">
+<div class="rounded-3xl bg-white/5 border border-white/10 p-5"><div class="text-cyanBrand text-xs uppercase tracking-[0.2em] font-black mb-2">Matn</div><div class="text-2xl font-black mb-2">"Ustozim"</div><p class="text-slate-300">Ekranga chiqadigan yozuv.</p></div>
+<div class="rounded-3xl bg-white/5 border border-white/10 p-5"><div class="text-cyanBrand text-xs uppercase tracking-[0.2em] font-black mb-2">Joylashuv</div><div class="text-2xl font-black mb-2">(100, 200)</div><p class="text-slate-300">Matn boshlanadigan nuqta.</p></div>
+<div class="rounded-3xl bg-white/5 border border-white/10 p-5"><div class="text-cyanBrand text-xs uppercase tracking-[0.2em] font-black mb-2">Ko‘rinish</div><div class="text-2xl font-black mb-2">Shrift + Size + Thickness</div><p class="text-slate-300">Yozuvning uslubi, kattaligi va qalinligi.</p></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="slide bg-[linear-gradient(135deg,#fff7f7_0%,#fff0f0_46%,#fff8f8_100%)] custom-scrollbar task-shell">
+<div class="slide-inner py-8 md:py-10 relative z-10">
+<div class="text-center mb-10 reveal">
+<div class="task-chip bg-red-100 text-red-600"><i class="fa-solid fa-list-check"></i> Mustaqil ish</div>
+<h2 class="text-4xl md:text-5xl font-black tracking-tight mt-4">Mustaqil ishni chiroyli ko‘rinishda</h2>
+<p class="mt-4 text-slate-600 text-lg max-w-3xl mx-auto">Oxirgi slayddagi topshiriqlar shu dizaynda qayta jamlandi.</p>
+</div>
+<div class="grid lg:grid-cols-[.9fr_1.1fr] gap-7 items-center">
+<div class="task-panel bg-white p-7 border border-red-100 reveal">
+<div class="flex items-center gap-3 mb-5">
+<div class="w-14 h-14 rounded-2xl bg-red-500 text-white flex items-center justify-center text-2xl"><i class="fa-solid fa-clipboard-check"></i></div>
+<div><div class="text-red-500 text-xs uppercase tracking-[0.2em] font-black">Homework</div><h3 class="text-2xl font-black">Bajarish tartibi</h3></div>
+</div>
+<div class="grid gap-4">
+<div class="rounded-[1.6rem] bg-red-50 border border-red-100 p-5"><div class="font-black text-lg mb-1">1. Camera bilan ishlang</div><p class="text-slate-600">Kamerani yoqib, real vaqt tasvirini oynaga chiqaring.</p></div>
+<div class="rounded-[1.6rem] bg-rose-50 border border-rose-100 p-5"><div class="font-black text-lg mb-1">2. Yuzni aniqlang</div><p class="text-slate-600">Har bir kadrdagi yuzlarni detectMultiScale orqali toping.</p></div>
+<div class="rounded-[1.6rem] bg-orange-50 border border-orange-100 p-5"><div class="font-black text-lg mb-1">3. Ismingizni yozing</div><p class="text-slate-600">Yuz ustiga yoki tepasiga putText bilan o‘z ismingizni chiqaring.</p></div>
+</div>
+</div>
+<div class="mini-window reveal">
+<div class="mini-top text-slate-300"><div class="font-mono text-xs">final task preview</div><div class="text-xs text-red-400">camera + face + text</div></div>
+<div class="relative bg-gradient-to-b from-cyanBrand/80 to-cyanBrand/50 flex justify-center p-0"><div class="w-full aspect-square overflow-hidden relative bg-slate-200">
+<img alt="Teacher and student homework" class="w-full h-full object-cover object-center block" src="10_men_ustozim_photo.jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-slate-950/35 to-transparent"></div>
+<div class="absolute left-[20.63%] top-[12.03%] w-[21.25%] h-[21.25%] border-[4px] border-[#00ff9d] rounded-xl shadow-[0_0_18px_rgba(0,255,157,.35)]"></div>
+<div class="absolute left-[54.38%] top-[11.56%] w-[20.47%] h-[20.47%] border-[4px] border-[#00ff9d] rounded-xl shadow-[0_0_18px_rgba(0,255,157,.35)]"></div>
+<div class="absolute left-[20.2%] top-[6.8%] bg-[#00ff9d] text-slate-950 px-3 py-1 rounded-full text-sm font-black shadow-lg">Student</div>
+<div class="absolute left-[54.6%] top-[6.2%] bg-[#00ff9d] text-slate-950 px-3 py-1 rounded-full text-sm font-black shadow-lg">Teacher</div>
+</div></div>
+</div>
+</div>
+</div>
+</section>
+<section class="slide bg-white custom-scrollbar">
+<div class="slide-inner py-8 md:py-10">
+<div class="text-center mb-10 reveal">
+<div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">Yakun</div>
+<h2 class="text-4xl md:text-5xl font-black tracking-tight">Mavzu nimalardan iborat edi?</h2>
+<p class="mt-4 text-slate-600 text-lg max-w-3xl mx-auto">Dars mazmuni bir joyga jamlandi va savollar uchun yakuniy ekran tayyorlandi.</p>
+</div>
+<div class="grid md:grid-cols-2 xl:grid-cols-4 gap-6">
+<div class="bg-white rounded-[2rem] p-6 shadow-soft border border-slate-200 reveal"><div class="w-16 h-16 rounded-2xl bg-cyanBrand/10 text-cyanBrand flex items-center justify-center text-3xl mb-5"><i class="fa-solid fa-video"></i></div><h3 class="font-black text-2xl mb-2">Camera</h3><p class="text-slate-600">VideoCapture orqali kamera bilan ishlash.</p></div>
+<div class="bg-white rounded-[2rem] p-6 shadow-soft border border-slate-200 reveal"><div class="w-16 h-16 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center text-3xl mb-5"><i class="fa-solid fa-face-viewfinder"></i></div><h3 class="font-black text-2xl mb-2">Yuzni aniqlash</h3><p class="text-slate-600">CascadeClassifier va detectMultiScale bilan yuz topish.</p></div>
+<div class="bg-white rounded-[2rem] p-6 shadow-soft border border-slate-200 reveal"><div class="w-16 h-16 rounded-2xl bg-blue-50 text-blue-500 flex items-center justify-center text-3xl mb-5"><i class="fa-solid fa-font"></i></div><h3 class="font-black text-2xl mb-2">Matn yozish</h3><p class="text-slate-600">putText bilan ism yoki izoh chiqarish.</p></div>
+<div class="bg-white rounded-[2rem] p-6 shadow-soft border border-slate-200 reveal"><div class="w-16 h-16 rounded-2xl bg-violet-50 text-violet-500 flex items-center justify-center text-3xl mb-5"><i class="fa-solid fa-code"></i></div><h3 class="font-black text-2xl mb-2">Mustaqil ish</h3><p class="text-slate-600">Kamera, yuz va ismni bitta dasturga jamlash.</p></div>
+</div>
+<div class="mt-8 text-center reveal"><div class="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-slate-900 text-white shadow-card"><i class="fa-regular fa-circle-question text-cyanBrand"></i><span class="font-black text-lg">Savollar?</span></div></div>
+</div>
+</section>
+<section class="slide bg-[linear-gradient(135deg,#03111f_0%,#071a2f_42%,#0b2339_100%)] text-white custom-scrollbar task-shell">
+<div class="slide-inner py-8 md:py-10 relative z-10">
+<div class="text-center mb-10 reveal">
+<div class="task-chip bg-white/10 text-cyanBrand border border-white/10"><i class="fa-solid fa-award"></i> Final</div>
+<h2 class="text-4xl md:text-5xl font-black tracking-tight mt-4">Uyga vazifa</h2>
+<p class="mt-4 text-slate-300 text-lg max-w-3xl mx-auto">Shu darsdan keyin mustaqil ravishda tayyorlab ko‘rish uchun yakuniy vazifalar.</p>
+</div>
+<div class="grid lg:grid-cols-[.92fr_1.08fr] gap-7 items-center">
+<div class="task-panel bg-white/6 border border-white/10 p-7 reveal backdrop-blur-sm">
+<div class="flex items-center gap-3 mb-6"><div class="w-14 h-14 rounded-2xl bg-cyanBrand text-slate-950 flex items-center justify-center text-2xl shadow-glow"><i class="fa-solid fa-book-open-reader"></i></div><div><div class="text-cyanBrand text-xs uppercase tracking-[0.2em] font-black">Final challenge</div><h3 class="text-2xl font-black">Vazifalar ro‘yxati</h3></div></div>
+<div class="space-y-4"><div class="rounded-[1.5rem] bg-white/5 border border-white/10 p-4"><b>1.</b> Darsda yozilgan kodlarni slayd orqali qaytadan tahlil qilish;</div><div class="rounded-[1.5rem] bg-white/5 border border-white/10 p-4"><b>2.</b> 2 ta o‘zingiz tushgan rasmni pycharmga yuklang;</div><div class="rounded-[1.5rem] bg-white/5 border border-white/10 p-4"><b>3.</b> Ularga yuzni aniqlash komandasini qo‘shing;</div><div class="rounded-[1.5rem] bg-white/5 border border-white/10 p-4"><b>4.</b> Oilaviy tushgan rasmingizni pycharmga yuklang;</div><div class="rounded-[1.5rem] bg-white/5 border border-white/10 p-4"><b>5.</b> Har bir oila a’zolaringiz yuzini aniqlang va ismlarini yozing.</div></div>
+</div>
+<div class="mini-window reveal">
+<div class="mini-top text-slate-300"><div class="font-mono text-xs">homework preview</div><div class="text-xs text-emerald-400">final task</div></div>
+<div class="relative bg-gradient-to-b from-cyanBrand/80 to-cyanBrand/50 flex justify-center p-0"><div class="w-full aspect-square overflow-hidden relative bg-slate-200"><img alt="Final homework" class="w-full h-full object-cover object-center block" src="10_men_ustozim_photo.jpg"/><div class="absolute inset-0 bg-gradient-to-t from-slate-950/35 to-transparent"></div><div class="absolute left-[20.63%] top-[12.03%] w-[21.25%] h-[21.25%] border-[4px] border-[#00ff9d] rounded-xl shadow-[0_0_18px_rgba(0,255,157,.35)]"></div><div class="absolute left-[54.38%] top-[11.56%] w-[20.47%] h-[20.47%] border-[4px] border-[#00ff9d] rounded-xl shadow-[0_0_18px_rgba(0,255,157,.35)]"></div><div class="absolute left-[18.8%] top-[5.5%] text-[#00ff9d] font-black text-2xl">Men</div><div class="absolute left-[53.6%] top-[5.5%] text-[#00ff9d] font-black text-2xl">Ustozim</div></div></div>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<script>
+    const wrapper = document.getElementById('slidesWrapper');
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counter = document.getElementById('counter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    let current = 0;
+
+    function updateSlider() {
+      wrapper.style.transform = `translateX(-${current * 100}%)`;
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === slides.length - 1;
+      prevBtn.classList.toggle('opacity-40', current === 0);
+      nextBtn.classList.toggle('opacity-40', current === slides.length - 1);
+      activateReveal(slides[current]);
+      syncSlideScrollState();
+    }
+
+    function activateReveal(scope) {
+      scope.querySelectorAll('.reveal').forEach((el, idx) => {
+        setTimeout(() => el.classList.add('active'), 70 * idx);
+      });
+    }
+
+    function copyText(copyBtn, value) {
+      navigator.clipboard.writeText(value).then(() => {
+        copyBtn.classList.add('copied');
+        copyBtn.innerHTML = '<i class="fa-solid fa-check"></i><span>Copied</span>';
+        setTimeout(() => {
+          copyBtn.classList.remove('copied');
+          copyBtn.innerHTML = '<i class="fa-regular fa-copy"></i><span>Copy</span>';
+        }, 1800);
+      }).catch(() => {
+        copyBtn.innerHTML = '<i class="fa-solid fa-xmark"></i><span>Copy error</span>';
+      });
+    }
+
+    function inferDescription(codeText, fallback) {
+      if (fallback) return fallback;
+      const code = codeText.trim();
+      if (code.includes('VideoCapture')) return 'Bu kod kamerani yoqadi, har bir kadrni o‘qiydi va ekranga chiqaradi. q tugmasi bosilganda dastur to‘xtaydi.';
+      if (code.includes('CascadeClassifier')) return 'Bu yerda tayyor Haar Cascade fayli yuklanadi va detectMultiScale yordamida yuz koordinatalari topiladi.';
+      if (code.includes('putText')) return 'Matnning o‘zi, koordinatasi, shrifti, o‘lchami, rangi va qalinligi ketma-ket beriladi.';
+      return 'Bu kod shu bo‘limdagi asosiy amaliy misolni ko‘rsatadi.';
+    }
+
+    function syncSlideScrollState() {
+      slides.forEach((slide) => {
+        const inner = slide.querySelector('.slide-inner');
+        if (!inner) return;
+        requestAnimationFrame(() => {
+          const needs = inner.scrollHeight + 24 > slide.clientHeight;
+          slide.classList.toggle('needs-scroll', needs);
+        });
+      });
+    }
+
+    function beautifyCodeBlocks() {
+      document.querySelectorAll('.code').forEach((block) => {
+        if (block.dataset.enhanced === '1') return;
+        const pre = block.querySelector('pre');
+        if (!pre) return;
+        const label = block.querySelector('.text-xs');
+        const labelText = label ? label.textContent.trim() : 'Kod';
+        if (label) label.remove();
+
+        const card = document.createElement('div');
+        card.className = 'code-card';
+
+        const toolbar = document.createElement('div');
+        toolbar.className = 'code-toolbar';
+        toolbar.innerHTML = `
+          <div class="code-meta">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span>${labelText}</span>
+          </div>
+          <button class="copy-btn" type="button">
+            <i class="fa-regular fa-copy"></i>
+            <span>Copy</span>
+          </button>
+        `;
+
+        const copyBtn = toolbar.querySelector('.copy-btn');
+        copyBtn.addEventListener('click', () => copyText(copyBtn, pre.innerText));
+
+        const note = document.createElement('div');
+        note.className = 'px-4 pb-4 pt-0 text-slate-300 text-sm md:text-base leading-7';
+        note.innerHTML = `<div class="rounded-2xl border border-white/10 bg-white/5 px-4 py-3"><span class="text-cyan-300 font-bold">Tushuntirish:</span> ${inferDescription(pre.innerText, block.dataset.description || '')}</div>`;
+
+        pre.parentNode.insertBefore(card, pre);
+        card.appendChild(toolbar);
+        card.appendChild(pre);
+        card.appendChild(note);
+        block.dataset.enhanced = '1';
+      });
+    }
+
+    prevBtn.addEventListener('click', () => {
+      if (current > 0) {
+        current--;
+        updateSlider();
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (current < slides.length - 1) {
+        current++;
+        updateSlider();
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') nextBtn.click();
+      if (e.key === 'ArrowLeft') prevBtn.click();
+    });
+
+    let startX = 0;
+    let endX = 0;
+    const touchArea = document.getElementById('touchArea');
+    touchArea.addEventListener('touchstart', (e) => startX = e.changedTouches[0].clientX, { passive: true });
+    touchArea.addEventListener('touchend', (e) => {
+      endX = e.changedTouches[0].clientX;
+      const diff = startX - endX;
+      if (Math.abs(diff) > 60) {
+        if (diff > 0) nextBtn.click();
+        else prevBtn.click();
+      }
+    }, { passive: true });
+
+    beautifyCodeBlocks();
+    syncSlideScrollState();
+    window.addEventListener('resize', syncSlideScrollState);
+    window.addEventListener('load', syncSlideScrollState);
+    updateSlider();
+  </script>
+</body>
+</html>

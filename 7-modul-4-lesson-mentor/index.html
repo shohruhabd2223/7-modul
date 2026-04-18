@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDP Junior Teacher Guide — Mediapipe kutubxonasi · Dars 4</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cyanBrand: '#19d4e5',
+            deep: '#0F172A',
+            ink: '#082032',
+            violetSoft: '#7C3AED',
+            pinkSoft: '#EC4899',
+            emeraldSoft: '#10B981',
+            orangeSoft: '#F59E0B'
+          },
+          boxShadow: {
+            glow: '0 0 45px rgba(25,212,229,.18)',
+            soft: '0 20px 60px rgba(15,23,42,.18)',
+            card: '0 20px 50px rgba(2,6,23,.28)'
+          },
+          keyframes: {
+            floatY: {
+              '0%,100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-10px)' }
+            },
+            pulseRing: {
+              '0%': { transform: 'scale(.92)', opacity: '.65' },
+              '100%': { transform: 'scale(1.18)', opacity: '0' }
+            },
+            shimmer: {
+              '0%': { backgroundPosition: '-200% 0' },
+              '100%': { backgroundPosition: '200% 0' }
+            }
+          },
+          animation: {
+            floatY: 'floatY 3.2s ease-in-out infinite',
+            pulseRing: 'pulseRing 1.8s linear infinite',
+            shimmer: 'shimmer 3s linear infinite'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Montserrat', sans-serif; background:#0F172A; color:#E5EEF7; }
+    .font-mono { font-family: 'Fira Code', monospace; }
+    .glass { background: rgba(15,23,42,.82); backdrop-filter: blur(16px); }
+    .card { background: linear-gradient(180deg, rgba(30,41,59,.96), rgba(15,23,42,.96)); border:1px solid rgba(148,163,184,.14); }
+    .card:hover { border-color: rgba(25,212,229,.35); transform: translateY(-2px); }
+    .timeline::before { content:''; position:absolute; left:20px; top:0; bottom:0; width:2px; background:linear-gradient(to bottom, #19d4e5, #7C3AED, #EC4899, #10B981); }
+    .dot { position:absolute; left:10px; top:28px; width:22px; height:22px; border-radius:999px; background:#0F172A; border:4px solid #19d4e5; z-index:10; }
+    .tip { background: rgba(251,191,36,.08); border-left: 4px solid #FBBF24; }
+    .prompt { background: rgba(124,58,237,.12); border:1px dashed rgba(167,139,250,.45); }
+    .code { background:#0b1220; border:1px solid rgba(148,163,184,.16); }
+    .hero-grid { background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 28px 28px; }
+    .hand-stage {
+      position: relative;
+      overflow: hidden;
+      min-height: 340px;
+      border-radius: 28px;
+      background: radial-gradient(circle at top, rgba(255,255,255,.05), transparent 36%), #020817;
+    }
+    .pulse-box::before {
+      content:''; position:absolute; inset:-8px; border-radius:18px;
+      border:2px solid rgba(25,212,229,.42); animation:pulseRing 1.8s linear infinite;
+    }
+    .shine {
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.18) 50%, rgba(255,255,255,0) 100%);
+      background-size: 200% 100%; animation: shimmer 3s linear infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen selection:bg-cyanBrand selection:text-deep">
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="absolute top-0 right-0 w-[32rem] h-[32rem] rounded-full bg-violetSoft/20 blur-3xl"></div>
+    <div class="absolute bottom-0 left-0 w-[32rem] h-[32rem] rounded-full bg-cyanBrand/10 blur-3xl"></div>
+  </div>
+
+  <header class="glass sticky top-0 z-50 h-20 border-b border-white/10">
+    <div class="max-w-7xl mx-auto h-full px-6 lg:px-10 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-cyanBrand flex items-center justify-center shadow-glow">
+          <div class="w-7 h-4 rounded-full bg-deep flex items-center justify-center text-[8px] text-cyanBrand font-black">&gt;_</div>
+        </div>
+        <div class="leading-none">
+          <div class="text-white font-black text-xl tracking-tight">Teacher <span class="text-cyanBrand">Guide</span></div>
+          <div class="text-[11px] uppercase tracking-[0.2em] text-slate-400 font-bold mt-1">Dars 4 · Mediapipe kutubxonasi</div>
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-6 text-sm font-bold text-slate-300">
+        <a href="#maqsad" class="hover:text-white">Maqsad</a>
+        <a href="#xarita" class="hover:text-white">Dars xaritasi</a>
+        <a href="#kod" class="hover:text-white">Kod bloklari</a>
+        <a href="#homework" class="hover:text-white">Homework</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 md:px-8 lg:px-10 py-10 md:py-14">
+    <section class="relative overflow-hidden rounded-[2rem] border border-white/10 bg-slate-900 hero-grid p-8 md:p-12 mb-12 shadow-glow">
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(124,58,237,.22),transparent_30%),radial-gradient(circle_at_bottom_left,rgba(25,212,229,.18),transparent_28%)]"></div>
+      <div class="relative z-10 grid lg:grid-cols-[1.15fr_0.85fr] gap-10 items-center">
+        <div>
+          <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cyanBrand/15 text-cyanBrand font-black tracking-widest uppercase text-xs border border-cyanBrand/20 mb-5">
+            Teacher version
+          </div>
+          <h1 class="text-4xl md:text-5xl font-black text-white leading-tight tracking-tight mb-5">
+            Mediapipe kutubxonasi bo‘yicha <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyanBrand via-sky-300 to-violetSoft">teacher qo‘llanma</span>
+          </h1>
+          <p class="text-slate-300 text-lg leading-relaxed max-w-3xl mb-6">
+            Bu qo‘llanma o‘qituvchiga darsni aniq oqimda olib borishga yordam beradi: kamerani yoqish, qo‘lni aniqlash, tasvirni teskari holatdan to‘g‘rilash, qo‘l skeletini chizish, barmoq uchlarini topish va bosh barmoq holatini tushuntirish bosqichma-bosqich berilgan.
+          </p>
+          <div class="grid sm:grid-cols-3 gap-4 max-w-3xl">
+            <div class="rounded-2xl border border-white/10 bg-slate-800/80 p-4">
+              <div class="text-cyanBrand text-xl mb-2"><i class="fas fa-hand"></i></div>
+              <div class="text-xs uppercase tracking-widest text-slate-400 font-bold">Maqsad</div>
+              <div class="text-white font-black mt-1">Hand Detection</div>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-slate-800/80 p-4">
+              <div class="text-emeraldSoft text-xl mb-2"><i class="fas fa-clock"></i></div>
+              <div class="text-xs uppercase tracking-widest text-slate-400 font-bold">Dars vaqti</div>
+              <div class="text-white font-black mt-1">60–75 daqiqa</div>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-slate-800/80 p-4">
+              <div class="text-pinkSoft text-xl mb-2"><i class="fas fa-code"></i></div>
+              <div class="text-xs uppercase tracking-widest text-slate-400 font-bold">Asosiy mavzu</div>
+              <div class="text-white font-black mt-1">Camera · Hands · Finger tips</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="rounded-[2rem] border border-white/10 bg-slate-800 p-6 shadow-soft">
+            <div class="hand-stage border border-white/10 p-3 mb-4">
+              <div class="w-full h-[320px] rounded-[22px] bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 relative overflow-hidden">
+                <div class="absolute inset-0 shine opacity-30"></div>
+                <div class="absolute left-[18%] top-[18%] w-[24%] h-[40%] border-[4px] border-cyanBrand rounded-3xl pulse-box"></div>
+                <div class="absolute right-[18%] top-[20%] w-[24%] h-[38%] border-[4px] border-pinkSoft rounded-3xl pulse-box" style="animation-delay:.6s"></div>
+                <div class="absolute left-[22%] top-[10%] text-cyanBrand font-black text-xs uppercase tracking-[0.2em] bg-slate-950/70 px-3 py-1 rounded-full">Qo‘l 1</div>
+                <div class="absolute right-[22%] top-[12%] text-pinkSoft font-black text-xs uppercase tracking-[0.2em] bg-slate-950/70 px-3 py-1 rounded-full">Qo‘l 2</div>
+                <div class="absolute left-[11%] bottom-[10%] right-[11%] rounded-3xl border border-white/10 bg-slate-950/70 p-4">
+                  <div class="grid grid-cols-3 gap-3 text-center">
+                    <div class="rounded-2xl bg-cyanBrand/10 border border-cyanBrand/20 p-3">
+                      <div class="text-cyanBrand text-xl mb-1"><i class="fa-solid fa-camera"></i></div>
+                      <div class="text-xs text-slate-300 font-bold">Camera</div>
+                    </div>
+                    <div class="rounded-2xl bg-violetSoft/10 border border-violetSoft/20 p-3">
+                      <div class="text-violetSoft text-xl mb-1"><i class="fa-solid fa-hand-dots"></i></div>
+                      <div class="text-xs text-slate-300 font-bold">Landmarks</div>
+                    </div>
+                    <div class="rounded-2xl bg-pinkSoft/10 border border-pinkSoft/20 p-3">
+                      <div class="text-pinkSoft text-xl mb-1"><i class="fa-solid fa-list-check"></i></div>
+                      <div class="text-xs text-slate-300 font-bold">Analysis</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="rounded-3xl bg-slate-900 border border-white/10 p-5">
+              <div class="text-white font-black text-lg mb-2">Darsdagi oqim</div>
+              <div class="text-slate-400 text-sm leading-relaxed">Kamera yoqish → Mediapipe hands → qo‘lni aniqlash → flip → skelet chizish → barmoq uchlari → bosh barmoq holati → mustaqil ish → homework.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="maqsad" class="mb-12">
+      <div class="card rounded-[2rem] p-8 md:p-10 transition-all">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Dars maqsadi</div>
+            <h2 class="text-3xl font-black text-white">O‘quvchi dars oxirida nimani bilishi kerak?</h2>
+          </div>
+          <div class="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-sm font-bold text-slate-300">Beginner level</div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-6 text-slate-300 leading-relaxed">
+          <div class="rounded-2xl bg-slate-900/70 border border-white/10 p-6">
+            O‘quvchi <b class="text-white">kamerani yoqish</b>, tasvirni oynaga chiqarish va <b class="text-white">Mediapipe Hands</b> yordamida qo‘lni topish g‘oyasini tushunishi kerak.
+          </div>
+          <div class="rounded-2xl bg-slate-900/70 border border-white/10 p-6">
+            O‘quvchi <b class="text-white">skelet chizish</b>, <b class="text-white">barmoq uchlarini aniqlash</b> va oddiy solishtirish orqali <b class="text-white">bosh barmoq ochiq yoki yopiq</b> ekanini tekshirishi kerak.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mb-12">
+      <div class="grid xl:grid-cols-[1.1fr_0.9fr] gap-6">
+        <div class="card rounded-[2rem] p-8 transition-all">
+          <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Teacher insight</div>
+          <h2 class="text-3xl font-black text-white mb-5">Mavzuni qanday ochib berish qulay?</h2>
+          <div class="space-y-4 text-slate-300 leading-relaxed">
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5">1. Avval bolaga kamera har soniyada kadr yuborishini sodda tilda ayting.</div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5">2. Keyin “biz shu kadr ichidan qo‘lni qidiramiz” degan g‘oyani bering.</div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5">3. So‘ng tayyor kutubxona ishlatish normal ekanini va Mediapipe bizga nuqtalarni tayyor berishini tushuntiring.</div>
+          </div>
+        </div>
+        <div class="card rounded-[2rem] p-8 transition-all overflow-hidden">
+          <div class="text-violetSoft font-black uppercase tracking-[0.2em] text-xs mb-2">Vizual g‘oya</div>
+          <h3 class="text-2xl font-black text-white mb-4">Camera → Hand → Landmarks → Analysis</h3>
+          <div class="grid grid-cols-4 gap-3 text-center text-sm font-bold text-slate-300">
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-4"><i class="fa-solid fa-camera text-cyanBrand text-2xl mb-2"></i><div>Camera</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-4"><i class="fa-solid fa-hand text-violetSoft text-2xl mb-2"></i><div>Hand</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-4"><i class="fa-solid fa-circle-nodes text-pinkSoft text-2xl mb-2"></i><div>Points</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-4"><i class="fa-solid fa-chart-line text-emeraldSoft text-2xl mb-2"></i><div>Check</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="xarita" class="mb-12">
+      <div class="mb-6">
+        <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Step by step</div>
+        <h2 class="text-3xl font-black text-white">Dars o‘tish xaritasi</h2>
+      </div>
+
+      <div class="relative timeline pl-14 space-y-8">
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black text-xs uppercase tracking-widest border border-cyanBrand/20">1-qadam · kirish</span>
+            <span class="text-xs text-slate-400 font-bold">5 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Avval qo‘lni topish g‘oyasini sodda tilda ayting</h3>
+          <p class="text-slate-300 leading-relaxed">O‘quvchiga “kamera ishlaydi, dastur esa tasvirdan qo‘lni topadi va uning nuqtalarini belgilaydi” deb ayting. Mavzuni koddan emas, natijadan boshlash bolaga qulayroq tushadi.</p>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#38BDF8"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-sky-400/10 text-sky-300 font-black text-xs uppercase tracking-widest border border-sky-400/20">2-qadam · camera on</span>
+            <span class="text-xs text-slate-400 font-bold">8–10 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Kamerani yoqish qismini alohida ko‘rsatib bering</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>camera = cv2.VideoCapture(0)
+
+while True:
+    flag, window = camera.read()
+    if flag:
+        cv2.imshow("Camera", window)</pre></div>
+          <p class="text-slate-300 leading-relaxed">Bu yerda <b class="text-white">VideoCapture(0)</b> — asosiy kamerani olish, <b class="text-white">camera.read()</b> — navbatdagi kadrni o‘qish, <b class="text-white">imshow()</b> — oynada ko‘rsatish ekanini ayting.</p>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#EF4444"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-red-400/10 text-red-300 font-black text-xs uppercase tracking-widest border border-red-400/20">3-qadam · hands</span>
+            <span class="text-xs text-slate-400 font-bold">8–10 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Mediapipe Hands tayyor yechim ekanini tushuntiring</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>mediapipe_hands = mediapipe.solutions.hands
+hands = mediapipe_hands.Hands(False, 1,
+    min_detection_confidence=0.7)</pre></div>
+          <p class="text-slate-300 leading-relaxed mb-4">Bu qismda tayyor kutubxona qo‘lni aniqlash uchun ishlatilishini ayting. O‘quvchi hozircha ichki matematikani bilmasa ham bo‘ladi — muhim jihat, buyruq natija berayotganini ko‘rishidir.</p>
+          <div class="tip rounded-r-2xl p-4 text-sm text-amber-100/90 leading-relaxed">Mediapipe ni “qo‘l uchun maxsus yordamchi kutubxona” deb ifodalash qulay. Juda texnik izohga kirib ketmang.</div>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#22C55E"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-emerald-400/10 text-emerald-300 font-black text-xs uppercase tracking-widest border border-emerald-400/20">4-qadam · detect</span>
+            <span class="text-xs text-slate-400 font-bold">8–12 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">RGB ga o‘tkazish va qo‘lni aniqlashni ko‘rsating</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>window = cv2.flip(window, 1)
+rgb_window = cv2.cvtColor(window, cv2.COLOR_BGR2RGB)
+results = hands.process(rgb_window)
+
+if results.multi_hand_landmarks:
+    print("Qo'l aniqlandi")</pre></div>
+          <p class="text-slate-300 leading-relaxed">Bu yerda bolaga “kamera rasmi BGR bo‘ladi, Mediapipe esa RGB bilan ishlaydi” deb juda qisqa aytish kifoya. Natijada qo‘l topilsa, dastur buni bildiradi.</p>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#2563EB"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-blue-400/10 text-blue-300 font-black text-xs uppercase tracking-widest border border-blue-400/20">5-qadam · flip</span>
+            <span class="text-xs text-slate-400 font-bold">4–5 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Kamera teskari ko‘rinsa nima qilishni tushuntiring</h3>
+          <p class="text-slate-300 leading-relaxed mb-4">Ba’zi holatlarda kamera oynasi oynadagi kabi tabiiy ko‘rinmaydi. Shunda <b class="text-white">window = cv2.flip(window, 1)</b> buyrug‘i tasvirni gorizontal aylantirib, foydalanuvchiga qulay holatga keltiradi.</p>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5"><div class="text-white font-black mb-2">Muammo</div><div class="text-sm text-slate-400">Qo‘l o‘ngga harakat qilsa, ekran chapga ketayotgandek ko‘rinadi</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5"><div class="text-white font-black mb-2">Yechim</div><div class="text-sm text-slate-400">cv2.flip(..., 1) bilan ko‘rinish oynadagi holatga mos bo‘ladi</div></div>
+          </div>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#7C3AED"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-violetSoft/10 text-violetSoft font-black text-xs uppercase tracking-widest border border-violetSoft/20">6-qadam · skeleton</span>
+            <span class="text-xs text-slate-400 font-bold">8–10 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Qo‘l skeletini chizish qismini ko‘rsating</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>if results.multi_hand_landmarks:
+    for landmark in results.multi_hand_landmarks:
+        draw.draw_landmarks(
+            window,
+            landmark,
+            mediapipe_hands.HAND_CONNECTIONS
+        )</pre></div>
+          <p class="text-slate-300 leading-relaxed">Bu qismda Mediapipe qo‘l ustidagi nuqtalarni va ularning bog‘lanishini chizib berishini ayting. O‘quvchi shu yerda “skelet” natijasini ko‘rib juda tez qiziqib ketadi.</p>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#F59E0B"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-amber-300/10 text-amber-300 font-black text-xs uppercase tracking-widest border border-amber-300/20">7-qadam · finger tips</span>
+            <span class="text-xs text-slate-400 font-bold">10–12 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Barmoq uchlarini topish mantig‘ini bo‘lib tushuntiring</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>finger_tips = [4, 8, 12, 16, 20]
+
+for tip in finger_tips:
+    x = int(hand_landmarks.landmark[tip].x * window.shape[1])
+    y = int(hand_landmarks.landmark[tip].y * window.shape[0])
+    cv2.circle(window, (x, y), 10, (0,255,0), cv2.FILLED)</pre></div>
+          <p class="text-slate-300 leading-relaxed mb-4">Bu qismda har bir barmoq uchining tayyor indekslari borligini ayting. So‘ng koordinata olinadi va doira bilan belgilanadi. O‘quvchi shu yerda “tip” tushunchasini amalda ko‘radi.</p>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#EC4899"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-pinkSoft/10 text-pinkSoft font-black text-xs uppercase tracking-widest border border-pinkSoft/20">8-qadam · thumb check</span>
+            <span class="text-xs text-slate-400 font-bold">8–10 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Bosh barmoq ochiq yoki yopiq ekanini sodda solishtirish bilan ko‘rsating</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>if tip == 4:
+    if hand_landmarks.landmark[tip].x < hand_landmarks.landmark[tip-1].x:
+        cv2.putText(window, "Bosh barmoq ochiq", (50,100),
+            cv2.FONT_HERSHEY_SIMPLEX, 1, green, 3)
+    else:
+        cv2.putText(window, "Bosh barmoq yopiq", (50,100),
+            cv2.FONT_HERSHEY_SIMPLEX, 1, red, 3)</pre></div>
+          <p class="text-slate-300 leading-relaxed">Bunda murakkab AI emas, oddiy solishtirish ishlayotganini alohida ayting. O‘quvchiga “koordinatalarni taqqoslab xulosa chiqardik” deb tushuntirish kifoya.</p>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#10B981"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-emeraldSoft/10 text-emeraldSoft font-black text-xs uppercase tracking-widest border border-emeraldSoft/20">9-qadam · mustaqil ish</span>
+            <span class="text-xs text-slate-400 font-bold">10–12 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Mustaqil ishni 3 bosqichga bo‘lib bering</h3>
+          <p class="text-slate-300 leading-relaxed mb-5">O‘quvchiga quyidagi ketma-ketlikni bering: qo‘lni topish, barmoq uchlarini belgilash, bosh barmoq holatini matn ko‘rinishida chiqarish. Shu tartib darsni tartibli yakunlashga yordam beradi.</p>
+          <div class="rounded-[2rem] border border-white/10 bg-slate-900 p-5">
+            <div class="text-white font-black mb-3">Mentor uchun tavsiya</div>
+            <ul class="space-y-2 text-sm text-slate-300">
+              <li>• Birinchi urinishda hamma barmoqlarni emas, avval bosh barmoqni chiqaring</li>
+              <li>• Natija oynada chiqsa, keyin qolgan qismlarini kengaytiring</li>
+              <li>• O‘quvchi skelet va yashil nuqtalarni ko‘rsa, qiziqishi oshadi</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#FB7185"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-rose-400/10 text-rose-300 font-black text-xs uppercase tracking-widest border border-rose-400/20">10-qadam · yakun</span>
+            <span class="text-xs text-slate-400 font-bold">4–5 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Mavzuni 4 kalit so‘z bilan yoping</h3>
+          <div class="grid md:grid-cols-4 gap-4">
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5 text-center"><div class="text-white font-black">Camera</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5 text-center"><div class="text-white font-black">Hand</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5 text-center"><div class="text-white font-black">Points</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5 text-center"><div class="text-white font-black">Check</div></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="kod" class="mb-12">
+      <div class="card rounded-[2rem] p-8 md:p-10 transition-all">
+        <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Kod bloklari</div>
+        <h2 class="text-3xl font-black text-white mb-6">Dars davomida ko‘rsatishga tayyor qisqa kodlar</h2>
+        <div class="grid lg:grid-cols-2 gap-5">
+          <div class="code rounded-3xl p-5 font-mono text-sm text-slate-200 overflow-x-auto"><pre># Kamera ochish
+camera = cv2.VideoCapture(0)</pre></div>
+          <div class="code rounded-3xl p-5 font-mono text-sm text-slate-200 overflow-x-auto"><pre># Hands yaratish
+hands = mediapipe_hands.Hands(False, 1,
+    min_detection_confidence=0.7)</pre></div>
+          <div class="code rounded-3xl p-5 font-mono text-sm text-slate-200 overflow-x-auto"><pre># Qo'lni topish
+rgb_window = cv2.cvtColor(window, cv2.COLOR_BGR2RGB)
+results = hands.process(rgb_window)</pre></div>
+          <div class="code rounded-3xl p-5 font-mono text-sm text-slate-200 overflow-x-auto"><pre># Skelet chizish
+draw.draw_landmarks(window, landmark,
+    mediapipe_hands.HAND_CONNECTIONS)</pre></div>
+          <div class="code rounded-3xl p-5 font-mono text-sm text-slate-200 overflow-x-auto"><pre># Barmoq uchlari
+finger_tips = [4, 8, 12, 16, 20]</pre></div>
+          <div class="code rounded-3xl p-5 font-mono text-sm text-slate-200 overflow-x-auto"><pre># Bosh barmoq holati
+if hand_landmarks.landmark[4].x < hand_landmarks.landmark[3].x:
+    print("Bosh barmoq ochiq")</pre></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="promptlar" class="mb-12">
+      <div class="card rounded-[2rem] p-8 md:p-10 transition-all">
+        <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Mentor promptlari</div>
+        <h2 class="text-3xl font-black text-white mb-6">Darsni tez tayyorlash uchun foydali promptlar</h2>
+        <div class="grid lg:grid-cols-3 gap-5">
+          <div class="prompt rounded-2xl p-5">
+            <div class="text-white font-black mb-3">Nazariya uchun</div>
+            <p class="font-mono text-[12px] leading-relaxed text-slate-200">Mediapipe Hands kutubxonasini 12 yoshli o‘quvchi tushunadigan tilda sodda qilib tushuntir.</p>
+          </div>
+          <div class="prompt rounded-2xl p-5">
+            <div class="text-white font-black mb-3">Kod izohi uchun</div>
+            <p class="font-mono text-[12px] leading-relaxed text-slate-200">hands.process, draw_landmarks va finger tips kodini satrma-satr sodda izohlab ber.</p>
+          </div>
+          <div class="prompt rounded-2xl p-5">
+            <div class="text-white font-black mb-3">Homework uchun</div>
+            <p class="font-mono text-[12px] leading-relaxed text-slate-200">Mediapipe qo‘l aniqlash mavzusi uchun beginner daraja 5 ta homework va 3 ta extra homework yozib ber.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="homework">
+      <div class="card rounded-[2rem] p-8 md:p-10 border border-violetSoft/30 shadow-[0_0_30px_rgba(124,58,237,0.12)]">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <div class="text-violetSoft font-black uppercase tracking-[0.2em] text-xs mb-2">Homework</div>
+            <h2 class="text-3xl font-black text-white">O‘quvchi uchun uyga vazifa</h2>
+          </div>
+          <div class="px-4 py-2 rounded-full bg-violetSoft/10 border border-violetSoft/20 text-sm font-bold text-violetSoft">Majburiy</div>
+        </div>
+        <ol class="space-y-3 text-slate-300 leading-relaxed list-decimal pl-6 mb-8">
+          <li>Kamera bilan ishlang va qo‘l aniqlash kodini yozing.</li>
+          <li>Qo‘l skeletini oynaga chizib ko‘rsating.</li>
+          <li>Bosh barmoq ochiq yoki yopiq ekanini ekranga matn ko‘rinishida chiqaring.</li>
+        </ol>
+
+        <div class="grid md:grid-cols-2 gap-5">
+          <div class="rounded-2xl bg-slate-900 border border-white/10 p-5">
+            <div class="text-white font-black mb-3">Extra Homework</div>
+            <ul class="space-y-2 text-sm text-slate-300">
+              <li>• Barcha barmoqlar holatini alohida chiqaring.</li>
+              <li>• Ochiq barmoqlar sonini sanang.</li>
+              <li>• Natijani chiroyli matn bilan kamera ustiga yozing.</li>
+            </ul>
+          </div>
+          <div class="rounded-2xl bg-slate-900 border border-white/10 p-5">
+            <div class="text-white font-black mb-3">Mentor checklist</div>
+            <ul class="space-y-2 text-sm text-slate-300">
+              <li>• O‘quvchi kamerani mustaqil yoqa oldimi?</li>
+              <li>• Mediapipe Hands nima qilayotganini tushundimi?</li>
+              <li>• Skelet va nuqtalar chiqyaptimi?</li>
+              <li>• Bosh barmoq holatini oddiy solishtirish bilan tushuntira oldimi?</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="py-10 border-t border-white/10 text-center text-slate-500 text-sm">
+    Teacher qo‘llanma sayti · Mediapipe kutubxonasi darsi uchun tayyorlandi
+  </footer>
+</body>
+</html>

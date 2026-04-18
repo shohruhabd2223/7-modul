@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDP Junior Mentor Guide — 1-dars</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cyanBrand: '#00D1D1',
+            deep: '#0F172A',
+            ink: '#0B233C',
+            violetSoft: '#7C3AED',
+            pinkSoft: '#EC4899',
+            emeraldSoft: '#10B981'
+          },
+          boxShadow: {
+            glow: '0 0 45px rgba(0,209,209,.18)',
+            soft: '0 20px 60px rgba(15,23,42,.18)'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Montserrat', sans-serif; background:#0F172A; color:#E5EEF7; }
+    .font-mono { font-family: 'Fira Code', monospace; }
+    .glass { background: rgba(15,23,42,.82); backdrop-filter: blur(16px); }
+    .card { background: linear-gradient(180deg, rgba(30,41,59,.96), rgba(15,23,42,.96)); border:1px solid rgba(148,163,184,.14); }
+    .card:hover { border-color: rgba(0,209,209,.35); transform: translateY(-2px); }
+    .timeline::before { content:''; position:absolute; left:20px; top:0; bottom:0; width:2px; background:linear-gradient(to bottom, #00D1D1, #7C3AED, #EC4899); }
+    .dot { position:absolute; left:10px; top:28px; width:22px; height:22px; border-radius:999px; background:#0F172A; border:4px solid #00D1D1; z-index:10; }
+    .tip { background: rgba(251,191,36,.08); border-left: 4px solid #FBBF24; }
+    .prompt { background: rgba(124,58,237,.12); border:1px dashed rgba(167,139,250,.45); }
+    .code { background:#0b1220; border:1px solid rgba(148,163,184,.16); }
+    .hero-grid { background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 28px 28px; }
+  </style>
+</head>
+<body class="min-h-screen selection:bg-cyanBrand selection:text-deep">
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="absolute top-0 right-0 w-[32rem] h-[32rem] rounded-full bg-violetSoft/20 blur-3xl"></div>
+    <div class="absolute bottom-0 left-0 w-[32rem] h-[32rem] rounded-full bg-cyanBrand/10 blur-3xl"></div>
+  </div>
+
+  <header class="glass sticky top-0 z-50 h-20 border-b border-white/10">
+    <div class="max-w-7xl mx-auto h-full px-6 lg:px-10 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-cyanBrand flex items-center justify-center shadow-glow">
+          <div class="w-6 h-3 rounded-full bg-deep flex items-center justify-center text-[6px] text-cyanBrand font-black">&gt;_</div>
+        </div>
+        <div class="leading-none">
+          <div class="text-white font-black text-xl tracking-tight">Mentor <span class="text-cyanBrand">Guide</span></div>
+          <div class="text-[11px] uppercase tracking-[0.2em] text-slate-400 font-bold mt-1">1-dars · Sun'iy intellektga kirish</div>
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-6 text-sm font-bold text-slate-300">
+        <a href="#maqsad" class="hover:text-white">Maqsad</a>
+        <a href="#xarita" class="hover:text-white">Dars xaritasi</a>
+        <a href="#promptlar" class="hover:text-white">Promptlar</a>
+        <a href="#homework" class="hover:text-white">Homework</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 md:px-8 lg:px-10 py-10 md:py-14">
+    <section class="relative overflow-hidden rounded-[2rem] border border-white/10 bg-slate-900 hero-grid p-8 md:p-12 mb-12 shadow-glow">
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(124,58,237,.22),transparent_30%),radial-gradient(circle_at_bottom_left,rgba(0,209,209,.18),transparent_28%)]"></div>
+      <div class="relative z-10 grid lg:grid-cols-[1.2fr_0.8fr] gap-10 items-center">
+        <div>
+          <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cyanBrand/15 text-cyanBrand font-black tracking-widest uppercase text-xs border border-cyanBrand/20 mb-5">
+            Teacher version
+          </div>
+          <h1 class="text-4xl md:text-5xl font-black text-white leading-tight tracking-tight mb-5">
+            1-dars uchun <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyanBrand via-sky-300 to-violetSoft">teacher qo‘llanma</span><br>
+            o‘quvchi sayti bilan bir xil mazmunda
+          </h1>
+          <p class="text-slate-300 text-lg leading-relaxed max-w-3xl mb-6">
+            Bu qo‘llanma o‘qituvchiga 1-darsni aniq va bir xil ritmda o‘tishga yordam beradi. Mavzular o‘quvchi saytidagi ketma-ketlik bilan mos: AI ta’rifi, kundalik misollar, OpenCV, PyCharm loyihasi, cv2 o‘rnatish, MediaPipe va homework.
+          </p>
+          <div class="grid sm:grid-cols-3 gap-4 max-w-3xl">
+            <div class="rounded-2xl border border-white/10 bg-slate-800/80 p-4">
+              <div class="text-cyanBrand text-xl mb-2"><i class="fas fa-bullseye"></i></div>
+              <div class="text-xs uppercase tracking-widest text-slate-400 font-bold">Maqsad</div>
+              <div class="text-white font-black mt-1">AI ga kirish + OpenCV start</div>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-slate-800/80 p-4">
+              <div class="text-emeraldSoft text-xl mb-2"><i class="fas fa-clock"></i></div>
+              <div class="text-xs uppercase tracking-widest text-slate-400 font-bold">Dars vaqti</div>
+              <div class="text-white font-black mt-1">70–90 daqiqa</div>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-slate-800/80 p-4">
+              <div class="text-pinkSoft text-xl mb-2"><i class="fas fa-laptop-code"></i></div>
+              <div class="text-xs uppercase tracking-widest text-slate-400 font-bold">Amaliy qism</div>
+              <div class="text-white font-black mt-1">PyCharm + cv2 + MediaPipe</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="rounded-[2rem] border border-white/10 bg-slate-800 p-6 shadow-soft">
+            <div class="grid grid-cols-3 gap-3 mb-4">
+              <div class="rounded-2xl bg-cyanBrand/10 border border-cyanBrand/20 p-4 text-center">
+                <i class="fa-solid fa-brain text-cyanBrand text-3xl"></i>
+                <div class="mt-2 text-xs text-slate-300 font-bold">AI</div>
+              </div>
+              <div class="rounded-2xl bg-violetSoft/10 border border-violetSoft/20 p-4 text-center">
+                <i class="fa-solid fa-camera-retro text-violetSoft text-3xl"></i>
+                <div class="mt-2 text-xs text-slate-300 font-bold">OpenCV</div>
+              </div>
+              <div class="rounded-2xl bg-pinkSoft/10 border border-pinkSoft/20 p-4 text-center">
+                <i class="fa-brands fa-python text-pinkSoft text-3xl"></i>
+                <div class="mt-2 text-xs text-slate-300 font-bold">Python 3.10</div>
+              </div>
+            </div>
+            <div class="rounded-3xl bg-slate-900 border border-white/10 p-5">
+              <div class="text-white font-black text-lg mb-2">Darsdagi asosiy oqim</div>
+              <div class="text-slate-400 text-sm leading-relaxed">Nazariya → kundalik misollar → OpenCV tekshirish → PyCharm loyiha ochish → rasm bilan ishlash → MediaPipe tayyorgarlik → homework.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="maqsad" class="mb-12">
+      <div class="card rounded-[2rem] p-8 md:p-10 transition-all">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Darsning asosiy maqsadi</div>
+            <h2 class="text-3xl font-black text-white">O‘quvchi dars oxirida nimani bilishi kerak?</h2>
+          </div>
+          <div class="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-sm font-bold text-slate-300">Beginner friendly</div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-6 text-slate-300 leading-relaxed">
+          <div class="rounded-2xl bg-slate-900/70 border border-white/10 p-6">
+            O‘quvchi <b class="text-white">sun'iy intellekt nima ekanini</b>, u qayerlarda ishlatilishini va nima uchun foydali ekanini sodda misollar orqali tushunib chiqishi kerak.
+          </div>
+          <div class="rounded-2xl bg-slate-900/70 border border-white/10 p-6">
+            O‘quvchi <b class="text-white">PyCharm’da yangi loyiha ochish</b>, <b class="text-white">Python 3.10 tanlash</b>, <b class="text-white">cv2</b> hamda keyingi dars uchun <b class="text-white">mediapipe==0.10.11</b> o‘rnatishni amalda bajarib ko‘rishi kerak.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="xarita" class="mb-12">
+      <div class="mb-6">
+        <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Step by step</div>
+        <h2 class="text-3xl font-black text-white">Dars o‘tish xaritasi</h2>
+      </div>
+
+      <div class="relative timeline pl-14 space-y-8">
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black text-xs uppercase tracking-widest border border-cyanBrand/20">1-qadam · kirish</span>
+            <span class="text-xs text-slate-400 font-bold">8–10 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Sun'iy intellekt nima ekanini sodda tilda ochib bering</h3>
+          <p class="text-slate-300 leading-relaxed mb-4">O‘quvchiga AI ni “inson kabi ayrim fikrlash vazifalarini bajarishga urinadigan dastur” deb tushuntiring. Juda akademik tariflarga kirmang. Kiritish → qayta ishlash → natija sxemasi bilan yondashing.</p>
+          <div class="tip rounded-r-2xl p-4 text-sm text-amber-100/90 leading-relaxed">Dars boshida “AI hamma narsani biladi” degan tasavvur emas, “AI ma’lumot asosida natija beradi” degan fikrni singdiring.</div>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#38BDF8"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-sky-400/10 text-sky-300 font-black text-xs uppercase tracking-widest border border-sky-400/20">2-qadam · kundalik misollar</span>
+            <span class="text-xs text-slate-400 font-bold">8–10 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Tesla, tarjima, ovozli yordamchi va chatbot misollarini bog‘lab bering</h3>
+          <p class="text-slate-300 leading-relaxed mb-5">O‘quvchilar AI ni nazariyada emas, o‘z hayotida ko‘rishi kerak. Shuning uchun Tesla, Google Translate, ovozli yordamchi va ChatGPT misollarini albatta ayting.</p>
+          <div class="grid md:grid-cols-4 gap-4">
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-4 text-center"><i class="fa-solid fa-car-side text-red-400 text-2xl mb-2"></i><div class="text-sm font-bold text-white">Tesla</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-4 text-center"><i class="fa-solid fa-microphone-lines text-violetSoft text-2xl mb-2"></i><div class="text-sm font-bold text-white">Ovozli yordamchi</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-4 text-center"><i class="fa-solid fa-language text-sky-300 text-2xl mb-2"></i><div class="text-sm font-bold text-white">Tarjima</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-4 text-center"><i class="fa-solid fa-comments text-emerald-400 text-2xl mb-2"></i><div class="text-sm font-bold text-white">Chatbot</div></div>
+          </div>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#44B78B"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-emerald-400/10 text-emerald-300 font-black text-xs uppercase tracking-widest border border-emerald-400/20">3-qadam · AI va inson</span>
+            <span class="text-xs text-slate-400 font-bold">6–8 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">AI insonni to‘liq almashtirmasligini muvozanat bilan tushuntiring</h3>
+          <p class="text-slate-300 leading-relaxed mb-4">Bu qismda kreativlik, empatiya va moslashuvchanlik hali ham insonda kuchli ekanini ayting. “Inson + AI” hamkorligi degan xulosaga olib boring.</p>
+          <div class="grid md:grid-cols-3 gap-5">
+            <div class="rounded-2xl border border-white/10 bg-slate-900 p-5"><div class="font-black text-white mb-2">Kreativlik</div><div class="text-sm text-slate-400">Yangi g‘oya va noodatiy yechimlar</div></div>
+            <div class="rounded-2xl border border-white/10 bg-slate-900 p-5"><div class="font-black text-white mb-2">Empatiya</div><div class="text-sm text-slate-400">Insoniy aloqa va mas’uliyat</div></div>
+            <div class="rounded-2xl border border-white/10 bg-slate-900 p-5"><div class="font-black text-white mb-2">Moslashuvchanlik</div><div class="text-sm text-slate-400">Kontekstni chuqur tushunish</div></div>
+          </div>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#EC4899"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-pinkSoft/10 text-pinkSoft font-black text-xs uppercase tracking-widest border border-pinkSoft/20">4-qadam · AI qanday ishlaydi</span>
+            <span class="text-xs text-slate-400 font-bold">8 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Ma’lumot → algoritm → natija oqimini chizing</h3>
+          <p class="text-slate-300 leading-relaxed mb-5">Aynan shu uchlik 1-darsning eng muhim skeleti. O‘quvchi AI ni sehr emas, jarayon sifatida ko‘rishi kerak.</p>
+          <div class="grid md:grid-cols-3 gap-4">
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5 text-center"><i class="fa-solid fa-database text-cyanBrand text-3xl mb-3"></i><div class="text-white font-black">Ma’lumot</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5 text-center"><i class="fa-solid fa-gears text-violetSoft text-3xl mb-3"></i><div class="text-white font-black">Algoritm</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5 text-center"><i class="fa-solid fa-chart-line text-emeraldSoft text-3xl mb-3"></i><div class="text-white font-black">Natija</div></div>
+          </div>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#FBBF24"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-amber-300/10 text-amber-300 font-black text-xs uppercase tracking-widest border border-amber-300/20">5-qadam · Python kutubxonalari</span>
+            <span class="text-xs text-slate-400 font-bold">6–7 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">TensorFlow, OpenCV va NLTK ni juda qisqa taqqoslang</h3>
+          <p class="text-slate-300 leading-relaxed mb-5">Bu qismda tafsilotga ketmang. O‘quvchi faqat qaysi kutubxona qaysi turdagi vazifa uchun ishlatilishini tushunib olsa yetarli.</p>
+          <div class="grid md:grid-cols-3 gap-5">
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5"><div class="text-white font-black mb-2">TensorFlow</div><div class="text-sm text-slate-400">Chuqur o‘rganish va neyron tarmoqlar</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5"><div class="text-white font-black mb-2">OpenCV</div><div class="text-sm text-slate-400">Rasm va video bilan ishlash</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5"><div class="text-white font-black mb-2">NLTK</div><div class="text-sm text-slate-400">Matn va til bilan ishlash</div></div>
+          </div>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#00D1D1"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black text-xs uppercase tracking-widest border border-cyanBrand/20">6-qadam · OpenCV tekshirish</span>
+            <span class="text-xs text-slate-400 font-bold">6–8 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">`import cv2` va versiya tekshirish kodini tushuntiring</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>import cv2
+
+print(cv2.__version__)</pre></div>
+          <p class="text-slate-300 leading-relaxed">Bu yerda maqsad kodni yodlash emas. O‘quvchi “kutubxona o‘rnatilganini tekshirish” degan amaliy fikrni tushunishi kerak.</p>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#7C3AED"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-violetSoft/10 text-violetSoft font-black text-xs uppercase tracking-widest border border-violetSoft/20">7-qadam · PyCharm loyiha</span>
+            <span class="text-xs text-slate-400 font-bold">10–12 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Yangi loyiha ochdiring: nomi 7-modul, interpreteri Python 3.10</h3>
+          <p class="text-slate-300 leading-relaxed mb-5">Bu qism o‘quvchi saytiga mos bo‘lishi kerak: PyCharm → New Project → loyiha nomi `7-modul` → interpreter ichidan `Python 3.10` tanlash.</p>
+          <div class="grid md:grid-cols-2 gap-5">
+            <div class="rounded-2xl border border-white/10 bg-slate-900 p-5">
+              <div class="text-white font-black mb-3">Mentor aytadigan tartib</div>
+              <ul class="space-y-2 text-sm text-slate-300">
+                <li>• PyCharm ni oching</li>
+                <li>• New Project ni bosing</li>
+                <li>• Project nomini 7-modul qiling</li>
+                <li>• Python 3.10 ni tanlang</li>
+              </ul>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-slate-900 p-5">
+              <div class="text-white font-black mb-3">Nimaga urg‘u beriladi</div>
+              <ul class="space-y-2 text-sm text-slate-300">
+                <li>• Interpreter tushunchasi</li>
+                <li>• Versiya mosligi</li>
+                <li>• Toza loyiha yaratish</li>
+                <li>• Terminal qayerda ishlashi</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#38BDF8"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-sky-400/10 text-sky-300 font-black text-xs uppercase tracking-widest border border-sky-400/20">8-qadam · cv2 o‘rnatish</span>
+            <span class="text-xs text-slate-400 font-bold">6–8 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Terminalda OpenCV ni o‘rnatishni ko‘rsatib bering</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>pip install opencv-python</pre></div>
+          <p class="text-slate-300 leading-relaxed">Bu yerda albatta terminal PyCharm ichida ochilishini ham ko‘rsating. O‘quvchi copy qilgan buyruq qayerga yozilishini aniq ko‘rishi kerak.</p>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#EC4899"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-pinkSoft/10 text-pinkSoft font-black text-xs uppercase tracking-widest border border-pinkSoft/20">9-qadam · rasm bilan ishlash</span>
+            <span class="text-xs text-slate-400 font-bold">10 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">`imread`, `imshow`, `waitKey`, `destroyAllWindows` ni bog‘lab tushuntiring</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>import cv2
+
+image = cv2.imread('image.jpg')
+cv2.imshow('Rasm', image)
+
+while True:
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
+cv2.destroyAllWindows()</pre></div>
+          <div class="tip rounded-r-2xl p-4 text-sm text-amber-100/90">Agar o‘quvchi “nega while kerak?” deb so‘rasa, oynani ochiq saqlash uchun kerakligini sodda qilib ayting.</div>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#10B981"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-emerald-400/10 text-emerald-300 font-black text-xs uppercase tracking-widest border border-emerald-400/20">10-qadam · resize</span>
+            <span class="text-xs text-slate-400 font-bold">7–8 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Rasm o‘lchamini o‘zgartirish misolini amalda ko‘rsating</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>image_resize = cv2.resize(image, (400, 350))</pre></div>
+          <p class="text-slate-300 leading-relaxed">Bu qismda width va height ni alohida ayting. O‘quvchi ekranda ko‘rinayotgan o‘zgarish bilan kod satrini bog‘lay olishi kerak.</p>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#F59E0B"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-amber-300/10 text-amber-300 font-black text-xs uppercase tracking-widest border border-amber-300/20">11-qadam · keyingi darsga tayyorgarlik</span>
+            <span class="text-xs text-slate-400 font-bold">5 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">MediaPipe ni aynan shu versiya bilan o‘rnatish topshirig‘ini bering</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>pip install mediapipe==0.10.11</pre></div>
+          <p class="text-slate-300 leading-relaxed">Versiyani o‘zgartirmang. O‘quvchi saytida ham aynan shu buyruq borligi uchun teacher qo‘llanmada ham bir xil qoldirildi.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="promptlar" class="mb-12">
+      <div class="card rounded-[2rem] p-8 md:p-10 transition-all">
+        <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Mentor promptlari</div>
+        <h2 class="text-3xl font-black text-white mb-6">Darsni tez tayyorlash uchun foydali promptlar</h2>
+        <div class="grid lg:grid-cols-3 gap-5">
+          <div class="prompt rounded-2xl p-5">
+            <div class="text-white font-black mb-3">Nazariya uchun</div>
+            <p class="font-mono text-[12px] leading-relaxed text-slate-200">Sun'iy intellekt nima ekanini 12 yoshli bola tushunadigan tilda tushuntir. Tesla, tarjima, ovozli yordamchi va chatbot misollarini ishlat.</p>
+          </div>
+          <div class="prompt rounded-2xl p-5">
+            <div class="text-white font-black mb-3">Amaliyot uchun</div>
+            <p class="font-mono text-[12px] leading-relaxed text-slate-200">OpenCV da rasmni o‘qish, oynada ko‘rsatish va q tugmasi bilan yopish kodini sodda izohlar bilan yozib ber.</p>
+          </div>
+          <div class="prompt rounded-2xl p-5">
+            <div class="text-white font-black mb-3">Uyga vazifa uchun</div>
+            <p class="font-mono text-[12px] leading-relaxed text-slate-200">OpenCV bo‘yicha beginner daraja uchun 3 ta oddiy va 2 ta extra homework yozib ber. Har biri qisqa va tushunarli bo‘lsin.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="homework">
+      <div class="card rounded-[2rem] p-8 md:p-10 border border-violetSoft/30 shadow-[0_0_30px_rgba(124,58,237,0.12)]">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <div class="text-violetSoft font-black uppercase tracking-[0.2em] text-xs mb-2">Homework</div>
+            <h2 class="text-3xl font-black text-white">O‘quvchi saytiga mos uyga vazifa</h2>
+          </div>
+          <div class="px-4 py-2 rounded-full bg-violetSoft/10 border border-violetSoft/20 text-sm font-bold text-violetSoft">Majburiy</div>
+        </div>
+        <ol class="space-y-3 text-slate-300 leading-relaxed list-decimal pl-6 mb-8">
+          <li>Darsda yozilgan kodlarni slayd orqali qaytadan tahlil qilish.</li>
+          <li>Slaydda berilgan sun’iy intellekt haqidagi nazariya bilimlarini o‘qib kelish.</li>
+          <li>Internetdan o‘zingiz yoqtirgan rasmni PyCharm ga yuklash.</li>
+          <li>OpenCV yordamida rasm ustida ishlash va oyna o‘lchamini rasmga moslashtirish.</li>
+          <li>MediaPipe kutubxonasini kompyuterga o‘rnatib kelish.</li>
+        </ol>
+
+        <div class="grid md:grid-cols-2 gap-5">
+          <div class="rounded-2xl bg-slate-900 border border-white/10 p-5">
+            <div class="text-white font-black mb-3">Extra Homework</div>
+            <ul class="space-y-2 text-sm text-slate-300">
+              <li>• Bitta rasmni 2 xil o‘lchamda chiqarib solishtiring.</li>
+              <li>• `cv2.__version__` chiqishini screenshot qilib saqlang.</li>
+              <li>• `q` tugmasi bosilganda oyna yopilishini amalda ko‘rsatib bering.</li>
+            </ul>
+          </div>
+          <div class="rounded-2xl bg-slate-900 border border-white/10 p-5">
+            <div class="text-white font-black mb-3">Mentor checklist</div>
+            <ul class="space-y-2 text-sm text-slate-300">
+              <li>• PyCharm loyiha to‘g‘ri ochilganmi?</li>
+              <li>• Python 3.10 tanlanganmi?</li>
+              <li>• OpenCV ishlayaptimi?</li>
+              <li>• MediaPipe buyruği aynan to‘g‘ri yozilganmi?</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="py-10 border-t border-white/10 text-center text-slate-500 text-sm">
+    Mentor qo‘llanma sayti · 1-dars ma’lumotlariga moslab yangilandi
+  </footer>
+</body>
+</html>

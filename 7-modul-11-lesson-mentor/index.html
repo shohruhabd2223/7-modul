@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7-modul — Dars 11 Teacher qo'llanma</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet"/>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cyanBrand: '#19d4e5',
+            deep: '#0f172a',
+            ink: '#082032',
+            violetSoft: '#7c3aed',
+            pinkSoft: '#ec4899',
+            emeraldSoft: '#10b981',
+            amberSoft: '#f59e0b'
+          },
+          boxShadow: {
+            glow: '0 0 40px rgba(25,212,229,.30)',
+            soft: '0 20px 60px rgba(15,23,42,.12)',
+            card: '0 22px 60px rgba(2,6,23,.18)'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Montserrat', sans-serif; background:#edf3f7; color:#082032; }
+    .font-mono { font-family: 'Fira Code', monospace; }
+    .glass { backdrop-filter: blur(14px); background: rgba(255,255,255,.82); }
+    .diamond-bg {
+      background-image: linear-gradient(45deg, rgba(8,32,50,.08) 1px, transparent 1px), linear-gradient(-45deg, rgba(8,32,50,.08) 1px, transparent 1px);
+      background-size: 42px 42px;
+      background-position: center;
+    }
+    .grid-bg {
+      background-image: linear-gradient(rgba(15,23,42,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,.06) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .card-surface {
+      border-radius: 2rem;
+      background: rgba(255,255,255,.92);
+      border: 1px solid rgba(148,163,184,.20);
+      box-shadow: 0 18px 48px rgba(15,23,42,.10);
+    }
+    .dark-card {
+      border-radius: 1.7rem;
+      overflow: hidden;
+      border: 1px solid rgba(148,163,184,.18);
+      background: linear-gradient(180deg, #0b1220 0%, #111827 100%);
+      box-shadow: 0 20px 60px rgba(2,6,23,.28);
+    }
+    .timeline::before { content:""; position:absolute; left:16px; top:0; bottom:0; width:2px; background:linear-gradient(to bottom, #19d4e5, #7c3aed, #ec4899); }
+    .timeline-dot { position:absolute; left:6px; top:26px; width:22px; height:22px; border-radius:999px; background:#fff; border:4px solid #19d4e5; z-index:2; box-shadow:0 8px 18px rgba(25,212,229,.25); }
+    .hero-card { transform: rotate(-1.2deg); }
+    .mini-code { background:#0b1220; color:#d1d5db; border:1px solid rgba(148,163,184,.16); border-radius:1.3rem; padding:1rem 1.1rem; font-family:'Fira Code', monospace; font-size:.92rem; line-height:1.7; }
+  </style>
+</head>
+<body class="text-deep selection:bg-cyanBrand selection:text-deep">
+  <header class="sticky top-0 z-50 h-[82px] glass border-b border-slate-200">
+    <div class="max-w-7xl mx-auto h-full px-5 md:px-10 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-cyanBrand flex items-center justify-center shadow-glow">
+          <div class="w-7 h-4 rounded-full bg-deep flex items-center justify-center text-[8px] text-cyanBrand font-black">&gt;_</div>
+        </div>
+        <div class="leading-none">
+          <div class="font-black text-xl tracking-tight text-ink">PDP</div>
+          <div class="font-bold text-sm text-cyanBrand">Junior · Teacher Guide</div>
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-6 text-sm font-bold text-slate-600">
+        <a href="#maqsad" class="hover:text-cyanBrand">Maqsad</a>
+        <a href="#oqim" class="hover:text-cyanBrand">Dars oqimi</a>
+        <a href="#savollar" class="hover:text-cyanBrand">Savollar</a>
+        <a href="#checklist" class="hover:text-cyanBrand">Checklist</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 md:px-8 lg:px-10 py-8 md:py-10">
+    <section class="relative overflow-hidden rounded-[2.4rem] bg-slate-950 text-white diamond-bg px-7 md:px-10 py-10 md:py-14 mb-10 shadow-card">
+      <div class="absolute top-10 left-8 md:left-16 w-72 h-72 bg-cyanBrand/25 blur-3xl rounded-full"></div>
+      <div class="absolute bottom-10 right-10 w-80 h-80 bg-violetSoft/20 blur-3xl rounded-full"></div>
+      <div class="relative z-10 grid lg:grid-cols-[1.1fr_0.9fr] gap-8 items-center">
+        <div>
+          <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-cyanBrand/15 border border-cyanBrand/30 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs md:text-sm mb-6">
+            <i class="fa-solid fa-chalkboard-user"></i> 7-modul · Dars 11 · Takrorlash
+          </div>
+          <div class="bg-cyanBrand text-slate-950 rounded-[2.2rem] px-7 py-8 shadow-glow hero-card border-4 border-white/10 inline-block max-w-4xl">
+            <h1 class="text-4xl md:text-6xl font-black tracking-tighter leading-tight">Umumiy takrorlash</h1>
+            <p class="mt-4 text-lg md:text-2xl font-extrabold">Teacher qo‘llanma sayt</p>
+            <p class="mt-2 text-base md:text-xl font-bold">7-modul davomida o‘tilgan mavzularni tahlil qilish va mustahkamlash</p>
+          </div>
+          <p class="mt-7 text-slate-200 text-lg leading-8 max-w-3xl">Bu dars yangi katta mavzu berish uchun emas. Asosiy vazifa — 7-modul ichida o‘tilgan bilimlarni tartibga solish, tushunilmagan joylarni aniqlash, savol-javob qilish va o‘quvchini keyingi bosqichga tayyorlab yuborish.</p>
+        </div>
+        <div class="card-surface p-6 md:p-7 text-deep">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="rounded-[1.5rem] p-5 bg-slate-50 border border-slate-200">
+              <div class="text-cyanBrand text-3xl mb-3"><i class="fa-solid fa-rotate"></i></div>
+              <div class="text-xs uppercase tracking-[.18em] font-black text-slate-500">Format</div>
+              <div class="font-black text-xl mt-2">Takrorlash + tahlil</div>
+            </div>
+            <div class="rounded-[1.5rem] p-5 bg-slate-50 border border-slate-200">
+              <div class="text-violetSoft text-3xl mb-3"><i class="fa-solid fa-clock"></i></div>
+              <div class="text-xs uppercase tracking-[.18em] font-black text-slate-500">Dars vaqti</div>
+              <div class="font-black text-xl mt-2">70–90 daqiqa</div>
+            </div>
+            <div class="rounded-[1.5rem] p-5 bg-slate-50 border border-slate-200">
+              <div class="text-pinkSoft text-3xl mb-3"><i class="fa-solid fa-layer-group"></i></div>
+              <div class="text-xs uppercase tracking-[.18em] font-black text-slate-500">Qamrov</div>
+              <div class="font-black text-xl mt-2">Butun 7-modul</div>
+            </div>
+            <div class="rounded-[1.5rem] p-5 bg-slate-50 border border-slate-200">
+              <div class="text-emeraldSoft text-3xl mb-3"><i class="fa-solid fa-list-check"></i></div>
+              <div class="text-xs uppercase tracking-[.18em] font-black text-slate-500">Natija</div>
+              <div class="font-black text-xl mt-2">Bo‘shliqlar aniqlanadi</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="maqsad" class="mb-10 grid lg:grid-cols-[1fr_.95fr] gap-6">
+      <div class="card-surface p-7 md:p-8 grid-bg">
+        <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">Dars maqsadi</div>
+        <h2 class="text-3xl md:text-4xl font-black tracking-tight mb-4">11-darsda mentor nimaga urg‘u beradi?</h2>
+        <div class="space-y-4 text-slate-600 text-lg leading-8">
+          <p>O‘quvchi 7-modul davomida o‘rganilgan asosiy tushuncha va amaliy jarayonlarni bir-biriga bog‘lab ko‘ra olishi kerak.</p>
+          <p>Dars davomida yangi mavzu boshlab yuborish emas, mavjud bilimlarni mustahkamlash, savollarni ochish va mantiqiy bog‘lanishni kuchaytirish muhim.</p>
+          <p>Mentor ayniqsa o‘quvchining “kodni ko‘rdi, lekin ma’nosini tushunmadimi?” degan joylarini aniqlab olishi kerak.</p>
+        </div>
+      </div>
+      <div class="card-surface p-7 md:p-8">
+        <div class="inline-block px-4 py-1 rounded-full bg-violetSoft/10 text-violetSoft font-black uppercase tracking-[0.18em] text-xs mb-4">Mentor usuli</div>
+        <div class="space-y-4">
+          <div class="rounded-[1.4rem] p-5 border border-slate-200 bg-white/90">
+            <div class="font-black text-xl mb-2">1. Eslatish emas, eslatib gapirtirish</div>
+            <p class="text-slate-600 leading-7">Savollar orqali o‘quvchining o‘zi javob chiqarsin. Mentor tayyor javobni juda tez bermasin.</p>
+          </div>
+          <div class="rounded-[1.4rem] p-5 border border-slate-200 bg-white/90">
+            <div class="font-black text-xl mb-2">2. Modulni bo‘lib takrorlang</div>
+            <p class="text-slate-600 leading-7">Nazariya, kutubxonalar, muhit sozlash, kamera, landmark, cursor, click, scroll kabi bloklarga bo‘lib boring.</p>
+          </div>
+          <div class="rounded-[1.4rem] p-5 border border-slate-200 bg-white/90">
+            <div class="font-black text-xl mb-2">3. Xatoni topish usulini o‘rgating</div>
+            <p class="text-slate-600 leading-7">Takrorlash darsining eng foydali qismi — debugging fikrlashi. “Nega ishlamadi?” savoli albatta ishlatilsin.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="oqim" class="mb-10">
+      <div class="mb-5">
+        <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-3">Dars oqimi</div>
+        <h2 class="text-3xl md:text-4xl font-black tracking-tight">7-modul bo‘yicha umumiy review yo‘riqnomasi</h2>
+      </div>
+      <div class="relative timeline pl-12 space-y-6">
+        <article class="relative card-surface p-6 md:p-7">
+          <div class="timeline-dot"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <span class="inline-flex px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black text-xs uppercase tracking-widest">Kirish</span>
+            <span class="text-xs font-black text-slate-400">5–7 min</span>
+          </div>
+          <h3 class="text-2xl font-black mb-2">Dars maqsadini aniq ayting</h3>
+          <p class="text-slate-600 leading-7">Bugun yangi loyiha boshlanmasligini, aksincha 7-modul davomida o‘tilgan mavzular tahlil qilinishini ayting. O‘quvchi o‘zini tekshirish rejimiga o‘tsin.</p>
+        </article>
+
+        <article class="relative card-surface p-6 md:p-7">
+          <div class="timeline-dot" style="border-color:#7c3aed"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <span class="inline-flex px-4 py-1 rounded-full bg-violetSoft/10 text-violetSoft font-black text-xs uppercase tracking-widest">1-blok</span>
+            <span class="text-xs font-black text-slate-400">10 min</span>
+          </div>
+          <h3 class="text-2xl font-black mb-2">Nazariy tushunchalarni qayta bog‘lang</h3>
+          <p class="text-slate-600 leading-7">AI, computer vision, kamera oqimi, landmark, koordinata, action kabi tushunchalarni qisqa savollar bilan takrorlang. Har bir atamani amaliy misol bilan ulang.</p>
+        </article>
+
+        <article class="relative card-surface p-6 md:p-7">
+          <div class="timeline-dot" style="border-color:#ec4899"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <span class="inline-flex px-4 py-1 rounded-full bg-pinkSoft/10 text-pinkSoft font-black text-xs uppercase tracking-widest">2-blok</span>
+            <span class="text-xs font-black text-slate-400">12 min</span>
+          </div>
+          <h3 class="text-2xl font-black mb-2">Muhit va kutubxona qismidan review qiling</h3>
+          <p class="text-slate-600 leading-7">PyCharm, interpreter, pip install, cv2, mediapipe, pyautogui kabi qismlar qanday vazifa bajarganini so‘rang. O‘quvchi qaysi kutubxona nima uchun ishlatilganini ajrata olishi kerak.</p>
+        </article>
+
+        <article class="relative card-surface p-6 md:p-7">
+          <div class="timeline-dot" style="border-color:#10b981"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <span class="inline-flex px-4 py-1 rounded-full bg-emeraldSoft/10 text-emeraldSoft font-black text-xs uppercase tracking-widest">3-blok</span>
+            <span class="text-xs font-black text-slate-400">15 min</span>
+          </div>
+          <h3 class="text-2xl font-black mb-2">Kod bo‘laklarini ma’nosiga qarab tahlil qildiring</h3>
+          <p class="text-slate-600 leading-7">Kodlarni to‘liq yodlash shart emas. Muhimi — bu satr nima qiladi, nimaga kerak va o‘chirilsa nima bo‘ladi degan savollar ustida ishlash.</p>
+        </article>
+
+        <article class="relative card-surface p-6 md:p-7">
+          <div class="timeline-dot" style="border-color:#f59e0b"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <span class="inline-flex px-4 py-1 rounded-full bg-amberSoft/10 text-amberSoft font-black text-xs uppercase tracking-widest">4-blok</span>
+            <span class="text-xs font-black text-slate-400">15–20 min</span>
+          </div>
+          <h3 class="text-2xl font-black mb-2">Debugging va xato topish mashqi qiling</h3>
+          <p class="text-slate-600 leading-7">Mentor 2–3 ta kichik xato misoli beradi: noto‘g‘ri import, noto‘g‘ri landmark index, noto‘g‘ri shart, unutilgan o‘zgaruvchi. O‘quvchilar xatoni sabab bilan topishga harakat qiladi.</p>
+        </article>
+
+        <article class="relative card-surface p-6 md:p-7">
+          <div class="timeline-dot" style="border-color:#19d4e5"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <span class="inline-flex px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black text-xs uppercase tracking-widest">5-blok</span>
+            <span class="text-xs font-black text-slate-400">10–12 min</span>
+          </div>
+          <h3 class="text-2xl font-black mb-2">Savol-javob va zaif joylarni aniqlang</h3>
+          <p class="text-slate-600 leading-7">Kim qaysi joyda qiynalayotgani shu darsda ko‘rinishi kerak. O‘quvchidan “qaysi qismda adashyapsan?” deb so‘rash bu darsning tabiiy qismi.</p>
+        </article>
+
+        <article class="relative card-surface p-6 md:p-7">
+          <div class="timeline-dot" style="border-color:#7c3aed"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <span class="inline-flex px-4 py-1 rounded-full bg-violetSoft/10 text-violetSoft font-black text-xs uppercase tracking-widest">Yakun</span>
+            <span class="text-xs font-black text-slate-400">5 min</span>
+          </div>
+          <h3 class="text-2xl font-black mb-2">Keyingi bosqichga tayyor holatni baholang</h3>
+          <p class="text-slate-600 leading-7">Dars oxirida o‘quvchi kamida asosiy tushunchalarni ishonch bilan ayta olishi va oddiy xatolarning sababini tushuntira olishi kerak.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="mb-10 grid lg:grid-cols-2 gap-6">
+      <div class="card-surface p-7 md:p-8">
+        <div class="inline-block px-4 py-1 rounded-full bg-pinkSoft/10 text-pinkSoft font-black uppercase tracking-[0.18em] text-xs mb-4">Takrorlash bloklari</div>
+        <h2 class="text-3xl font-black mb-5">Modulni shu bo‘limlarga ajratib review qiling</h2>
+        <div class="grid sm:grid-cols-2 gap-4 text-slate-700">
+          <div class="rounded-[1.3rem] p-5 border border-slate-200 bg-slate-50"><b>Nazariya</b><div class="text-sm text-slate-500 mt-2">asosiy tushunchalar va izohlar</div></div>
+          <div class="rounded-[1.3rem] p-5 border border-slate-200 bg-slate-50"><b>Muhit sozlash</b><div class="text-sm text-slate-500 mt-2">PyCharm, interpreter, terminal</div></div>
+          <div class="rounded-[1.3rem] p-5 border border-slate-200 bg-slate-50"><b>Kutubxonalar</b><div class="text-sm text-slate-500 mt-2">OpenCV, MediaPipe, PyAutoGUI</div></div>
+          <div class="rounded-[1.3rem] p-5 border border-slate-200 bg-slate-50"><b>Kamera va rasm</b><div class="text-sm text-slate-500 mt-2">oqim, ko‘rsatish, tayyorlov</div></div>
+          <div class="rounded-[1.3rem] p-5 border border-slate-200 bg-slate-50"><b>Landmark</b><div class="text-sm text-slate-500 mt-2">qo‘l nuqtalari va ularning roli</div></div>
+          <div class="rounded-[1.3rem] p-5 border border-slate-200 bg-slate-50"><b>Action logic</b><div class="text-sm text-slate-500 mt-2">cursor, click, scroll</div></div>
+        </div>
+      </div>
+      <div class="dark-card p-7 md:p-8 text-white">
+        <div class="inline-block px-4 py-1 rounded-full bg-white/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">Debugging misollar</div>
+        <h2 class="text-3xl font-black mb-5">O‘quvchi bilan xato topish mashqi</h2>
+        <div class="space-y-4">
+          <div class="mini-code">import cv2\nprint(cv.__version__)</div>
+          <div class="mini-code">index_x = int(landmarks[18].x * screen_width)</div>
+          <div class="mini-code">if abs(dy) &lt; 20:\n    pyautogui.scroll(-dy // 2)</div>
+        </div>
+        <p class="mt-5 text-slate-300 leading-7">Mentor bu misollarda tayyor javob bermaydi. Avval “xato qayerda?”, keyin “nega xato?”, oxirida “to‘g‘ri ko‘rinishi qanday?” deb so‘raydi.</p>
+      </div>
+    </section>
+
+    <section id="savollar" class="mb-10 grid lg:grid-cols-[1.05fr_.95fr] gap-6">
+      <div class="card-surface p-7 md:p-8">
+        <div class="inline-block px-4 py-1 rounded-full bg-amberSoft/10 text-amberSoft font-black uppercase tracking-[0.18em] text-xs mb-4">Mentor savollari</div>
+        <h2 class="text-3xl font-black mb-5">Takrorlash darsida beriladigan savollar</h2>
+        <div class="space-y-4">
+          <div class="rounded-[1.3rem] p-5 border border-slate-200 bg-slate-50"><div class="font-black mb-2">Savol 1</div><p class="text-slate-600">OpenCV bilan MediaPipe ning vazifasi nimada farq qiladi?</p></div>
+          <div class="rounded-[1.3rem] p-5 border border-slate-200 bg-slate-50"><div class="font-black mb-2">Savol 2</div><p class="text-slate-600">Nega kamera koordinatasini ekran o‘lchamiga moslashtiramiz?</p></div>
+          <div class="rounded-[1.3rem] p-5 border border-slate-200 bg-slate-50"><div class="font-black mb-2">Savol 3</div><p class="text-slate-600">Flag o‘zgaruvchilar qaysi vaziyatda kerak bo‘ladi?</p></div>
+          <div class="rounded-[1.3rem] p-5 border border-slate-200 bg-slate-50"><div class="font-black mb-2">Savol 4</div><p class="text-slate-600">Scroll logikasida oldingi koordinatani saqlashdan maqsad nima?</p></div>
+          <div class="rounded-[1.3rem] p-5 border border-slate-200 bg-slate-50"><div class="font-black mb-2">Savol 5</div><p class="text-slate-600">Agar kod ishlamay qolsa, qaysi qismni birinchi tekshirish kerak?</p></div>
+        </div>
+      </div>
+      <div id="checklist" class="card-surface p-7 md:p-8">
+        <div class="inline-block px-4 py-1 rounded-full bg-emeraldSoft/10 text-emeraldSoft font-black uppercase tracking-[0.18em] text-xs mb-4">Checklist</div>
+        <h2 class="text-3xl font-black mb-5">Dars oxiri uchun tez tekshiruv</h2>
+        <div class="space-y-3 text-slate-700">
+          <label class="flex items-start gap-3 rounded-[1.2rem] p-4 border border-slate-200 bg-white"><input type="checkbox" class="mt-1 w-4 h-4 accent-cyanBrand"><span>O‘quvchi 7-moduldagi asosiy tushunchalarni chalkashtirmay ayta oldimi?</span></label>
+          <label class="flex items-start gap-3 rounded-[1.2rem] p-4 border border-slate-200 bg-white"><input type="checkbox" class="mt-1 w-4 h-4 accent-cyanBrand"><span>Kutubxonalar vazifasini ajrata oldimi?</span></label>
+          <label class="flex items-start gap-3 rounded-[1.2rem] p-4 border border-slate-200 bg-white"><input type="checkbox" class="mt-1 w-4 h-4 accent-cyanBrand"><span>Kod bo‘lagining maqsadini tushuntirib bera oldimi?</span></label>
+          <label class="flex items-start gap-3 rounded-[1.2rem] p-4 border border-slate-200 bg-white"><input type="checkbox" class="mt-1 w-4 h-4 accent-cyanBrand"><span>Oddiy xatolarni sabab bilan topa oldimi?</span></label>
+          <label class="flex items-start gap-3 rounded-[1.2rem] p-4 border border-slate-200 bg-white"><input type="checkbox" class="mt-1 w-4 h-4 accent-cyanBrand"><span>Qaysi joyda hali zaifligi borligi aniq bo‘ldimi?</span></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="rounded-[2rem] bg-slate-950 text-white diamond-bg px-7 md:px-10 py-10 shadow-card">
+      <div class="max-w-4xl">
+        <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-cyanBrand/15 border border-cyanBrand/30 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs md:text-sm mb-5">
+          <i class="fa-solid fa-lightbulb"></i> Yakuniy tavsiya
+        </div>
+        <h2 class="text-3xl md:text-5xl font-black tracking-tight leading-tight">Bu darsni <span class="text-cyanBrand">baholash emas, aniqlash</span> darsi sifatida o‘ting</h2>
+        <p class="mt-5 text-slate-200 text-lg leading-8">Kim nimani tushundi, kim qayerda adashyapti, kimga qanday yordam kerak — shu narsalar aniq ko‘rinishi kerak. Shunda 11-dars haqiqiy foyda beradi.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="py-8 text-center text-slate-500 text-sm">
+    7-modul · Dars 11 teacher qo‘llanma sayti
+  </footer>
+</body>
+</html>

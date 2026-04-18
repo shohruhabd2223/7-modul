@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Numpy kutubxonasi — Dars 6</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet"/>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          cyanBrand: '#19d4e5',
+          deep: '#0f172a',
+          ink: '#082032',
+          violetSoft: '#7c3aed',
+          pinkSoft: '#ec4899'
+        },
+        boxShadow: {
+          glow: '0 0 40px rgba(25,212,229,.30)',
+          soft: '0 20px 60px rgba(15,23,42,.12)',
+          card: '0 22px 60px rgba(2,6,23,.18)'
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body {font-family:'Montserrat',sans-serif; overflow:hidden; background:#edf3f7;}
+  .font-mono {font-family:'Fira Code',monospace;}
+  .slider-window {width:100%; height:calc(100vh - 82px); overflow:hidden; position:relative;}
+  .slides-wrapper {display:flex; width:100%; height:100%; transition:transform .75s cubic-bezier(.65,0,.35,1); will-change:transform;}
+  .slide {min-width:100%; height:100%; overflow-y:auto; overflow-x:hidden; padding:1rem .9rem 1.5rem; scroll-behavior:smooth; overscroll-behavior:contain;}
+  .slide-inner {max-width:1160px; margin:0 auto;}
+  .custom-scrollbar::-webkit-scrollbar {width:8px;}
+  .custom-scrollbar::-webkit-scrollbar-thumb {background:rgba(15,23,42,.18); border-radius:999px;}
+  .glass {backdrop-filter:blur(12px); background:rgba(255,255,255,.82);}
+  .diamond-bg {background-image:linear-gradient(45deg, rgba(8,32,50,.1) 1px, transparent 1px),linear-gradient(-45deg, rgba(8,32,50,.1) 1px, transparent 1px); background-size:42px 42px; background-position:center;}
+  .grid-bg {background-image:linear-gradient(rgba(15,23,42,.08) 1px, transparent 1px),linear-gradient(90deg, rgba(15,23,42,.08) 1px, transparent 1px); background-size:28px 28px;}
+  .fit-two-col,.fit-two-col-wide {display:grid; grid-template-columns:1fr 1fr; gap:1.1rem; align-items:stretch;}
+  .fit-two-col-wide {grid-template-columns:1.16fr .84fr;}
+  .panel-fit,.code-card,.note-card {min-height:420px; height:420px;}
+  .panel-fit {border-radius:1.8rem; background:rgba(255,255,255,.92); border:1px solid rgba(148,163,184,.2); box-shadow:0 16px 40px rgba(15,23,42,.10); padding:1.1rem; overflow:hidden; display:flex; flex-direction:column; justify-content:center;}
+  .hero-card {transform:rotate(-2deg);}
+  .reveal {opacity:0; transform:translateY(24px); transition:all .65s ease;}
+  .reveal.active {opacity:1; transform:translateY(0);}
+  .compact-head {margin-bottom:1.25rem !important;}
+  .compact-head h1,.compact-head h2 {line-height:1.05;}
+  .compact-head p {margin-top:.75rem !important; font-size:1.02rem !important; line-height:1.6 !important;}
+  .code-card {position:relative; border-radius:1.6rem; overflow:visible; border:1px solid rgba(148,163,184,.18); background:linear-gradient(180deg,#0b1220 0%,#111827 100%); box-shadow:0 20px 60px rgba(2,6,23,.28);}
+  .code-toolbar {display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.8rem 1rem; border-bottom:1px solid rgba(148,163,184,.16); background:rgba(255,255,255,.03); border-radius:1.6rem 1.6rem 0 0;}
+  .code-meta {display:flex; align-items:center; gap:.8rem; color:#93c5fd; font-size:.72rem; letter-spacing:.18em; text-transform:uppercase; font-weight:800;}
+  .code-dots {display:flex; gap:.38rem;}
+  .code-dots span {width:.72rem; height:.72rem; border-radius:999px; display:inline-block;}
+  .code-dots span:nth-child(1){background:#fb7185;} .code-dots span:nth-child(2){background:#fbbf24;} .code-dots span:nth-child(3){background:#4ade80;}
+  .code-card pre {margin:0; padding:1rem 1rem 1.1rem; overflow:visible; color:#d1d5db; white-space:pre-wrap; word-break:break-word; font-size:.94rem; line-height:1.7;}
+  .copy-btn {display:inline-flex; align-items:center; gap:.45rem; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.06); color:#e2e8f0; padding:.45rem .8rem; border-radius:.8rem; font-size:.78rem; font-weight:700; cursor:pointer; transition:all .2s ease;}
+  .copy-btn:hover {transform:translateY(-1px); background:rgba(255,255,255,.12);} .copy-btn.copied {color:#86efac; border-color:rgba(134,239,172,.35);}
+  .tok-k{color:#c084fc;font-weight:700}.tok-f{color:#60a5fa}.tok-s{color:#fbbf24}.tok-n{color:#e5e7eb}.tok-op{color:#67e8f9}.tok-c{color:#94a3b8;font-style:italic}
+  .task-shell{position:relative;overflow:hidden}.task-shell::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at top left, rgba(25,212,229,.18), transparent 28%),radial-gradient(circle at bottom right, rgba(124,58,237,.16), transparent 26%);pointer-events:none;}
+  .hover-chip {display:inline-flex; align-items:center; gap:.5rem; padding:.55rem 1rem; border-radius:999px; background:rgba(25,212,229,.10); color:#19d4e5; font-weight:900; font-size:.76rem; text-transform:uppercase; letter-spacing:.18em;}
+  .code-annot {position:relative; display:inline-block; border-bottom:1px dashed rgba(25,212,229,.72); cursor:help; z-index:2; transition:background .2s ease, box-shadow .2s ease, transform .2s ease; animation:pulseEdge 2.8s ease-in-out infinite;}
+  .code-annot:hover {background:rgba(25,212,229,.10); border-radius:.35rem; transform:translateY(-1px); box-shadow:0 0 0 6px rgba(25,212,229,.06);}
+  .code-annot::after {content:attr(data-tooltip); position:absolute; left:0; bottom:calc(100% + 10px); min-width:220px; max-width:min(340px, calc(100vw - 120px)); padding:.7rem .85rem; border-radius:.9rem; background:rgba(15,23,42,.96); color:#e2e8f0; font-size:.78rem; line-height:1.45; font-weight:700; box-shadow:0 18px 40px rgba(2,6,23,.30); border:1px solid rgba(25,212,229,.35); white-space:normal; opacity:0; transform:translateY(6px); pointer-events:none; transition:opacity .18s ease, transform .18s ease; z-index:50;}
+  .code-annot::before {content:""; position:absolute; left:16px; bottom:calc(100% + 4px); border:6px solid transparent; border-top-color:rgba(15,23,42,.96); opacity:0; transition:opacity .18s ease; z-index:51;}
+  .code-annot:hover::after,.code-annot:hover::before {opacity:1;} .code-annot:hover::after{transform:translateY(0);}
+  .explain-box {position:relative; border-radius:1.6rem; padding:1.1rem 1.1rem 1.1rem 4rem; background:rgba(255,255,255,.85); border:1px solid rgba(148,163,184,.18); box-shadow:0 14px 34px rgba(15,23,42,.08);}
+  .explain-num {position:absolute; left:1rem; top:1rem; width:2.25rem; height:2.25rem; border-radius:.9rem; display:flex; align-items:center; justify-content:center; font-weight:900; color:white; background:#19d4e5; box-shadow:0 10px 24px rgba(25,212,229,.28);}
+  .float-orb {position:absolute; border-radius:999px; filter:blur(56px); animation:floatY 3.2s ease-in-out infinite;}
+  @keyframes floatY {0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  @keyframes pulseEdge {0%,100%{box-shadow:0 0 0 rgba(25,212,229,0)}50%{box-shadow:0 0 0 4px rgba(25,212,229,.06)}}
+  .anim-card {position:relative; overflow:hidden; border-radius:1.7rem; background:linear-gradient(135deg, rgba(25,212,229,.12), rgba(124,58,237,.10)); border:1px solid rgba(25,212,229,.18); box-shadow:0 18px 36px rgba(15,23,42,.10);}
+  .anim-bar {height:14px; border-radius:999px; background:rgba(15,23,42,.08); overflow:hidden;}
+  .anim-bar > span {display:block; height:100%; width:0; border-radius:999px; background:linear-gradient(90deg, #19d4e5, #7c3aed); animation:growBar 3.2s ease-in-out infinite alternate;}
+  @keyframes growBar {from{width:18%}to{width:92%}}
+  .step-line {display:flex; align-items:center; gap:.9rem; padding:.9rem 1rem; border-radius:1.1rem; background:rgba(255,255,255,.72); border:1px solid rgba(148,163,184,.16)}
+  .step-line .dot {width:.9rem; height:.9rem; border-radius:999px; background:#19d4e5; box-shadow:0 0 0 10px rgba(25,212,229,.08); animation:pulseDot 2s ease-in-out infinite}
+  @keyframes pulseDot {0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+  @media (max-width:900px){.fit-two-col,.fit-two-col-wide{grid-template-columns:1fr}.panel-fit,.code-card,.note-card{height:auto; min-height:320px}.slide{padding:.75rem .75rem 1rem;}}
+</style>
+</head>
+<body class="text-deep">
+<header class="h-[82px] glass border-b border-slate-200 flex items-center justify-between px-5 md:px-10 relative z-20">
+  <div class="flex items-center gap-3">
+    <div class="w-11 h-11 rounded-full bg-cyanBrand flex items-center justify-center shadow-glow">
+      <div class="w-7 h-4 rounded-full bg-deep flex items-center justify-center text-[8px] text-cyanBrand font-black">&gt;_</div>
+    </div>
+    <div class="leading-none"><div class="font-black text-xl tracking-tight text-ink">PDP</div><div class="font-bold text-sm text-cyanBrand">Junior</div></div>
+  </div>
+  <div class="flex items-center gap-3">
+    <button id="prevBtn" class="w-10 h-10 rounded-full border border-slate-300 bg-white text-slate-500 hover:text-cyanBrand hover:border-cyanBrand transition"><i class="fa-solid fa-chevron-left"></i></button>
+    <div id="counter" class="px-4 py-2 rounded-full bg-slate-100 text-slate-600 font-mono font-bold text-sm">1 / 11</div>
+    <button id="nextBtn" class="w-10 h-10 rounded-full bg-cyanBrand text-white shadow-glow hover:scale-105 transition"><i class="fa-solid fa-chevron-right"></i></button>
+  </div>
+</header>
+<main class="slider-window" id="touchArea">
+<div class="slides-wrapper" id="slidesWrapper">
+
+<section class="slide bg-slate-950 text-white relative custom-scrollbar diamond-bg">
+  <div class="float-orb top-10 left-10 w-72 h-72 bg-cyanBrand/25"></div>
+  <div class="float-orb bottom-10 right-10 w-80 h-80 bg-violetSoft/20" style="animation-delay:1.2s"></div>
+  <div class="slide-inner min-h-full flex items-center justify-center relative z-10">
+    <div class="max-w-5xl text-center">
+      <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-cyanBrand/15 border border-cyanBrand/30 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs md:text-sm mb-6"><i class="fa-solid fa-square-root-variable"></i> Dars 6</div>
+      <div class="flex items-center justify-center gap-5 md:gap-8 mb-8 flex-wrap">
+        <div class="w-24 h-24 rounded-[2rem] bg-white/10 border border-white/15 flex items-center justify-center"><i class="fa-solid fa-calculator text-5xl text-cyanBrand"></i></div>
+        <div class="w-24 h-24 rounded-full bg-white/10 border border-white/15 flex items-center justify-center"><i class="fa-solid fa-qrcode text-5xl text-pinkSoft"></i></div>
+        <div class="w-28 h-20 rounded-[2rem] bg-white/10 border border-white/15 flex items-center justify-center"><i class="fa-solid fa-volume-high text-5xl text-violetSoft"></i></div>
+      </div>
+      <div class="bg-cyanBrand text-slate-950 rounded-[2.4rem] px-8 py-10 shadow-glow hero-card border-4 border-white/10">
+        <h1 class="text-5xl md:text-7xl font-black tracking-tighter leading-tight">Numpy kutubxonasi</h1>
+        <p class="mt-5 text-xl md:text-3xl font-extrabold">Numpy, OpenCV QR va pycaw bilan ishlashning asosiy tushunchalari</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide bg-white grid-bg custom-scrollbar">
+  <div class="slide-inner py-2 md:py-3">
+    <div class="text-center mb-8 reveal compact-head">
+      <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">Kirish</div>
+      <h2 class="text-4xl md:text-5xl font-black tracking-tight">Numpy nima uchun kerak?</h2>
+      <p class="mt-4 text-slate-600 text-lg max-w-4xl mx-auto">Numpy matematik hisob-kitoblar, katta ma’lumotlar bilan ishlash, statistik amallar va OpenCV bilan birga foydali ishlash uchun kerak bo‘ladi.</p>
+    </div>
+    <div class="fit-two-col reveal">
+      <div class="panel-fit">
+        <div class="space-y-4">
+          <div class="step-line"><div class="dot"></div><div><div class="font-black">Tez matematik amallar</div><div class="text-slate-600">Array ustida qo‘shish, ayirish, ko‘paytirish, bo‘lish juda qulay.</div></div></div>
+          <div class="step-line"><div class="dot"></div><div><div class="font-black">Statistika va algebra</div><div class="text-slate-600">O‘rtacha qiymat, yig‘indi va turli hisob-kitoblar osonlashadi.</div></div></div>
+          <div class="step-line"><div class="dot"></div><div><div class="font-black">AI va OpenCV uchun qulay</div><div class="text-slate-600">Keyingi darslardagi tasvir va signal ishlovlarida juda ko‘p ishlatiladi.</div></div></div>
+        </div>
+      </div>
+      <div class="anim-card p-7 flex flex-col justify-center gap-5">
+        <div class="hover-chip w-fit"><i class="fa-solid fa-sparkles"></i> Vizual tushuncha</div>
+        <div class="text-3xl md:text-4xl font-black text-ink leading-tight">List kabi ishlaydi, lekin imkoniyati ancha kuchli</div>
+        <div class="anim-bar"><span></span></div>
+        <div class="grid grid-cols-3 gap-3 pt-2">
+          <div class="rounded-2xl bg-white/80 p-4 text-center"><div class="text-cyanBrand text-2xl font-black">+</div><div class="text-sm font-bold text-slate-600">Amallar</div></div>
+          <div class="rounded-2xl bg-white/80 p-4 text-center"><div class="text-violetSoft text-2xl font-black">μ</div><div class="text-sm font-bold text-slate-600">Statistika</div></div>
+          <div class="rounded-2xl bg-white/80 p-4 text-center"><div class="text-pinkSoft text-2xl font-black">CV</div><div class="text-sm font-bold text-slate-600">OpenCV</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+  <div class="slide-inner py-2 md:py-3 relative z-10">
+    <div class="text-center reveal compact-head mb-6">
+      <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">Asosiy misollar</div>
+      <h2 class="text-4xl md:text-5xl font-black tracking-tight">Numpy array bilan ishlash</h2>
+      <p class="mt-3 text-slate-600 text-lg max-w-4xl mx-auto">Bu bo‘limda array yaratish, elementlarni ko‘paytirish va ikki arrayni qo‘shish misollari jamlandi.</p>
+    </div>
+    <div class="fit-two-col-wide">
+      <div class="code-card compact-code reveal">
+        <div class="code-toolbar">
+          <div class="code-meta"><div class="code-dots"><span></span><span></span><span></span></div><span>numpy basics</span></div>
+          <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+        </div>
+        <pre><code><span class="tok-n">import</span> <span class="tok-f">numpy</span> <span class="tok-n">as</span> <span class="tok-f">np</span>
+
+<span class="tok-n">massiv</span> <span class="tok-op">=</span> <span class="tok-f code-annot" data-tooltip="np.array() oddiy listni numpy array ko‘rinishiga o‘tkazadi. Keyingi matematik amallar endi butun massivga birdan ishlaydi.">np.array</span>([<span class="tok-s">1</span>, <span class="tok-s">2</span>, <span class="tok-s">3</span>])
+<span class="tok-n">new_massiv</span> <span class="tok-op">=</span> <span class="tok-n">massiv</span> <span class="tok-op">*</span> <span class="tok-s code-annot" data-tooltip="Bu yerda massivdagi barcha elementlar bir vaqtda 2 ga ko‘payadi. Numpy’ning qulayligi ham shunda.">2</span>
+
+<span class="tok-n">a</span> <span class="tok-op">=</span> <span class="tok-f">np.array</span>([<span class="tok-s">10</span>, <span class="tok-s">20</span>, <span class="tok-s">30</span>])
+<span class="tok-n">b</span> <span class="tok-op">=</span> <span class="tok-f">np.array</span>([<span class="tok-s">1</span>, <span class="tok-s">2</span>, <span class="tok-s">3</span>])
+<span class="tok-n">yigindi</span> <span class="tok-op">=</span> <span class="tok-n">a</span> <span class="tok-op">+</span> <span class="tok-n">b</span>
+
+<span class="tok-f code-annot" data-tooltip="print() natijani konsolda ko‘rsatadi. Shu orqali array ustidagi amallar to‘g‘ri ishlaganini tekshirasiz.">print</span>(<span class="tok-n">new_massiv</span>)
+<span class="tok-f">print</span>(<span class="tok-n">yigindi</span>)</code></pre>
+      </div>
+      <div class="panel-fit reveal">
+        <div class="space-y-4">
+          <div class="explain-box"><div class="explain-num">1</div><div class="font-black text-xl mb-1">Array yaratish</div><p class="text-slate-600">Listni numpy array ga aylantirgach, elementlar ustida tez va ixcham amallar bajariladi.</p></div>
+          <div class="explain-box"><div class="explain-num">2</div><div class="font-black text-xl mb-1">Butun massivga bir amalda ta’sir</div><p class="text-slate-600">Ko‘paytirish yoki qo‘shish alohida siklsiz ham ishlaydi.</p></div>
+          <div class="explain-box"><div class="explain-num">3</div><div class="font-black text-xl mb-1">Hover animatsion izoh</div><p class="text-slate-600">Koddagi chiziq osti bilan ajratilgan joylarga sichqoncha olib borsangiz tushuntirish chiqadi.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide bg-white custom-scrollbar">
+  <div class="slide-inner mini-gap">
+    <div class="text-center mb-8 reveal compact-head">
+      <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">Mustaqil ish</div>
+      <h2 class="text-4xl md:text-5xl font-black tracking-tight">Numpy bo‘yicha birlashtirilgan vazifalar</h2>
+      <p class="mt-3 text-slate-600 text-lg max-w-4xl mx-auto">Bu bo‘limda arifmetik amallar, elementlarni o‘zgartirish va o‘rtacha qiymat bilan ishlash bo‘yicha vazifalar jamlandi.</p>
+    </div>
+    <div class="fit-two-col reveal">
+      <div class="panel-fit">
+        <div class="grid gap-4 h-full content-center">
+          <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50"><div class="font-black text-xl mb-2">1-vazifa</div><p class="text-slate-600">2 ta list sonlarini numpy orqali ayirma, ko‘paytma va bo‘linmaga tekshiring.</p></div>
+          <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50"><div class="font-black text-xl mb-2">2-vazifa</div><p class="text-slate-600">[4, 7, 10] massiviga 2 qo‘shing, keyin 3 ga ko‘paytiring va umumiy summani chiqaring.</p></div>
+          <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50"><div class="font-black text-xl mb-2">3-vazifa</div><p class="text-slate-600">Baholar massivida 90 dan kattalarni ajrating va o‘rtacha qiymatni hisoblang.</p></div>
+        </div>
+      </div>
+      <div class="anim-card p-7 flex flex-col justify-center gap-5">
+        <div class="hover-chip w-fit"><i class="fa-solid fa-bolt"></i> Ishlash ketma-ketligi</div>
+        <div class="step-line"><div class="dot"></div><div class="font-bold">Massivni yaratish</div></div>
+        <div class="step-line"><div class="dot"></div><div class="font-bold">Array amallarini qo‘llash</div></div>
+        <div class="step-line"><div class="dot"></div><div class="font-bold">Natijani print qilish</div></div>
+        <div class="step-line"><div class="dot"></div><div class="font-bold">Xulosa va tekshiruv</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide bg-[linear-gradient(135deg,#f8fcff_0%,#eef8ff_48%,#f7fbff_100%)] custom-scrollbar task-shell">
+  <div class="slide-inner py-8 md:py-10 relative z-10">
+    <div class="text-center mb-8 reveal compact-head">
+      <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">Yangi bo‘lim</div>
+      <h2 class="text-4xl md:text-5xl font-black tracking-tight">OpenCV QR code o‘qish</h2>
+      <p class="mt-3 text-slate-600 text-lg max-w-4xl mx-auto">Bu bo‘limning maqsadi — QR code yoki barcode ma’lumotini rasm orqali o‘qish.</p>
+    </div>
+    <div class="fit-two-col-wide reveal">
+      <div class="code-card compact-code">
+        <div class="code-toolbar">
+          <div class="code-meta"><div class="code-dots"><span></span><span></span><span></span></div><span>opencv qr decode</span></div>
+          <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+        </div>
+        <pre><code><span class="tok-n">import</span> <span class="tok-f">cv2</span>
+
+<span class="tok-n">image</span> <span class="tok-op">=</span> <span class="tok-f code-annot" data-tooltip="cv2.imread() rasm faylini OpenCV orqali yuklaydi. Fayl nomi va joylashuvi to‘g‘ri bo‘lishi kerak.">cv2.imread</span>(<span class="tok-s">"qrcode_test.jpg"</span>)
+<span class="tok-n">detector</span> <span class="tok-op">=</span> <span class="tok-f code-annot" data-tooltip="QRCodeDetector() QR code ni topish va o‘qish uchun OpenCV obyektini yaratadi.">cv2.QRCodeDetector</span>()
+
+<span class="tok-n">data</span>, <span class="tok-n">points</span>, <span class="tok-n">_</span> <span class="tok-op">=</span> <span class="tok-n">detector</span>.<span class="tok-f code-annot" data-tooltip="detectAndDecode() rasm ichidan QR code ni topadi va ichidagi matnni o‘qib beradi.">detectAndDecode</span>(<span class="tok-n">image</span>)
+
+<span class="tok-k">if</span> <span class="tok-n">data</span>:
+    <span class="tok-f code-annot" data-tooltip="Agar QR code topilsa, uning ichidagi matn konsolga chiqariladi.">print</span>(<span class="tok-s">"Topilgan kod:"</span>, <span class="tok-n">data</span>)
+<span class="tok-k">else</span>:
+    <span class="tok-f">print</span>(<span class="tok-s">"QR code topilmadi"</span>)</code></pre>
+      </div>
+      <div class="panel-fit">
+        <div class="space-y-4">
+          <div class="explain-box"><div class="explain-num">1</div><div class="font-black text-xl mb-1">Rasmni ochish</div><p class="text-slate-600">Avval QR code joylashgan fayl yuklanadi.</p></div>
+          <div class="explain-box"><div class="explain-num">2</div><div class="font-black text-xl mb-1">Kodlarni o‘qish</div><p class="text-slate-600">OpenCV rasm ichidan QR code ni topadi va ajratadi.</p></div>
+          <div class="explain-box"><div class="explain-num">3</div><div class="font-black text-xl mb-1">Natijani chiqarish</div><p class="text-slate-600">Topilgan ma’lumot matn ko‘rinishida konsolda paydo bo‘ladi.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide bg-white custom-scrollbar">
+  <div class="slide-inner mini-gap">
+    <div class="text-center mb-8 reveal compact-head">
+      <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">Mustaqil ish</div>
+      <h2 class="text-4xl md:text-5xl font-black tracking-tight">OpenCV bo‘yicha vazifa</h2>
+      <p class="mt-3 text-slate-600 text-lg max-w-4xl mx-auto">Tayyorlangan QR code rasmini OpenCV yordamida o‘qib, ichidagi matnni konsolga chiqaring.</p>
+    </div>
+    <div class="fit-two-col reveal">
+      <div class="panel-fit">
+        <div class="grid gap-4 h-full content-center">
+          <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50"><div class="font-black text-xl mb-2">QR yarating</div><p class="text-slate-600">Ichida matn yoki havola bo‘lgan kod yarating.</p></div>
+          <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50"><div class="font-black text-xl mb-2">Rasmni tekshiring</div><p class="text-slate-600">Fayl nomi va joylashuvini kodga moslang.</p></div>
+          <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50"><div class="font-black text-xl mb-2">Natijani print qiling</div><p class="text-slate-600">Topilgan qiymat to‘g‘ri chiqayotganini tekshirib ko‘ring.</p></div>
+        </div>
+      </div>
+      <div class="anim-card p-7 flex flex-col justify-center gap-5">
+        <div class="text-3xl font-black text-ink">QR → OpenCV → text</div>
+        <div class="anim-bar"><span></span></div>
+        <p class="text-slate-600 text-lg">Bu vazifada asosiy g‘oya rasm ichidagi yashirin ma’lumotni dastur orqali ochib olishdir.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+  <div class="slide-inner py-2 md:py-3 relative z-10">
+    <div class="text-center reveal compact-head mb-6">
+      <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">Yangi bo‘lim</div>
+      <h2 class="text-4xl md:text-5xl font-black tracking-tight">pycaw kutubxonasi nimaga kerak?</h2>
+      <p class="mt-3 text-slate-600 text-lg max-w-4xl mx-auto">Pycaw — Windows kompyuteridagi asosiy ovoz qurilmasini boshqarishga yordam beradigan kutubxona.</p>
+    </div>
+    <div class="fit-two-col reveal">
+      <div class="panel-fit">
+        <div class="space-y-4">
+          <div class="step-line"><div class="dot"></div><div><div class="font-black">Asosiy qurilmani topadi</div><div class="text-slate-600">Windowsdagi speaker yoki chiqish qurilmasi aniqlanadi.</div></div></div>
+          <div class="step-line"><div class="dot"></div><div><div class="font-black">Interfeysni aktivlashtiradi</div><div class="text-slate-600">Ovoz bilan ishlash uchun kerakli control interfeys olinadi.</div></div></div>
+          <div class="step-line"><div class="dot"></div><div><div class="font-black">Volume ni yangilaydi</div><div class="text-slate-600">Dastur orqali ovoz baland va past qilinadi.</div></div></div>
+        </div>
+      </div>
+      <div class="anim-card p-7 flex flex-col justify-center gap-5">
+        <div class="hover-chip w-fit"><i class="fa-solid fa-wave-square"></i> Jarayon</div>
+        <div class="text-3xl md:text-4xl font-black text-ink">GetSpeakers → Activate → QueryInterface</div>
+        <p class="text-slate-600 text-lg">Bu jarayon bitta soddaroq tushuncha sifatida ko‘rsatildi.</p>
+        <div class="anim-bar"><span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+  <div class="slide-inner py-2 md:py-3 relative z-10">
+    <div class="text-center reveal compact-head mb-6">
+      <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">Kod</div>
+      <h2 class="text-4xl md:text-5xl font-black tracking-tight">pycaw bilan ovozni boshqarish</h2>
+      <p class="mt-3 text-slate-600 text-lg max-w-4xl mx-auto">Kutubxonani yuklash, asosiy ovoz qurilmasini olish va volume darajasini o‘zgartirish bir joyda jamlandi.</p>
+    </div>
+    <div class="fit-two-col-wide reveal">
+      <div class="code-card compact-code">
+        <div class="code-toolbar">
+          <div class="code-meta"><div class="code-dots"><span></span><span></span><span></span></div><span>pycaw control</span></div>
+          <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+        </div>
+        <pre><code><span class="tok-n">from</span> <span class="tok-f">pycaw.pycaw</span> <span class="tok-n">import</span> <span class="tok-f">AudioUtilities</span>, <span class="tok-f">IAudioEndpointVolume</span>
+<span class="tok-n">from</span> <span class="tok-f">comtypes</span> <span class="tok-n">import</span> <span class="tok-f">CLSCTX_ALL</span>
+
+<span class="tok-n">devices</span> <span class="tok-op">=</span> <span class="tok-f code-annot" data-tooltip="GetSpeakers() Windowsdagi asosiy ovoz chiqaruvchi qurilmani topadi.">AudioUtilities.GetSpeakers</span>()
+<span class="tok-n">interface</span> <span class="tok-op">=</span> <span class="tok-n">devices</span>.<span class="tok-f code-annot" data-tooltip="Activate() topilgan qurilma uchun kerakli audio interfeysni ishga tushiradi.">Activate</span>(<span class="tok-n">IAudioEndpointVolume</span>.<span class="tok-n">_iid_</span>, <span class="tok-n">CLSCTX_ALL</span>, <span class="tok-k">None</span>)
+<span class="tok-n">volume</span> <span class="tok-op">=</span> <span class="tok-n">interface</span>.<span class="tok-f code-annot" data-tooltip="QueryInterface() ovoz ustida amallar bajarish mumkin bo‘lgan boshqaruv obyektini beradi.">QueryInterface</span>(<span class="tok-n">IAudioEndpointVolume</span>)
+
+<span class="tok-n">current_volume</span> <span class="tok-op">=</span> <span class="tok-n">volume</span>.<span class="tok-f">GetMasterVolumeLevelScalar</span>()
+<span class="tok-n">level</span> <span class="tok-op">=</span> <span class="tok-s code-annot" data-tooltip="0.7 degani taxminan 70% ovoz darajasi. Qiymat 0 va 1 oralig‘ida bo‘ladi.">0.7</span>
+<span class="tok-n">volume</span>.<span class="tok-f code-annot" data-tooltip="SetMasterVolumeLevelScalar() yangi ovoz darajasini tizimga yuboradi.">SetMasterVolumeLevelScalar</span>(<span class="tok-n">level</span>, <span class="tok-k">None</span>)</code></pre>
+      </div>
+      <div class="panel-fit">
+        <div class="space-y-4">
+          <div class="explain-box"><div class="explain-num">1</div><div class="font-black text-xl mb-1">Qurilmani olish</div><p class="text-slate-600">Speaker topiladi va unga ulanish tayyorlanadi.</p></div>
+          <div class="explain-box"><div class="explain-num">2</div><div class="font-black text-xl mb-1">Interface bilan ishlash</div><p class="text-slate-600">Ovozning ichki boshqaruv interfeysi qo‘lga olinadi.</p></div>
+          <div class="explain-box"><div class="explain-num">3</div><div class="font-black text-xl mb-1">Volume ni yangilash</div><p class="text-slate-600">0–1 oralig‘idagi qiymat orqali balandlik belgilanadi.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide bg-white custom-scrollbar">
+  <div class="slide-inner mini-gap">
+    <div class="text-center mb-8 reveal compact-head">
+      <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">Mustaqil ish</div>
+      <h2 class="text-4xl md:text-5xl font-black tracking-tight">pycaw yordamida kompyuter ovozini o‘zgartiring</h2>
+      <p class="mt-3 text-slate-600 text-lg max-w-4xl mx-auto">Dastur orqali kompyuteringiz ovozini o‘zgartirib ko‘ring va ishlashini tekshiring.</p>
+    </div>
+    <div class="fit-two-col reveal">
+      <div class="panel-fit">
+        <div class="grid gap-4 h-full content-center">
+          <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50"><div class="font-black text-xl mb-2">1-bosqich</div><p class="text-slate-600">Kutubxonalarni ulab oling va audio qurilmani toping.</p></div>
+          <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50"><div class="font-black text-xl mb-2">2-bosqich</div><p class="text-slate-600">Hozirgi volume ni o‘qing va yangi qiymat bering.</p></div>
+          <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50"><div class="font-black text-xl mb-2">3-bosqich</div><p class="text-slate-600">Natijani konsolda ham, tizimda ham tekshiring.</p></div>
+        </div>
+      </div>
+      <div class="anim-card p-7 flex flex-col justify-center gap-5">
+        <div class="hover-chip w-fit"><i class="fa-solid fa-wand-magic-sparkles"></i> Qo‘shimcha g‘oya</div>
+        <div class="text-3xl font-black text-ink">Numpy + OpenCV QR + pycaw</div>
+        <p class="text-slate-600 text-lg">Bu darslar keyingi loyihalarda birlashib ishlashi mumkin: hisob-kitob, QR o‘qish va audio boshqaruv bir tizimga ulanadi.</p>
+        <div class="anim-bar"><span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide bg-white custom-scrollbar">
+  <div class="slide-inner mini-gap">
+    <div class="text-center mb-8 reveal compact-head">
+      <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">Homework</div>
+      <h2 class="text-4xl md:text-5xl font-black tracking-tight">Uyga vazifa</h2>
+      <p class="mt-3 text-slate-600 text-lg max-w-4xl mx-auto">Dars yakunida quyidagi topshiriqlarni mustaqil bajarib chiqing.</p>
+    </div>
+    <div class="reveal grid lg:grid-cols-[1.15fr_.85fr] gap-6 items-start">
+      <div class="rounded-[2rem] border border-slate-200 bg-white shadow-soft p-5 md:p-6">
+        <div class="space-y-4">
+          <div class="rounded-[1.5rem] p-5 border border-slate-200 bg-slate-50"><div class="font-black text-2xl mb-2 text-ink">1</div><p class="text-slate-600 text-lg leading-8">Darsda yozilgan kodlarni slayd orqali qaytadan tahlil qiling.</p></div>
+          <div class="rounded-[1.5rem] p-5 border border-slate-200 bg-slate-50"><div class="font-black text-2xl mb-2 text-ink">2</div><p class="text-slate-600 text-lg leading-8">Numpy kutubxonasini va darsda bajarilgan masalalarni yaxshilab tahlil qilib chiqing.</p></div>
+          <div class="rounded-[1.5rem] p-5 border border-slate-200 bg-slate-50"><div class="font-black text-2xl mb-2 text-ink">3</div><p class="text-slate-600 text-lg leading-8">Pycaw va OpenCV QR kodlarini tahlil qilib chiqing, kodlarini qaytadan yozib chiqing.</p></div>
+          <div class="rounded-[1.5rem] p-5 border border-slate-200 bg-slate-50"><div class="font-black text-2xl mb-2 text-ink">4</div><p class="text-slate-600 text-lg leading-8">Quyidagi masalalarni faqat numpy yordamida bajaring.</p></div>
+          <div class="rounded-[1.5rem] p-5 border border-slate-200 bg-slate-50"><div class="font-black text-2xl mb-2 text-ink">5</div><p class="text-slate-600 text-lg leading-8">[88, 55, 95, 40] list berilgan. Eng katta qiymatini konsolda chop eting.</p></div>
+        </div>
+      </div>
+      <div class="space-y-4">
+        <div class="code-card compact-code">
+          <div class="code-toolbar">
+            <div class="code-meta"><div class="code-dots"><span></span><span></span><span></span></div><span>homework</span></div>
+            <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+          </div>
+          <pre><code><span class="tok-n">hududlar</span> <span class="tok-op">=</span> [
+    [<span class="tok-s">150</span>, <span class="tok-s">200</span>, <span class="tok-s">250</span>, <span class="tok-s">300</span>],  <span class="tok-c"># 1-hudud</span>
+    [<span class="tok-s">120</span>, <span class="tok-s">180</span>, <span class="tok-s">240</span>, <span class="tok-s">280</span>],  <span class="tok-c"># 2-hudud</span>
+    [<span class="tok-s">100</span>, <span class="tok-s">150</span>, <span class="tok-s">200</span>, <span class="tok-s">250</span>]   <span class="tok-c"># 3-hudud</span>
+]</code></pre>
+        </div>
+        <div class="rounded-[1.7rem] p-5 md:p-6 border border-cyanBrand/20 bg-gradient-to-br from-cyanBrand/10 to-violetSoft/10 shadow-soft">
+          <div class="font-black text-2xl mb-3 text-ink">6</div>
+          <div class="space-y-3 text-slate-700 text-[1.05rem] leading-8">
+            <div>1) Har oyda barcha hududlarning jami daromadini hisoblang.</div>
+            <div>2) Har bir hudud bo‘yicha yil davomida o‘rtacha daromadni hisoblang.</div>
+            <div>3) Qaysi hududda eng kam daromad bo‘lganini aniqlang.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide bg-white custom-scrollbar">
+  <div class="slide-inner mini-gap">
+    <div class="text-center mb-8 reveal compact-head">
+      <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">Extra Homework</div>
+      <h2 class="text-4xl md:text-5xl font-black tracking-tight">Qo‘shimcha uyga vazifa</h2>
+      <p class="mt-3 text-slate-600 text-lg max-w-4xl mx-auto">Darsni yanada mustahkamlash uchun yana bitta amaliy vazifa qo‘shildi.</p>
+    </div>
+    <div class="fit-two-col reveal">
+      <div class="panel-fit">
+        <div class="grid gap-4 h-full content-center">
+          <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50"><div class="font-black text-xl mb-2">1-bosqich</div><p class="text-slate-600">Numpy yordamida <span class="font-mono">[12, 25, 18, 40]</span> massiv yarating va uning eng katta, eng kichik hamda o‘rtacha qiymatini toping.</p></div>
+          <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50"><div class="font-black text-xl mb-2">2-bosqich</div><p class="text-slate-600">Natijalarni alohida o‘zgaruvchilarga saqlang va konsolda chiroyli ko‘rinishda chiqaring.</p></div>
+          <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50"><div class="font-black text-xl mb-2">3-bosqich</div><p class="text-slate-600">Xohlasangiz, shu massiv elementlarini 2 ga ko‘paytirib yangi massivni ham chiqarib ko‘ring.</p></div>
+        </div>
+      </div>
+      <div class="panel-fit reveal">
+        <div class="grid gap-4 h-full content-center">
+          <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+            <div class="font-black text-xl mb-2">Qo‘shimcha topshiriq</div>
+            <p class="text-slate-600">Kod yozmasdan ham avval masalani tahlil qiling: qaysi numpy metodlari kerak bo‘lishini aniqlang.</p>
+          </div>
+          <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+            <div class="font-black text-xl mb-2">Tahlil yo‘nalishi</div>
+            <p class="text-slate-600">Eng katta qiymat, eng kichik qiymat va o‘rtacha qiymatni topish uchun qanday ketma-ketlik ishlatilishini yozib chiqing.</p>
+          </div>
+          <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+            <div class="font-black text-xl mb-2">Amaliy yondashuv</div>
+            <p class="text-slate-600">Massiv bilan ishlashni daftar yoki slayd orqali tushuntirib, keyin mustaqil ravishda kodini o‘zingiz yozib ko‘ring.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide bg-slate-950 text-white relative custom-scrollbar diamond-bg">
+  <div class="slide-inner min-h-full flex items-center justify-center relative z-10">
+    <div class="max-w-4xl text-center">
+      <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-cyanBrand/15 border border-cyanBrand/30 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs md:text-sm mb-6"><i class="fa-solid fa-circle-question"></i> Yakun</div>
+      <h2 class="text-5xl md:text-7xl font-black tracking-tighter leading-tight">Mavzu shulardan iborat edi</h2>
+      <p class="mt-5 text-xl md:text-3xl font-extrabold text-slate-200">Savollar?</p>
+    </div>
+  </div>
+</section>
+
+</div>
+</main>
+<script>
+function copyCode(btn){const code=btn.closest('.code-card').querySelector('code, pre').innerText;navigator.clipboard.writeText(code).then(()=>{btn.classList.add('copied');btn.innerHTML='<i class="fa-solid fa-check"></i> Copied';setTimeout(()=>{btn.classList.remove('copied');btn.innerHTML='<i class="fa-regular fa-copy"></i> Copy';},1400);});}
+const slidesWrapper=document.getElementById('slidesWrapper');
+const slides=Array.from(document.querySelectorAll('.slide'));
+const counter=document.getElementById('counter');
+const prevBtn=document.getElementById('prevBtn');
+const nextBtn=document.getElementById('nextBtn');
+let current=0;
+function updateSlide(){slidesWrapper.style.transform=`translateX(-${current*100}%)`;counter.textContent=`${current+1} / ${slides.length}`;prevBtn.disabled=current===0;nextBtn.disabled=current===slides.length-1;prevBtn.classList.toggle('opacity-50',current===0);nextBtn.classList.toggle('opacity-50',current===slides.length-1);revealCurrent();}
+function revealCurrent(){slides[current].querySelectorAll('.reveal').forEach((el,i)=>{setTimeout(()=>el.classList.add('active'),i*80);});}
+prevBtn.addEventListener('click',()=>{if(current>0){current--;updateSlide();}});nextBtn.addEventListener('click',()=>{if(current<slides.length-1){current++;updateSlide();}});
+document.addEventListener('keydown',(e)=>{if(e.key==='ArrowRight'&&current<slides.length-1){current++;updateSlide();} if(e.key==='ArrowLeft'&&current>0){current--;updateSlide();}});
+let startX=0;const touchArea=document.getElementById('touchArea');touchArea.addEventListener('touchstart',(e)=>startX=e.changedTouches[0].screenX,{passive:true});touchArea.addEventListener('touchend',(e)=>{const diff=e.changedTouches[0].screenX-startX;if(diff<-50&&current<slides.length-1){current++;updateSlide();}if(diff>50&&current>0){current--;updateSlide();}},{passive:true});updateSlide();
+</script>
+</body>
+</html>

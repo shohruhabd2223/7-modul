@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+
+<html lang="uz">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Shakllar chizish — Dars 2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&amp;family=Fira+Code:wght@400;500;600&amp;display=swap"
+          rel="stylesheet"/>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cyanBrand: '#19d4e5',
+                        deep: '#0f172a',
+                        ink: '#082032',
+                        slateGlow: '#132238',
+                        neon: '#00e5ff',
+                        violetSoft: '#7c3aed',
+                        pinkSoft: '#ec4899'
+                    },
+                    boxShadow: {
+                        glow: '0 0 40px rgba(25,212,229,.30)',
+                        soft: '0 20px 60px rgba(15,23,42,.12)',
+                        card: '0 22px 60px rgba(2,6,23,.18)'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            background: #edf3f7;
+        }
+
+        .font-mono {
+            font-family: 'Fira Code', monospace;
+        }
+
+        .slider-window {
+            width: 100%;
+            height: calc(100vh - 82px);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .slides-wrapper {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform .75s cubic-bezier(.65, 0, .35, 1);
+        }
+
+        .slide {
+            min-width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 2rem 1.1rem 3rem;
+        }
+
+        .slide-inner {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(15, 23, 42, .18);
+            border-radius: 999px;
+        }
+
+        .grid-bg {
+            background-image: linear-gradient(rgba(15, 23, 42, .08) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(15, 23, 42, .08) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+
+        .diamond-bg {
+            background-image: linear-gradient(45deg, rgba(8, 32, 50, .1) 1px, transparent 1px), linear-gradient(-45deg, rgba(8, 32, 50, .1) 1px, transparent 1px);
+            background-size: 42px 42px;
+            background-position: center;
+        }
+
+        @keyframes floatY {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-12px);
+            }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% {
+                box-shadow: 0 0 0 rgba(25, 212, 229, 0);
+            }
+            50% {
+                box-shadow: 0 0 36px rgba(25, 212, 229, .35);
+            }
+        }
+
+        @keyframes pulseRing {
+            0% {
+                transform: scale(.9);
+                opacity: .55;
+            }
+            100% {
+                transform: scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        @keyframes dataFlow {
+            0% {
+                transform: translateX(0);
+                opacity: 0;
+            }
+            15% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(180px);
+                opacity: 0;
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        @keyframes drawLine {
+            from {
+                width: 0;
+            }
+            to {
+                width: 100%;
+            }
+        }
+
+        .animate-float {
+            animation: floatY 3.2s ease-in-out infinite;
+        }
+
+        .animate-glow {
+            animation: pulseGlow 2.8s ease-in-out infinite;
+        }
+
+        .animate-data {
+            animation: dataFlow 2.2s linear infinite;
+        }
+
+        .animate-draw {
+            animation: drawLine 2.2s ease-in-out infinite alternate;
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .42) 50%, rgba(255, 255, 255, 0) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 2.8s linear infinite;
+        }
+
+        .glass {
+            backdrop-filter: blur(12px);
+            background: rgba(255, 255, 255, .82);
+        }
+
+        .code {
+            background: #0b1220;
+            color: #d1d5db;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: all .65s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .code-card {
+            position: relative;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            border: 1px solid rgba(148, 163, 184, .18);
+            background: linear-gradient(180deg, #0b1220 0%, #111827 100%);
+            box-shadow: 0 20px 60px rgba(2, 6, 23, .28);
+        }
+
+        .code-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: .9rem 1rem;
+            border-bottom: 1px solid rgba(148, 163, 184, .16);
+            background: rgba(255, 255, 255, .03);
+        }
+
+        .code-meta {
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+            color: #93c5fd;
+            font-size: .72rem;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            font-weight: 800;
+        }
+
+        .code-dots {
+            display: flex;
+            gap: .38rem;
+        }
+
+        .code-dots span {
+            width: .72rem;
+            height: .72rem;
+            border-radius: 999px;
+            display: inline-block;
+        }
+
+        .code-dots span:nth-child(1) {
+            background: #fb7185;
+        }
+
+        .code-dots span:nth-child(2) {
+            background: #fbbf24;
+        }
+
+        .code-dots span:nth-child(3) {
+            background: #4ade80;
+        }
+
+        .copy-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: .45rem;
+            border: 1px solid rgba(255, 255, 255, .12);
+            background: rgba(255, 255, 255, .06);
+            color: #e2e8f0;
+            padding: .52rem .85rem;
+            border-radius: .9rem;
+            font-size: .78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .2s ease;
+        }
+
+        .copy-btn:hover {
+            transform: translateY(-1px);
+            background: rgba(255, 255, 255, .12);
+        }
+
+        .copy-btn.copied {
+            color: #86efac;
+            border-color: rgba(134, 239, 172, .35);
+        }
+
+        .code-card pre {
+            margin: 0;
+            padding: 1.25rem 1.1rem 1.35rem;
+            overflow-x: auto;
+        }
+
+        .link-box {
+            border-radius: 1.4rem;
+            padding: 1rem 1.1rem;
+            border: 1px dashed rgba(56, 189, 248, .45);
+            background: rgba(255, 255, 255, .7);
+            box-shadow: 0 10px 30px rgba(15, 23, 42, .06);
+        }
+
+        .link-box-dark {
+            border-radius: 1.4rem;
+            padding: 1rem 1.1rem;
+            border: 1px dashed rgba(56, 189, 248, .35);
+            background: rgba(255, 255, 255, .05);
+        }
+
+        .mini-window {
+            border-radius: 24px;
+            background: #060b16;
+            border: 1px solid rgba(148, 163, 184, .18);
+            box-shadow: 0 25px 60px rgba(2, 6, 23, .32);
+            overflow: hidden;
+        }
+
+        .mini-top {
+            padding: 14px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, .08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, .03);
+        }
+
+        .shape-stage {
+            position: relative;
+            border-radius: 24px;
+            background: #000;
+            min-height: 280px;
+            overflow: hidden;
+        }
+
+        .shape-stage .point {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-radius: 999px;
+            background: #fff;
+            box-shadow: 0 0 16px rgba(255, 255, 255, .55);
+        }
+
+        .pulse-ring {
+            position: absolute;
+            inset: -8px;
+            border-radius: 999px;
+            border: 2px solid rgba(255, 255, 255, .45);
+            animation: pulseRing 1.7s infinite;
+        }
+
+        .hero-card {
+            transform: rotate(-2deg);
+        }
+
+        .slide {
+            scroll-behavior: smooth;
+            overscroll-behavior: contain;
+        }
+
+        .slide.needs-scroll {
+            overflow-y: auto !important;
+        }
+
+        .slide.needs-scroll .slide-inner {
+            min-height: auto !important;
+        }
+
+        .task-shell {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .task-shell::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top left, rgba(25, 212, 229, .18), transparent 28%),
+            radial-gradient(circle at bottom right, rgba(124, 58, 237, .16), transparent 26%);
+            pointer-events: none;
+        }
+
+        .task-panel {
+            border-radius: 2rem;
+            border: 1px solid rgba(148, 163, 184, .18);
+            box-shadow: 0 24px 60px rgba(15, 23, 42, .10);
+        }
+
+        .task-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: .55rem;
+            padding: .55rem 1rem;
+            border-radius: 999px;
+            font-weight: 900;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            font-size: .76rem;
+        }
+
+        .task-step {
+            position: relative;
+            border-radius: 1.6rem;
+            padding: 1.2rem 1.2rem 1.2rem 4.3rem;
+        }
+
+        .task-step-num {
+            position: absolute;
+            left: 1rem;
+            top: 1rem;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+        }
+
+        .upload-preview {
+            position: relative;
+            overflow: hidden;
+            border-radius: 1.8rem;
+            min-height: 320px;
+        }
+
+        .upload-preview::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .05));
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="text-deep">
+<header class="h-[82px] glass border-b border-slate-200 flex items-center justify-between px-5 md:px-10 relative z-20">
+    <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-cyanBrand flex items-center justify-center shadow-glow">
+            <div class="w-7 h-4 rounded-full bg-deep flex items-center justify-center text-[8px] text-cyanBrand font-black">
+                &gt;_
+            </div>
+        </div>
+        <div class="leading-none">
+            <div class="font-black text-xl tracking-tight text-ink">PDP</div>
+            <div class="font-bold text-sm text-cyanBrand">Junior</div>
+        </div>
+    </div>
+    <div class="flex items-center gap-3">
+        <button class="w-10 h-10 rounded-full border border-slate-300 bg-white text-slate-500 hover:text-cyanBrand hover:border-cyanBrand transition"
+                id="prevBtn"><i class="fa-solid fa-chevron-left"></i></button>
+        <div class="px-4 py-2 rounded-full bg-slate-100 text-slate-600 font-mono font-bold text-sm" id="counter">1 /
+            14
+        </div>
+        <button class="w-10 h-10 rounded-full bg-cyanBrand text-white shadow-glow hover:scale-105 transition"
+                id="nextBtn"><i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+</header>
+<main class="slider-window" id="touchArea">
+    <div class="slides-wrapper" id="slidesWrapper">
+        <section class="slide bg-slate-950 text-white relative custom-scrollbar diamond-bg">
+            <div class="absolute top-10 left-8 md:left-16 w-72 h-72 bg-cyanBrand/25 blur-3xl rounded-full animate-float"></div>
+            <div class="absolute bottom-10 right-10 w-80 h-80 bg-violetSoft/20 blur-3xl rounded-full animate-float"
+                 style="animation-delay:1.2s"></div>
+            <div class="slide-inner min-h-full flex items-center justify-center relative z-10">
+                <div class="max-w-5xl text-center">
+                    <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-cyanBrand/15 border border-cyanBrand/30 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs md:text-sm mb-6">
+                        <i class="fa-solid fa-shapes"></i> Dars 2
+                    </div>
+                    <div class="flex items-center justify-center gap-5 md:gap-8 mb-8 flex-wrap">
+                        <div class="w-24 h-24 rounded-[2rem] bg-white/10 border border-white/15 flex items-center justify-center animate-glow">
+                            <i class="fa-regular fa-square text-5xl text-cyanBrand"></i></div>
+                        <div class="w-24 h-24 rounded-full bg-white/10 border border-white/15 flex items-center justify-center animate-glow">
+                            <i class="fa-regular fa-circle text-5xl text-pinkSoft"></i></div>
+                        <div class="w-28 h-20 rounded-[2rem] bg-white/10 border border-white/15 flex items-center justify-center animate-glow">
+                            <i class="fa-solid fa-slash text-5xl text-violetSoft"></i></div>
+                    </div>
+                    <div class="bg-cyanBrand text-slate-950 rounded-[2.4rem] px-8 py-10 shadow-glow hero-card border-4 border-white/10">
+                        <h1 class="text-5xl md:text-7xl font-black tracking-tighter leading-tight">Shakllar chizish</h1>
+                        <p class="mt-5 text-xl md:text-3xl font-extrabold">OpenCV bilan oynani boshqarish, to‘rtburchak,
+                            aylana va chiziq chizish</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="slide bg-white grid-bg custom-scrollbar">
+            <div class="slide-inner py-8 md:py-10">
+                <div class="text-center mb-10 reveal">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">
+                        1-bo‘lim
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Oyna hajmini o‘zgartirish</h2>
+                    <p class="mt-4 text-slate-600 text-lg max-w-3xl mx-auto">boshida dastur oynasini kerakli o‘lchamga
+                        moslash uchun ikkita buyruq birga yozilishi kerakligi ko‘rsatilgan.</p>
+                </div>
+                <div class="grid lg:grid-cols-[1.05fr_.95fr] gap-7 items-center">
+                    <div class="code rounded-[2rem] p-7 shadow-card reveal">
+                        <div class="text-xs uppercase tracking-[0.2em] text-cyan-300 font-black mb-4">Asosiy kod</div>
+                        <pre class="font-mono text-sm md:text-base leading-8 whitespace-pre-wrap">cv2.namedWindow("PDP Junior", cv2.WINDOW_NORMAL)
+cv2.resizeWindow("PDP Junior", 1000, 700)</pre>
+                    </div>
+                    <div class="bg-white rounded-[2rem] border border-slate-200 shadow-soft p-7 reveal">
+                        <h3 class="text-2xl font-black mb-5">Mazmuni</h3>
+                        <div class="space-y-4 text-slate-600 leading-relaxed">
+                            <div class="rounded-2xl bg-slate-50 border border-slate-100 p-4"><b>namedWindow()</b> —
+                                maxsus oyna yaratadi.
+                            </div>
+                            <div class="rounded-2xl bg-slate-50 border border-slate-100 p-4"><b>cv2.WINDOW_NORMAL</b> —
+                                oynani o‘lchamini o‘zgartirishga ruxsat beradi.
+                            </div>
+                            <div class="rounded-2xl bg-slate-50 border border-slate-100 p-4"><b>resizeWindow()</b> —
+                                oynani <b>1000 × 700</b> o‘lchamga keltiradi.
+                            </div>
+                            <div class="rounded-2xl bg-cyanBrand/10 border border-cyanBrand/20 p-4 text-slate-700"><b>Muhim:</b>
+                                bu ikki qator sikldan tashqarida va birga yozilishi kerak.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section
+                class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+            <div class="slide-inner py-8 md:py-10 relative z-10">
+                <div class="text-center mb-10 reveal">
+                    <div class="task-chip bg-emerald-100 text-emerald-700"><i
+                            class="fa-solid fa-wand-magic-sparkles"></i> Mustaqil ish
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight mt-4">Rasmni oynaga moslash</h2>
+                    <p class="mt-4 text-slate-600 text-lg max-w-3xl mx-auto">Internetdan rasm tanlang, loyiha papkasiga
+                        joylang va oynani rasm o‘lchamiga moslab ko‘ring.</p>
+                </div>
+                <div class="grid lg:grid-cols-[1.05fr_.95fr] gap-7 items-stretch">
+                    <div class="task-panel bg-white/90 p-7 reveal">
+                        <div class="flex items-center gap-3 mb-5">
+                            <div class="w-14 h-14 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-2xl shadow-lg">
+                                <i class="fa-solid fa-list-check"></i></div>
+                            <div>
+                                <div class="text-sm uppercase tracking-[0.18em] font-black text-emerald-600">Amaliy
+                                    reja
+                                </div>
+                                <h3 class="text-2xl font-black">Bosqichma-bosqich</h3>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="task-step bg-sky-50 border border-sky-100">
+                                <div class="task-step-num bg-sky-600 text-white">1</div>
+                                <h4 class="text-xl font-black mb-1">Rasm tanlang</h4>
+                                <p class="text-slate-600">Internetdan o‘zingizga yoqqan bitta rasmni yuklab oling.</p>
+                            </div>
+                            <div class="task-step bg-violet-50 border border-violet-100">
+                                <div class="task-step-num bg-violet-600 text-white">2</div>
+                                <h4 class="text-xl font-black mb-1">Papka ichiga joylang</h4>
+                                <p class="text-slate-600">Rasm faylini OpenCV loyihangiz turgan papkaga olib keling.</p>
+                            </div>
+                            <div class="task-step bg-cyan-50 border border-cyan-100">
+                                <div class="task-step-num bg-cyan-600 text-white">3</div>
+                                <h4 class="text-xl font-black mb-1">Oynani moslang</h4>
+                                <p class="text-slate-600">Rasm eni va bo‘yiga qarab oynani qulay o‘lchamga
+                                    keltiring.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="task-panel bg-slate-950 text-white p-7 reveal overflow-hidden relative">
+                        <div class="absolute -top-10 -right-8 w-40 h-40 bg-cyanBrand/20 blur-3xl rounded-full"></div>
+                        <div class="relative z-10">
+                            <div class="flex items-center justify-between mb-5">
+                                <div>
+                                    <div class="text-cyanBrand text-xs uppercase tracking-[0.2em] font-black mb-2">
+                                        Preview
+                                    </div>
+                                    <h3 class="text-2xl font-black">Upload sahnasi</h3>
+                                </div>
+                                <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-cyanBrand text-2xl">
+                                    <i class="fa-solid fa-image"></i></div>
+                            </div>
+                            <div class="upload-preview bg-[linear-gradient(160deg,#0f172a,#123d4a)] border border-white/10 flex items-center justify-center">
+                                <div class="absolute inset-0 opacity-25"
+                                     style="background-image: linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px); background-size: 26px 26px;"></div>
+                                <div class="relative z-10 w-[78%] rounded-[2rem] border border-cyanBrand/30 bg-white/10 p-5 backdrop-blur-sm">
+                                    <div class="rounded-[1.6rem] border-2 border-dashed border-cyanBrand/50 px-6 py-10 text-center">
+                                        <div class="w-20 h-20 rounded-3xl bg-cyanBrand/15 text-cyanBrand flex items-center justify-center text-4xl mx-auto mb-4">
+                                            <i class="fa-solid fa-cloud-arrow-up"></i></div>
+                                        <div class="text-2xl font-black mb-2">image.jpg</div>
+                                        <p class="text-slate-300">Rasmni loyiha ichiga joylang va keyin oynani shu
+                                            rasmga moslab ko‘ring.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-5 grid grid-cols-3 gap-3">
+                                <div class="rounded-2xl bg-white/5 border border-white/10 p-4 text-center">
+                                    <div class="text-cyanBrand font-black text-sm uppercase">1</div>
+                                    <div class="mt-1 text-slate-300 text-sm">Download</div>
+                                </div>
+                                <div class="rounded-2xl bg-white/5 border border-white/10 p-4 text-center">
+                                    <div class="text-cyanBrand font-black text-sm uppercase">2</div>
+                                    <div class="mt-1 text-slate-300 text-sm">Save</div>
+                                </div>
+                                <div class="rounded-2xl bg-white/5 border border-white/10 p-4 text-center">
+                                    <div class="text-cyanBrand font-black text-sm uppercase">3</div>
+                                    <div class="mt-1 text-slate-300 text-sm">Resize</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="slide bg-white custom-scrollbar">
+            <div class="slide-inner py-8 md:py-10">
+                <div class="text-center mb-10 reveal">
+                    <div class="inline-block px-4 py-1 rounded-full bg-red-100 text-red-600 font-black uppercase tracking-[0.18em] text-xs mb-4">
+                        2-bo‘lim
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">To‘rtburchak chizish</h2>
+                    <p class="mt-4 text-slate-600 text-lg max-w-3xl mx-auto">keyingi qismi <b>cv2.rectangle()</b> orqali
+                        to‘rtburchak chizishga bag‘ishlangan.</p>
+                </div>
+                <div class="grid lg:grid-cols-[1fr_.95fr] gap-7 items-center">
+                    <div class="code rounded-[2rem] p-7 shadow-card reveal">
+                        <div class="text-xs uppercase tracking-[0.2em] text-cyan-300 font-black mb-4">Misol kod</div>
+                        <pre class="font-mono text-sm md:text-base leading-8 whitespace-pre-wrap">image = cv2.imread("image.jpg")
+rect = cv2.rectangle(image, (100, 100), (200, 200), red, 4)
+cv2.imshow("Rasm", rect)</pre>
+                    </div>
+                    <div class="mini-window reveal">
+                        <div class="mini-top text-slate-300">
+                            <div class="flex items-center gap-2"><span
+                                    class="w-3 h-3 rounded-full bg-rose-400"></span><span
+                                    class="w-3 h-3 rounded-full bg-amber-300"></span><span
+                                    class="w-3 h-3 rounded-full bg-emerald-400"></span></div>
+                            <div class="font-mono text-xs">rectangle preview</div>
+                        </div>
+                        <div class="shape-stage flex items-center justify-center p-8">
+                            <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(255,255,255,.08),transparent_35%)]"></div>
+                            <div class="point" style="left:31%; top:26%;"><span class="pulse-ring"></span></div>
+                            <div class="point" style="left:56%; top:53%;"><span class="pulse-ring"
+                                                                                style="animation-delay:.4s"></span>
+                            </div>
+                            <div class="absolute border-4 border-red-500 rounded-2xl"
+                                 style="left:32%; top:28%; width:120px; height:120px;"></div>
+                            <div class="absolute text-white/80 font-mono text-sm" style="left:22%; top:16%;">(x1, y1)
+                            </div>
+                            <div class="absolute text-white/80 font-mono text-sm" style="left:49%; top:49%;">(x2, y2)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="slide bg-slate-950 text-white custom-scrollbar">
+            <div class="slide-inner py-8 md:py-10">
+                <div class="text-center mb-10 reveal">
+                    <div class="inline-block px-4 py-1 rounded-full bg-white/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4 border border-white/10">
+                        Ranglar
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Ranglar bilan ishlash</h2>
+                    <p class="mt-4 text-slate-300 text-lg max-w-3xl mx-auto">ranglarni eslab qolish qiyin bo‘lsa, tayyor
+                        RGB/BGR qiymatlaridan foydalanish tavsiya qilingan.</p>
+                </div>
+                <div class="grid lg:grid-cols-[.9fr_1.1fr] gap-7 items-start">
+                    <div class="code rounded-[2rem] p-7 shadow-card reveal overflow-hidden relative">
+                        <div class="absolute inset-0 shimmer opacity-15 pointer-events-none"></div>
+                        <div class="text-xs uppercase tracking-[0.2em] text-cyan-300 font-black mb-4">Rang
+                            o‘zgaruvchilari
+                        </div>
+                        <pre class="font-mono text-sm md:text-base leading-8 whitespace-pre-wrap">red     = (0, 0, 255)
+green   = (0, 255, 0)
+blue    = (255, 0, 0)
+yellow  = (0, 255, 255)
+cyan    = (255, 255, 0)
+magenta = (255, 0, 255)
+black   = (0, 0, 0)
+white   = (255, 255, 255)</pre>
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-4 reveal">
+                        <div class="rounded-[1.8rem] p-5 bg-white/5 border border-white/10">
+                            <div class="h-20 rounded-2xl bg-[rgb(255,0,0)] mb-3"></div>
+                            <div class="font-black">blue</div>
+                            <div class="text-slate-400 text-sm">(255, 0, 0)</div>
+                        </div>
+                        <div class="rounded-[1.8rem] p-5 bg-white/5 border border-white/10">
+                            <div class="h-20 rounded-2xl bg-[rgb(0,255,0)] mb-3"></div>
+                            <div class="font-black">green</div>
+                            <div class="text-slate-400 text-sm">(0, 255, 0)</div>
+                        </div>
+                        <div class="rounded-[1.8rem] p-5 bg-white/5 border border-white/10">
+                            <div class="h-20 rounded-2xl bg-[rgb(0,0,255)] mb-3"></div>
+                            <div class="font-black">red</div>
+                            <div class="text-slate-400 text-sm">(0, 0, 255)</div>
+                        </div>
+                        <div class="rounded-[1.8rem] p-5 bg-white/5 border border-white/10">
+                            <div class="h-20 rounded-2xl bg-[rgb(255,255,255)] mb-3 border border-white/20"></div>
+                            <div class="font-black">white</div>
+                            <div class="text-slate-400 text-sm">(255, 255, 255)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="slide bg-slate-50 custom-scrollbar">
+            <div class="slide-inner py-8 md:py-10">
+                <div class="text-center mb-10 reveal">
+                    <div class="inline-block px-4 py-1 rounded-full bg-amber-100 text-amber-700 font-black uppercase tracking-[0.18em] text-xs mb-4">
+                        rectangle()
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Parametrlari qanday ishlaydi?</h2>
+                    <p class="mt-4 text-slate-600 text-lg max-w-3xl mx-auto">Slaydlarda <b>(100, 100)</b>, <b>(200,
+                        200)</b> va <b>4</b> qiymatlarining vazifasi alohida tushuntirilgan.</p>
+                </div>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="bg-white rounded-[2rem] p-6 shadow-soft border border-slate-200 reveal">
+                        <div class="w-16 h-16 rounded-2xl bg-cyanBrand/10 text-cyanBrand flex items-center justify-center text-3xl mb-5">
+                            <i class="fa-solid fa-location-dot"></i></div>
+                        <h3 class="font-black text-2xl mb-2">(x1, y1)</h3>
+                        <p class="text-slate-600">To‘rtburchakning boshlanish nuqtasi. Misolda bu <b>(100, 100)</b>.</p>
+                    </div>
+                    <div class="bg-white rounded-[2rem] p-6 shadow-soft border border-slate-200 reveal">
+                        <div class="w-16 h-16 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center text-3xl mb-5">
+                            <i class="fa-solid fa-location-crosshairs"></i></div>
+                        <h3 class="font-black text-2xl mb-2">(x2, y2)</h3>
+                        <p class="text-slate-600">To‘rtburchakning qarama-qarshi nuqtasi. Misolda bu <b>(200, 200)</b>.
+                        </p>
+                    </div>
+                    <div class="bg-white rounded-[2rem] p-6 shadow-soft border border-slate-200 reveal">
+                        <div class="w-16 h-16 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center text-3xl mb-5">
+                            <i class="fa-solid fa-grip-lines"></i></div>
+                        <h3 class="font-black text-2xl mb-2">Qalinlik</h3>
+                        <p class="text-slate-600">Oxirgi <b>4</b> soni chiziq qalinligini bildiradi.</p>
+                    </div>
+                </div>
+                <div class="mt-8 grid lg:grid-cols-[1fr_.95fr] gap-6 reveal">
+                    <div class="bg-white rounded-[2rem] p-7 shadow-soft border border-slate-200">
+                        <h3 class="text-2xl font-black mb-3">Ichini bo‘yash uchun tavsiya</h3>
+                        <p class="text-slate-600 leading-relaxed">Shakl ichini bo‘yashda <b>-1</b> qiymatidan
+                            foydalanish aniqroq va toza usul hisoblanadi. Bu usul shaklning faqat chizig‘ini emas, butun
+                            ichki qismini rang bilan to‘ldiradi.</p>
+                        <div class="code rounded-[1.6rem] p-5 shadow-card mt-5"
+                             data-tooltip="Bu kod to‘rtburchakni yashil rang bilan to‘liq bo‘yab beradi. Oxiridagi -1 qiymati fill holatini bildiradi.">
+                            <div class="text-xs uppercase tracking-[0.2em] text-cyan-300 font-black mb-4">Fill misol
+                            </div>
+                            <pre class="font-mono text-sm md:text-base leading-8 whitespace-pre-wrap">cv2.rectangle(image, (100, 100), (200, 200), green, -1)</pre>
+                        </div>
+                    </div>
+                    <div class="mini-window">
+                        <div class="mini-top text-slate-300">
+                            <div class="font-mono text-xs">fill preview</div>
+                            <div class="text-xs text-emerald-300">thickness = -1</div>
+                        </div>
+                        <div class="shape-stage flex items-center justify-center p-10 bg-[radial-gradient(circle_at_50%_20%,rgba(255,255,255,.07),transparent_40%),#030712]">
+                            <div class="absolute rounded-[28px] bg-green-500 shadow-[0_0_30px_rgba(34,197,94,.38)] animate-float"
+                                 style="width:118px;height:118px; left:36%; top:28%;"></div>
+                            <div class="absolute left-[33%] top-[19%] text-emerald-300 font-mono text-sm">fill</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section
+                class="slide bg-[linear-gradient(135deg,#f8fcff_0%,#eef8ff_48%,#f7fbff_100%)] custom-scrollbar task-shell">
+            <div class="slide-inner py-8 md:py-10 relative z-10">
+                <div class="text-center mb-10 reveal">
+                    <div class="task-chip bg-cyanBrand/10 text-cyanBrand"><i class="fa-solid fa-camera"></i> Mustaqil
+                        ish
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight mt-4">Yuzlarni to‘rtburchak bilan
+                        belgilang</h2>
+                    <p class="mt-4 text-slate-600 text-lg max-w-3xl mx-auto">Rasm ichidagi yuzlarni topib, ular atrofiga
+                        to‘rtburchak chizish ko‘nikmasini mustahkamlang.</p>
+                </div>
+                <div class="grid lg:grid-cols-[.9fr_1.1fr] gap-7 items-center">
+                    <div class="task-panel bg-slate-950 text-white p-7 reveal overflow-hidden relative">
+                        <div class="absolute inset-0 opacity-30"
+                             style="background-image: radial-gradient(circle at top left, rgba(25,212,229,.25), transparent 28%), radial-gradient(circle at bottom right, rgba(59,130,246,.2), transparent 30%)"></div>
+                        <div class="relative z-10">
+                            <div class="flex items-center gap-3 mb-6">
+                                <div class="w-14 h-14 rounded-2xl bg-cyanBrand/15 text-cyanBrand flex items-center justify-center text-2xl">
+                                    <i class="fa-solid fa-face-smile"></i></div>
+                                <div>
+                                    <div class="text-cyanBrand text-xs uppercase tracking-[0.2em] font-black">Task map
+                                    </div>
+                                    <h3 class="text-2xl font-black">Nimalarga e’tibor beriladi?</h3>
+                                </div>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="task-step bg-white/5 border border-white/10">
+                                    <div class="task-step-num bg-cyanBrand text-slate-950">1</div>
+                                    <h4 class="text-xl font-black mb-1">Rasm tanlang</h4>
+                                    <p class="text-slate-300">Yuzlar aniq ko‘rinadigan rasm ishlating.</p>
+                                </div>
+                                <div class="task-step bg-white/5 border border-white/10">
+                                    <div class="task-step-num bg-blue-600 text-white">2</div>
+                                    <h4 class="text-xl font-black mb-1">Koordinatani toping</h4>
+                                    <p class="text-slate-300">Har bir yuzning taxminiy boshlanish va tugash nuqtalarini
+                                        belgilang.</p>
+                                </div>
+                                <div class="task-step bg-white/5 border border-white/10">
+                                    <div class="task-step-num bg-red-500 text-white">3</div>
+                                    <h4 class="text-xl font-black mb-1">Shakl chizing</h4>
+                                    <p class="text-slate-300">Rectangle yordamida yuzlarni ajratib ko‘rsating.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mini-window reveal">
+                        <div class="mini-top text-slate-300">
+                            <div class="font-mono text-xs">homework preview</div>
+                            <div class="text-xs text-cyan-300">face boxes</div>
+                        </div>
+                        <div class="relative bg-gradient-to-b from-cyanBrand/80 to-cyanBrand/50 p-0 flex justify-center items-center">
+                            <div class="w-full aspect-[1472/980] overflow-hidden relative border-t border-cyanBrand/30 bg-slate-200">
+                                <img alt="Homework preview" class="w-full h-full object-cover object-center block"
+                                     src="teacher_and_me.jpg"/>
+                                <div class="absolute inset-0 border-[4px] border-cyanBrand/80 rounded-b-[1.7rem]"></div>
+                                <div class="absolute left-[26.5%] top-[12.2%] w-[14.3%] h-[21.4%] border-[4px] border-blue-600 rounded-xl"></div>
+                                <div class="absolute left-[48.9%] top-[11.5%] w-[13.8%] h-[20.7%] border-[4px] border-red-500 rounded-xl"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="slide bg-slate-950 text-white custom-scrollbar">
+            <div class="slide-inner py-8 md:py-10">
+                <div class="text-center mb-10 reveal">
+                    <div class="inline-block px-4 py-1 rounded-full bg-white/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4 border border-white/10">
+                        3-bo‘lim
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Aylana chizish</h2>
+                    <p class="mt-4 text-slate-300 text-lg max-w-3xl mx-auto"><b>cv2.circle()</b> sintaksisi va uning
+                        markaz, radius, qalinlik kabi qismlari tushuntirilgan.</p>
+                </div>
+                <div class="grid lg:grid-cols-[1fr_.95fr] gap-7 items-center">
+                    <div class="code rounded-[2rem] p-7 shadow-card reveal">
+                        <div class="text-xs uppercase tracking-[0.2em] text-cyan-300 font-black mb-4">Misol kod</div>
+                        <pre class="font-mono text-sm md:text-base leading-8 whitespace-pre-wrap">cv2.circle(image, (100, 100), 50, green, thickness=5)</pre>
+                    </div>
+                    <div class="bg-white/5 rounded-[2rem] border border-white/10 p-7 reveal">
+                        <div class="grid sm:grid-cols-3 gap-4">
+                            <div class="rounded-3xl bg-white/5 border border-white/10 p-5">
+                                <div class="text-cyanBrand text-xs uppercase tracking-[0.2em] font-black mb-2">Markaz
+                                </div>
+                                <div class="text-2xl font-black mb-2">(100, 100)</div>
+                                <p class="text-slate-300">Aylananing x va y koordinatasi.</p>
+                            </div>
+                            <div class="rounded-3xl bg-white/5 border border-white/10 p-5">
+                                <div class="text-cyanBrand text-xs uppercase tracking-[0.2em] font-black mb-2">Radius
+                                </div>
+                                <div class="text-2xl font-black mb-2">50</div>
+                                <p class="text-slate-300">Aylana hajmi, markazdan chekkagacha bo‘lgan masofa.</p>
+                            </div>
+                            <div class="rounded-3xl bg-white/5 border border-white/10 p-5">
+                                <div class="text-cyanBrand text-xs uppercase tracking-[0.2em] font-black mb-2">
+                                    Qalinlik
+                                </div>
+                                <div class="text-2xl font-black mb-2">5</div>
+                                <p class="text-slate-300">Chiziq qalinligi.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="slide bg-slate-50 custom-scrollbar">
+            <div class="slide-inner py-8 md:py-10">
+                <div class="text-center mb-10 reveal">
+                    <div class="inline-block px-4 py-1 rounded-full bg-blue-100 text-blue-700 font-black uppercase tracking-[0.18em] text-xs mb-4">
+                        Vizual
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Aylananing ko‘rinishi</h2>
+                    <p class="mt-4 text-slate-600 text-lg max-w-3xl mx-auto">Markaz nuqta, radius va chiziq qalinligi
+                        slaydlarda alohida urg‘u bilan ko‘rsatilgan.</p>
+                </div>
+                <div class="grid lg:grid-cols-[.95fr_1.05fr] gap-7 items-center">
+                    <div class="mini-window reveal">
+                        <div class="mini-top text-slate-300">
+                            <div class="font-mono text-xs">circle preview</div>
+                            <div class="text-xs text-cyan-300">radius = 50</div>
+                        </div>
+                        <div class="shape-stage flex items-center justify-center p-8">
+                            <div class="relative w-[260px] h-[260px]">
+                                <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[110px] h-[110px] rounded-full border-[6px] border-green-400"></div>
+                                <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white shadow-[0_0_20px_rgba(255,255,255,.55)]"></div>
+                                <div class="absolute left-1/2 top-1/2 h-[2px] bg-cyan-300 origin-left animate-draw"
+                                     style="transform: translateY(-50%);"></div>
+                                <div class="absolute left-[49%] top-[55%] -translate-x-1/2 text-white/85 font-mono text-sm">
+                                    (x, y)
+                                </div>
+                                <div class="absolute right-[18%] top-[42%] text-cyan-300 font-mono text-sm">radius</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-5 reveal">
+                        <div class="bg-white rounded-[2rem] p-6 shadow-soft border border-slate-200">
+                            <h3 class="text-2xl font-black mb-3">Shakl ichini bo‘yash</h3>
+                            <p class="text-slate-600 leading-relaxed">Mustaqil ishda aylana ichini ham bo‘yash
+                                topshirig‘i berilgan. Buning ma’nosi — qalinlikni to‘ldirishga teng holatda ishlatish va
+                                yuz ustini aylana bilan yopish.</p>
+                        </div>
+                        <div class="bg-white rounded-[2rem] p-6 shadow-soft border border-slate-200">
+                            <h3 class="text-2xl font-black mb-3">Amaliy misol</h3>
+                            <p class="text-slate-600 leading-relaxed">Rasm ichidagi ikki yuzning ustiga ko‘k va qizil
+                                aylana chizib, shakl ichini rang bilan to‘ldirish ko‘rsatilgan.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="slide bg-white custom-scrollbar">
+            <div class="slide-inner py-8 md:py-10">
+                <div class="text-center mb-10 reveal">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">
+                        4-bo‘lim
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">To‘g‘ri chiziq chizish</h2>
+                    <p class="mt-4 text-slate-600 text-lg max-w-3xl mx-auto">keyingi qismida <b>cv2.line()</b> orqali
+                        ikki nuqta orasiga to‘g‘ri chiziq chizish ko‘rsatilgan.</p>
+                </div>
+                <div class="grid lg:grid-cols-[1fr_.95fr] gap-7 items-center">
+                    <div class="code rounded-[2rem] p-7 shadow-card reveal">
+                        <div class="text-xs uppercase tracking-[0.2em] text-cyan-300 font-black mb-4">Misol kod</div>
+                        <pre class="font-mono text-sm md:text-base leading-8 whitespace-pre-wrap">cv2.line(image, (100, 200), (200, 200), cyan, thickness=5)</pre>
+                    </div>
+                    <div class="mini-window reveal">
+                        <div class="mini-top text-slate-300">
+                            <div class="font-mono text-xs">line preview</div>
+                            <div class="text-xs text-cyan-300">thickness = 5</div>
+                        </div>
+                        <div class="shape-stage">
+                            <div class="absolute left-[28%] top-[52%] w-3 h-3 rounded-full bg-white shadow-[0_0_20px_rgba(255,255,255,.55)]"></div>
+                            <div class="absolute left-[66%] top-[52%] w-3 h-3 rounded-full bg-white shadow-[0_0_20px_rgba(255,255,255,.55)]"></div>
+                            <div class="absolute left-[28%] top-[52.6%] w-[38%] h-[6px] bg-cyan-300 rounded-full shadow-[0_0_20px_rgba(34,211,238,.45)]"></div>
+                            <div class="absolute text-white/80 font-mono text-sm left-[20%] top-[43%]">(x1, y2)</div>
+                            <div class="absolute text-white/80 font-mono text-sm left-[67%] top-[43%]">(x2, y2)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="slide bg-slate-950 text-white custom-scrollbar">
+            <div class="slide-inner py-8 md:py-10">
+                <div class="text-center mb-10 reveal">
+                    <div class="inline-block px-4 py-1 rounded-full bg-white/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4 border border-white/10">
+                        line()
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">line() parametrlari</h2>
+                    <p class="mt-4 text-slate-300 text-lg max-w-3xl mx-auto">Bu yerda chiziqning boshlanish nuqtasi,
+                        tugash nuqtasi, rangi va qalinligi qisqacha ko‘rsatiladi.</p>
+                </div>
+                <div class="grid lg:grid-cols-[1fr_.9fr] gap-7 items-center">
+                    <div class="code rounded-[2rem] p-7 shadow-card reveal">
+                        <div class="text-xs uppercase tracking-[0.2em] text-cyan-300 font-black mb-4">Hover izohli kod
+                        </div>
+                        <pre class="font-mono text-sm md:text-base leading-8 whitespace-pre-wrap">cv2.line(image, (100, 200), (200, 200), cyan, thickness=5)</pre>
+                    </div>
+                    <div class="bg-white/5 rounded-[2rem] border border-white/10 p-7 reveal">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="text-cyanBrand text-xs uppercase tracking-[0.2em] font-black">Qisqa formula
+                            </div>
+                            <div class="text-white/60 font-mono text-sm">x1,y2 → x2,y2</div>
+                        </div>
+                        <div class="rounded-[1.5rem] bg-black/30 p-6 border border-white/10 relative overflow-hidden min-h-[250px]">
+                            <div class="absolute left-[18%] top-1/2 -translate-y-1/2 text-white/80 font-mono text-sm">
+                                (x1, y2)
+                            </div>
+                            <div class="absolute right-[14%] top-1/2 -translate-y-1/2 text-white/80 font-mono text-sm">
+                                (x2, y2)
+                            </div>
+                            <div class="absolute left-[34%] top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white"></div>
+                            <div class="absolute right-[30%] top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white"></div>
+                            <div class="absolute left-[36%] right-[32%] top-1/2 -translate-y-1/2 h-[6px] rounded-full bg-cyan-300 shadow-[0_0_18px_rgba(34,211,238,.45)]"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section
+                class="slide bg-[linear-gradient(135deg,#fff7f7_0%,#fff0f0_46%,#fff8f8_100%)] custom-scrollbar task-shell">
+            <div class="slide-inner py-8 md:py-10 relative z-10">
+                <div class="text-center mb-10 reveal">
+                    <div class="task-chip bg-red-100 text-red-600"><i class="fa-solid fa-grip-lines"></i> Mustaqil ish
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight mt-4">Rasmni chiziqlar bilan bo‘lish</h2>
+                    <p class="mt-4 text-slate-600 text-lg max-w-3xl mx-auto">Rasm markazidan gorizontal va vertikal
+                        chiziqlar o‘tkazib, chiziq parametrlarini amalda mashq qiling.</p>
+                </div>
+                <div class="grid lg:grid-cols-[.9fr_1.1fr] gap-7 items-center">
+                    <div class="task-panel bg-white p-7 border border-red-100 reveal">
+                        <div class="flex items-center gap-3 mb-5">
+                            <div class="w-14 h-14 rounded-2xl bg-red-500 text-white flex items-center justify-center text-2xl">
+                                <i class="fa-solid fa-plus"></i></div>
+                            <div>
+                                <div class="text-red-500 text-xs uppercase tracking-[0.2em] font-black">Cross guide
+                                </div>
+                                <h3 class="text-2xl font-black">Bajarish tartibi</h3>
+                            </div>
+                        </div>
+                        <div class="grid gap-4">
+                            <div class="rounded-[1.6rem] bg-red-50 border border-red-100 p-5">
+                                <div class="font-black text-lg mb-1">1. Markazni toping</div>
+                                <p class="text-slate-600">Rasmning eni va bo‘yining yarmidan markaz nuqtani
+                                    aniqlang.</p>
+                            </div>
+                            <div class="rounded-[1.6rem] bg-rose-50 border border-rose-100 p-5">
+                                <div class="font-black text-lg mb-1">2. Gorizontal chiziq</div>
+                                <p class="text-slate-600">Chap chekkadan o‘ng chekkagacha bir xil balandlikda
+                                    chizing.</p>
+                            </div>
+                            <div class="rounded-[1.6rem] bg-orange-50 border border-orange-100 p-5">
+                                <div class="font-black text-lg mb-1">3. Vertikal chiziq</div>
+                                <p class="text-slate-600">Yuqoridan pastga markaz bo‘ylab ikkinchi chiziq o‘tkazing.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mini-window reveal">
+                        <div class="mini-top text-slate-300">
+                            <div class="font-mono text-xs">cross lines preview</div>
+                            <div class="text-xs text-red-400">homework</div>
+                        </div>
+                        <div class="relative bg-gradient-to-b from-cyanBrand/80 to-cyanBrand/50 flex justify-center p-0">
+                            <div class="w-full h-[420px] overflow-hidden relative border-y-0 border-x-0 bg-slate-200">
+                                <img alt="Cross lines homework" class="w-full h-full object-cover object-center block"
+                                     src="teacher_and_me.jpg"/>
+                                <div class="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[14px] bg-red-500/95"></div>
+                                <div class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[14px] bg-red-500/95"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="slide bg-white custom-scrollbar">
+            <div class="slide-inner py-8 md:py-10">
+                <div class="text-center mb-10 reveal">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">
+                        Yakun
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Mavzu nimalardan iborat edi?</h2>
+                    <p class="mt-4 text-slate-600 text-lg max-w-3xl mx-auto">Oxirida mavzu umumlashtirilgan va
+                        savollarga navbat berilgan.</p>
+                </div>
+                <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-6">
+                    <div class="bg-white rounded-[2rem] p-6 shadow-soft border border-slate-200 reveal">
+                        <div class="w-16 h-16 rounded-2xl bg-cyanBrand/10 text-cyanBrand flex items-center justify-center text-3xl mb-5">
+                            <i class="fa-solid fa-window-maximize"></i></div>
+                        <h3 class="font-black text-2xl mb-2">Oyna</h3>
+                        <p class="text-slate-600">namedWindow va resizeWindow bilan oyna hajmini boshqarish.</p>
+                    </div>
+                    <div class="bg-white rounded-[2rem] p-6 shadow-soft border border-slate-200 reveal">
+                        <div class="w-16 h-16 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center text-3xl mb-5">
+                            <i class="fa-regular fa-square"></i></div>
+                        <h3 class="font-black text-2xl mb-2">To‘rtburchak</h3>
+                        <p class="text-slate-600">rectangle orqali koordinata, rang va qalinlik bilan ishlash.</p>
+                    </div>
+                    <div class="bg-white rounded-[2rem] p-6 shadow-soft border border-slate-200 reveal">
+                        <div class="w-16 h-16 rounded-2xl bg-blue-50 text-blue-500 flex items-center justify-center text-3xl mb-5">
+                            <i class="fa-regular fa-circle"></i></div>
+                        <h3 class="font-black text-2xl mb-2">Aylana</h3>
+                        <p class="text-slate-600">circle yordamida markaz, radius va qalinlikni belgilash.</p>
+                    </div>
+                    <div class="bg-white rounded-[2rem] p-6 shadow-soft border border-slate-200 reveal">
+                        <div class="w-16 h-16 rounded-2xl bg-violet-50 text-violet-500 flex items-center justify-center text-3xl mb-5">
+                            <i class="fa-solid fa-slash"></i></div>
+                        <h3 class="font-black text-2xl mb-2">Chiziq</h3>
+                        <p class="text-slate-600">line bilan ikki nuqta orasiga to‘g‘ri chiziq chizish.</p>
+                    </div>
+                </div>
+                <div class="mt-8 text-center reveal">
+                    <div class="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-slate-900 text-white shadow-card">
+                        <i class="fa-regular fa-circle-question text-cyanBrand"></i>
+                        <span class="font-black text-lg">Savollar?</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="slide bg-[linear-gradient(135deg,#fff7ed_0%,#fff1f2_45%,#fffaf0_100%)] custom-scrollbar task-shell">
+            <div class="slide-inner py-8 md:py-10 relative z-10">
+                <div class="text-center mb-10 reveal">
+                    <div class="task-chip bg-amber-100 text-amber-700"><i class="fa-solid fa-triangle-exclamation"></i> Warning</div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight mt-4">MediaPipe o‘rnatilganini tekshiring</h2>
+                </div>
+                <div class="grid lg:grid-cols-[1.12fr_.88fr] gap-7 items-stretch">
+                    <div class="reveal">
+                        <div class="code-card rounded-[2rem] overflow-hidden border border-cyanBrand/20 shadow-card bg-[linear-gradient(180deg,#071120_0%,#0b1730_100%)]">
+                            <div class="code-toolbar">
+                                <div class="code-meta">
+                                    <div class="code-dots"><span></span><span></span><span></span></div>
+                                    <span>MediaPipe test.py</span>
+                                </div>
+                                <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                            </div>
+                            <pre class="font-mono text-[14px] md:text-[15px] leading-8 overflow-x-auto p-7 text-slate-100 whitespace-pre-wrap"><span class="text-pink-300">import</span> <span class="text-cyan-300">mediapipe</span>
+
+<span class="text-pink-300">try</span>:
+    <span class="text-cyan-200">print</span>(<span class="text-emerald-300">"mediapipe version:"</span>, <span class="text-cyan-300">mediapipe</span>.<span class="text-amber-300">__version__</span>)
+
+    <span class="text-sky-300">hands</span> = <span class="text-cyan-300">mediapipe</span>.<span class="text-violet-300">solutions</span>.<span class="text-sky-300">hands</span>
+    <span class="text-sky-300">draw</span> = <span class="text-cyan-300">mediapipe</span>.<span class="text-violet-300">solutions</span>.<span class="text-sky-300">drawing_utils</span>
+    <span class="text-sky-300">hand_detection</span> = <span class="text-sky-300">hands</span>.<span class="text-amber-300">Hands</span>(<span class="text-orange-300">max_num_hands</span>=<span class="text-cyan-200">1</span>, <span class="text-orange-300">min_detection_confidence</span>=<span class="text-cyan-200">0.7</span>)
+
+    <span class="text-cyan-200">print</span>(<span class="text-emerald-300">"hands:"</span>, <span class="text-sky-300">hands</span>)
+    <span class="text-cyan-200">print</span>(<span class="text-emerald-300">"drawing_utils:"</span>, <span class="text-sky-300">draw</span>)
+    <span class="text-cyan-200">print</span>(<span class="text-emerald-300">"hand_detection:"</span>, <span class="text-sky-300">hand_detection</span>)
+    <span class="text-cyan-200">print</span>(<span class="text-emerald-300">"Hammasi to'g'ri ishladi"</span>)
+<span class="text-pink-300">except</span> <span class="text-amber-300">Exception</span> <span class="text-pink-300">as</span> <span class="text-sky-300">e</span>:
+    <span class="text-cyan-200">print</span>(<span class="text-emerald-300">"Xatolik:"</span>, <span class="text-sky-300">e</span>)</pre>
+                        </div>
+                    </div>
+                    <div class="reveal flex flex-col gap-5">
+                        <div class="rounded-[2rem] bg-white/80 backdrop-blur-sm border border-white/70 p-6 shadow-soft">
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-xl shadow-lg">
+                                    <i class="fa-solid fa-play"></i>
+                                </div>
+                                <div>
+                                    <div class="text-amber-600 text-xs uppercase tracking-[0.18em] font-black">Qanday ishlatiladi</div>
+                                    <h3 class="text-2xl font-black">Ishga tushirish</h3>
+                                </div>
+                            </div>
+                            <div class="space-y-3 text-slate-700 leading-7">
+                                <div class="rounded-[1.3rem] bg-amber-50 border border-amber-100 p-4"><b>1.</b> Yangi Python fayl oching va chap tomondagi kodni joylang.</div>
+                                <div class="rounded-[1.3rem] bg-sky-50 border border-sky-100 p-4"><b>2.</b> Kodni ishga tushiring va konsolda chiqadigan natijani tekshiring.</div>
+                            </div>
+                        </div>
+                        <div class="rounded-[2rem] bg-slate-950 text-white border border-white/10 p-6 shadow-card overflow-hidden relative">
+                            <div class="absolute top-0 right-0 w-36 h-36 bg-cyanBrand/20 blur-3xl rounded-full"></div>
+                            <div class="relative z-10">
+                                <div class="flex items-center gap-3 mb-4 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs">
+                                    <i class="fa-solid fa-shield-heart"></i> Natija qanday bo‘lishi kerak
+                                </div>
+                                <div class="space-y-3 text-slate-300 leading-7">
+                                    <div class="rounded-[1.3rem] bg-white/5 border border-white/10 p-4">Agar <b>versiya</b> chiqsa va modul obyektlari ekranga yozilsa, MediaPipe to‘g‘ri o‘rnatilgan bo‘ladi.</div>
+                                    <div class="rounded-[1.3rem] bg-emerald-500/10 border border-emerald-400/20 p-4 text-emerald-200"><b>“Hammasi to'g'ri ishladi”</b> chiqsa, keyingi amaliyotga bemalol o‘tsangiz bo‘ladi.</div>
+                                    <div class="rounded-[1.3rem] bg-rose-500/10 border border-rose-300/20 p-4 text-rose-100">Agar <b>Xatolik</b> chiqsa, kutubxona hali o‘rnatilmagan yoki muhit noto‘g‘ri tanlangan bo‘lishi mumkin.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section
+                class="slide bg-[linear-gradient(135deg,#03111f_0%,#071a2f_42%,#0b2339_100%)] text-white custom-scrollbar task-shell">
+            <div class="slide-inner py-8 md:py-10 relative z-10">
+                <div class="text-center mb-10 reveal">
+                    <div class="task-chip bg-white/10 text-cyanBrand border border-white/10"><i
+                            class="fa-solid fa-award"></i> Homework
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight mt-4">Uyga vazifa</h2>
+                    <p class="mt-4 text-slate-300 text-lg max-w-3xl mx-auto">Darsdagi kodlarni takrorlab, bitta rasm
+                        ustida to‘rtburchak, aylana va mustaqil tahlil mashqlarini bajarib chiqing.</p>
+                </div>
+                <div class="grid lg:grid-cols-[.92fr_1.08fr] gap-7 items-center">
+                    <div class="task-panel bg-white/6 border border-white/10 p-7 reveal backdrop-blur-sm">
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="w-14 h-14 rounded-2xl bg-cyanBrand text-slate-950 flex items-center justify-center text-2xl shadow-glow">
+                                <i class="fa-solid fa-book-open-reader"></i></div>
+                            <div>
+                                <div class="text-cyanBrand text-xs uppercase tracking-[0.2em] font-black">Final
+                                    challenge
+                                </div>
+                                <h3 class="text-2xl font-black">Vazifalar ro‘yxati</h3>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="rounded-[1.5rem] bg-white/5 border border-white/10 p-4"><b>1.</b> Darsda
+                                yozilgan kodlarni slayd orqali qaytadan tahlil qiling.
+                            </div>
+                            <div class="rounded-[1.5rem] bg-white/5 border border-white/10 p-4"><b>2.</b> 2 ta o‘zingiz
+                                tushgan rasmni pycharmga yuklang.
+                            </div>
+                            <div class="rounded-[1.5rem] bg-white/5 border border-white/10 p-4"><b>3.</b> Oyna
+                                o‘lchamini rasm o‘lchamiga moslang.
+                            </div>
+                            <div class="rounded-[1.5rem] bg-white/5 border border-white/10 p-4"><b>4.</b> Rasmdagi yuz
+                                qismini to‘rtburchak chizib belgilang.
+                            </div>
+                            <div class="rounded-[1.5rem] bg-white/5 border border-white/10 p-4"><b>5.</b> Xuddi shu
+                                ishni endi circle yordamida bajaring.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mini-window reveal">
+                        <div class="mini-top text-slate-300">
+                            <div class="font-mono text-xs">homework preview</div>
+                            <div class="text-xs text-emerald-400">final task</div>
+                        </div>
+                        <div class="relative bg-gradient-to-b from-cyanBrand/80 to-cyanBrand/50 flex justify-center p-0">
+                            <div class="w-full h-[520px] overflow-hidden relative bg-slate-200">
+                                <img alt="Homework slide" class="w-full h-full object-cover object-center block"
+                                     src="teacher_and_me.jpg"/>
+                                <div class="absolute inset-0 pointer-events-none">
+                                    <div class="absolute left-[-8%] top-[49.5%] w-[116%] h-[14px] bg-[#00d43b] rounded-full rotate-45 origin-center shadow-[0_0_18px_rgba(0,212,59,.35)]"></div>
+                                    <div class="absolute left-[-8%] top-[49.5%] w-[116%] h-[14px] bg-[#00d43b] rounded-full -rotate-45 origin-center shadow-[0_0_18px_rgba(0,212,59,.35)]"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide bg-slate-950 text-white custom-scrollbar">
+            <div class="slide-inner py-8 md:py-10">
+                <div class="text-center mb-10 reveal">
+                    <div class="inline-block px-4 py-1 rounded-full bg-white/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4 border border-white/10">
+                        Extra Homework
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Qo‘shimcha topshiriqlar</h2>
+                    <p class="mt-4 text-slate-300 text-lg max-w-3xl mx-auto">Bilimni mustahkamlash uchun yana bir nechta
+                        amaliy mashq bajarib ko‘ring.</p>
+                </div>
+                <div class="grid lg:grid-cols-[.95fr_1.05fr] gap-7 items-start">
+                    <div class="bg-white/5 rounded-[2rem] border border-white/10 p-7 reveal">
+                        <h3 class="text-2xl font-black mb-5">Vazifalar ro‘yxati</h3>
+                        <div class="space-y-4 text-slate-300 leading-relaxed">
+                            <div class="rounded-2xl bg-white/5 border border-white/10 p-4">1. Bitta rasmga bir vaqtning
+                                o‘zida <b>rectangle</b>, <b>circle</b> va <b>line</b> chizib ko‘ring.
+                            </div>
+                            <div class="rounded-2xl bg-white/5 border border-white/10 p-4">2. Har xil ranglardan
+                                foydalanib, 3 ta yangi shakl kombinatsiyasini yarating.
+                            </div>
+                            <div class="rounded-2xl bg-white/5 border border-white/10 p-4">3. To‘rtburchak ichini
+                                <b>-1</b> bilan bo‘yab, ustidan yana chiziq chizing.
+                            </div>
+                            <div class="rounded-2xl bg-white/5 border border-white/10 p-4">4. O‘zingizga yoqqan rasmda
+                                yuz, ko‘z yoki boshqa qismni shakllar bilan belgilang.
+                            </div>
+                            <div class="rounded-2xl bg-white/5 border border-white/10 p-4">5. Har bir kod qatori nima
+                                vazifa bajarishini daftarga qisqacha yozib chiqing.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="reveal">
+                        <div class="mini-window overflow-hidden">
+                            <div class="mini-top text-slate-300">
+                                <div class="font-mono text-xs">extra homework preview</div>
+                                <div class="text-xs text-cyan-300">creative practice</div>
+                            </div>
+                            <div class="relative bg-gradient-to-b from-cyanBrand/80 to-cyanBrand/50 p-0">
+                                <div class="relative w-full h-[470px] bg-[#020817] overflow-hidden">
+                                    <div class="absolute inset-0 opacity-25"
+                                         style="background-image:linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px),linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px);background-size:28px 28px;"></div>
+                                    <div class="absolute left-[12%] top-[14%] w-[30%] h-[30%] border-[5px] border-red-400 rounded-[28px]"></div>
+                                    <div class="absolute left-[52%] top-[18%] w-[23%] h-[23%] border-[5px] border-blue-400 rounded-full"></div>
+                                    <div class="absolute left-[18%] top-[68%] w-[54%] h-[6px] rounded-full bg-cyan-300 shadow-[0_0_20px_rgba(34,211,238,.45)]"></div>
+                                    <div class="absolute left-[12%] top-[14%] w-3 h-3 rounded-full bg-white shadow-[0_0_20px_rgba(255,255,255,.55)]"></div>
+                                    <div class="absolute left-[42%] top-[44%] w-3 h-3 rounded-full bg-white shadow-[0_0_20px_rgba(255,255,255,.55)]"></div>
+                                    <div class="absolute left-[10%] top-[7%] text-white/85 font-mono text-sm">(x1, y1)
+                                    </div>
+                                    <div class="absolute left-[39%] top-[46%] text-white/85 font-mono text-sm">(x2,
+                                        y2)
+                                    </div>
+                                    <div class="absolute right-[18%] top-[13%] text-blue-300 font-mono text-sm">circle
+                                    </div>
+                                    <div class="absolute left-[18%] bottom-[18%] text-cyan-300 font-mono text-sm">line
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+
+    </div>
+</main>
+<script>
+    const wrapper = document.getElementById('slidesWrapper');
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counter = document.getElementById('counter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    let current = 0;
+
+    function updateSlider() {
+        wrapper.style.transform = `translateX(-${current * 100}%)`;
+        counter.textContent = `${current + 1} / ${slides.length}`;
+        prevBtn.disabled = current === 0;
+        nextBtn.disabled = current === slides.length - 1;
+        prevBtn.classList.toggle('opacity-40', current === 0);
+        nextBtn.classList.toggle('opacity-40', current === slides.length - 1);
+        activateReveal(slides[current]);
+        syncSlideScrollState();
+    }
+
+    function activateReveal(scope) {
+        scope.querySelectorAll('.reveal').forEach((el, idx) => {
+            setTimeout(() => el.classList.add('active'), 70 * idx);
+        });
+    }
+
+    function copyText(copyBtn, value) {
+        navigator.clipboard.writeText(value).then(() => {
+            copyBtn.classList.add('copied');
+            copyBtn.innerHTML = '<i class="fa-solid fa-check"></i><span>Copied</span>';
+            setTimeout(() => {
+                copyBtn.classList.remove('copied');
+                copyBtn.innerHTML = '<i class="fa-regular fa-copy"></i><span>Copy</span>';
+            }, 1800);
+        }).catch(() => {
+            copyBtn.innerHTML = '<i class="fa-solid fa-xmark"></i><span>Copy error</span>';
+        });
+    }
+
+
+
+
+    function copyCode(copyBtn) {
+        const card = copyBtn.closest('.code-card');
+        const pre = card ? card.querySelector('pre') : null;
+        if (!pre) return;
+        copyText(copyBtn, pre.innerText);
+    }
+
+    function inferDescription(codeText, fallback) {
+        if (fallback) return fallback;
+        const code = codeText.trim();
+        if (code.includes('namedWindow') && code.includes('resizeWindow')) return 'Birinchi qator oynani o‘lchamini o‘zgartirish mumkin bo‘lgan rejimda ochadi. Ikkinchi qator esa oynaga 1000x700 o‘lcham beradi.';
+        if (code.includes('rectangle') && code.includes('green, -1')) return 'Bu kod to‘rtburchakni to‘liq bo‘yab beradi. -1 qiymati fill holatini bildiradi.';
+        if (code.includes('rectangle')) return 'image — rasm. (100, 100) boshlanish nuqtasi. (200, 200) qarama-qarshi nuqta. red — rang. 4 — chiziq qalinligi.';
+        if (code.includes('circle')) return '(100, 100) aylananing markazi. 50 — radius. green — rang. thickness=5 — chiziq qalinligi.';
+        if (code.includes('line')) return 'Birinchi nuqta chiziq boshlanishini, ikkinchi nuqta tugashini bildiradi. cyan — rang. thickness=5 — qalinlik.';
+        if (code.includes('red     =')) return 'Bu yerda BGR formatdagi tayyor rang qiymatlari berilgan. OpenCV ranglarni odatda Blue, Green, Red tartibida qabul qiladi.';
+        return 'Bu kod shu bo‘limdagi asosiy amaliy misolni ko‘rsatadi.';
+    }
+
+
+    function syncSlideScrollState() {
+        slides.forEach((slide) => {
+            const inner = slide.querySelector('.slide-inner');
+            if (!inner) return;
+            requestAnimationFrame(() => {
+                const needs = inner.scrollHeight + 24 > slide.clientHeight;
+                slide.classList.toggle('needs-scroll', needs);
+            });
+        });
+    }
+
+    function beautifyCodeBlocks() {
+        document.querySelectorAll('.code').forEach((block) => {
+            if (block.dataset.enhanced === '1') return;
+            const pre = block.querySelector('pre');
+            if (!pre) return;
+            const label = block.querySelector('.text-xs');
+            const labelText = label ? label.textContent.trim() : 'Kod';
+            if (label) label.remove();
+
+            const card = document.createElement('div');
+            card.className = 'code-card';
+
+            const toolbar = document.createElement('div');
+            toolbar.className = 'code-toolbar';
+            toolbar.innerHTML = `
+          <div class="code-meta">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span>${labelText}</span>
+          </div>
+          <button class="copy-btn" type="button">
+            <i class="fa-regular fa-copy"></i>
+            <span>Copy</span>
+          </button>
+        `;
+
+            const copyBtn = toolbar.querySelector('.copy-btn');
+            copyBtn.addEventListener('click', () => copyText(copyBtn, pre.innerText));
+
+            const note = document.createElement('div');
+            note.className = 'px-4 pb-4 pt-0 text-slate-300 text-sm md:text-base leading-7';
+            note.innerHTML = `<div class="rounded-2xl border border-white/10 bg-white/5 px-4 py-3"><span class="text-cyan-300 font-bold">Tushuntirish:</span> ${inferDescription(pre.innerText, block.dataset.description || '')}</div>`;
+
+            pre.parentNode.insertBefore(card, pre);
+            card.appendChild(toolbar);
+            card.appendChild(pre);
+            card.appendChild(note);
+            block.dataset.enhanced = '1';
+        });
+    }
+
+
+    prevBtn.addEventListener('click', () => {
+        if (current > 0) {
+            current--;
+            updateSlider();
+        }
+    });
+
+    nextBtn.addEventListener('click', () => {
+        if (current < slides.length - 1) {
+            current++;
+            updateSlider();
+        }
+    });
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') nextBtn.click();
+        if (e.key === 'ArrowLeft') prevBtn.click();
+    });
+
+    let startX = 0;
+    let endX = 0;
+    const touchArea = document.getElementById('touchArea');
+    touchArea.addEventListener('touchstart', (e) => startX = e.changedTouches[0].clientX, {passive: true});
+    touchArea.addEventListener('touchend', (e) => {
+        endX = e.changedTouches[0].clientX;
+        const diff = startX - endX;
+        if (Math.abs(diff) > 60) {
+            if (diff > 0) nextBtn.click();
+            else prevBtn.click();
+        }
+    }, {passive: true});
+
+    beautifyCodeBlocks();
+    syncSlideScrollState();
+    window.addEventListener('resize', syncSlideScrollState);
+    window.addEventListener('load', syncSlideScrollState);
+    updateSlider();
+</script>
+</body>
+</html>

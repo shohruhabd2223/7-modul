@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDP Junior Teacher Guide — Camera bilan ishlash · Dars 3</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cyanBrand: '#19d4e5',
+            deep: '#0F172A',
+            ink: '#082032',
+            violetSoft: '#7C3AED',
+            pinkSoft: '#EC4899',
+            emeraldSoft: '#10B981',
+            orangeSoft: '#F59E0B'
+          },
+          boxShadow: {
+            glow: '0 0 45px rgba(25,212,229,.18)',
+            soft: '0 20px 60px rgba(15,23,42,.18)',
+            card: '0 20px 50px rgba(2,6,23,.28)'
+          },
+          keyframes: {
+            floatY: {
+              '0%,100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-10px)' }
+            },
+            pulseRing: {
+              '0%': { transform: 'scale(.92)', opacity: '.65' },
+              '100%': { transform: 'scale(1.18)', opacity: '0' }
+            },
+            scan: {
+              '0%': { transform: 'translateY(-8%)' },
+              '100%': { transform: 'translateY(108%)' }
+            },
+            shimmer: {
+              '0%': { backgroundPosition: '-200% 0' },
+              '100%': { backgroundPosition: '200% 0' }
+            }
+          },
+          animation: {
+            floatY: 'floatY 3.2s ease-in-out infinite',
+            pulseRing: 'pulseRing 1.8s linear infinite',
+            scan: 'scan 3s linear infinite',
+            shimmer: 'shimmer 3s linear infinite'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Montserrat', sans-serif; background:#0F172A; color:#E5EEF7; }
+    .font-mono { font-family: 'Fira Code', monospace; }
+    .glass { background: rgba(15,23,42,.82); backdrop-filter: blur(16px); }
+    .card { background: linear-gradient(180deg, rgba(30,41,59,.96), rgba(15,23,42,.96)); border:1px solid rgba(148,163,184,.14); }
+    .card:hover { border-color: rgba(25,212,229,.35); transform: translateY(-2px); }
+    .timeline::before { content:''; position:absolute; left:20px; top:0; bottom:0; width:2px; background:linear-gradient(to bottom, #19d4e5, #7C3AED, #EC4899, #10B981); }
+    .dot { position:absolute; left:10px; top:28px; width:22px; height:22px; border-radius:999px; background:#0F172A; border:4px solid #19d4e5; z-index:10; }
+    .tip { background: rgba(251,191,36,.08); border-left: 4px solid #FBBF24; }
+    .prompt { background: rgba(124,58,237,.12); border:1px dashed rgba(167,139,250,.45); }
+    .code { background:#0b1220; border:1px solid rgba(148,163,184,.16); }
+    .hero-grid { background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 28px 28px; }
+    .face-stage {
+      position: relative;
+      overflow: hidden;
+      min-height: 340px;
+      border-radius: 28px;
+      background: radial-gradient(circle at top, rgba(255,255,255,.05), transparent 36%), #020817;
+    }
+    .scan-line {
+      position:absolute; left:0; right:0; height:76px;
+      background: linear-gradient(180deg, rgba(25,212,229,0), rgba(25,212,229,.18), rgba(25,212,229,0));
+      mix-blend-mode: screen;
+      pointer-events:none;
+    }
+    .pulse-box::before {
+      content:''; position:absolute; inset:-8px; border-radius:18px;
+      border:2px solid rgba(25,212,229,.42); animation:pulseRing 1.8s linear infinite;
+    }
+    .shine {
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.18) 50%, rgba(255,255,255,0) 100%);
+      background-size: 200% 100%; animation: shimmer 3s linear infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen selection:bg-cyanBrand selection:text-deep">
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="absolute top-0 right-0 w-[32rem] h-[32rem] rounded-full bg-violetSoft/20 blur-3xl"></div>
+    <div class="absolute bottom-0 left-0 w-[32rem] h-[32rem] rounded-full bg-cyanBrand/10 blur-3xl"></div>
+  </div>
+
+  <header class="glass sticky top-0 z-50 h-20 border-b border-white/10">
+    <div class="max-w-7xl mx-auto h-full px-6 lg:px-10 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-cyanBrand flex items-center justify-center shadow-glow">
+          <div class="w-7 h-4 rounded-full bg-deep flex items-center justify-center text-[8px] text-cyanBrand font-black">&gt;_</div>
+        </div>
+        <div class="leading-none">
+          <div class="text-white font-black text-xl tracking-tight">Teacher <span class="text-cyanBrand">Guide</span></div>
+          <div class="text-[11px] uppercase tracking-[0.2em] text-slate-400 font-bold mt-1">Dars 3 · Camera bilan ishlash</div>
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-6 text-sm font-bold text-slate-300">
+        <a href="#maqsad" class="hover:text-white">Maqsad</a>
+        <a href="#xarita" class="hover:text-white">Dars xaritasi</a>
+        <a href="#kod" class="hover:text-white">Kod bloklari</a>
+        <a href="#homework" class="hover:text-white">Homework</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 md:px-8 lg:px-10 py-10 md:py-14">
+    <section class="relative overflow-hidden rounded-[2rem] border border-white/10 bg-slate-900 hero-grid p-8 md:p-12 mb-12 shadow-glow">
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(124,58,237,.22),transparent_30%),radial-gradient(circle_at_bottom_left,rgba(25,212,229,.18),transparent_28%)]"></div>
+      <div class="relative z-10 grid lg:grid-cols-[1.15fr_0.85fr] gap-10 items-center">
+        <div>
+          <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cyanBrand/15 text-cyanBrand font-black tracking-widest uppercase text-xs border border-cyanBrand/20 mb-5">
+            Teacher version
+          </div>
+          <h1 class="text-4xl md:text-5xl font-black text-white leading-tight tracking-tight mb-5">
+            Camera bilan ishlash bo‘yicha <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyanBrand via-sky-300 to-violetSoft">teacher qo‘llanma</span>
+          </h1>
+          <p class="text-slate-300 text-lg leading-relaxed max-w-3xl mb-6">
+            Bu qo‘llanma o‘qituvchiga darsni ishonch bilan olib borishga yordam beradi: kamerani yoqish, yuzni aniqlash, tayyor kutubxona bilan ishlash va <span class="text-white font-bold">putText()</span> orqali matn yozishni qaysi tartibda tushuntirish kerakligi bosqichma-bosqich berilgan.
+          </p>
+          <div class="grid sm:grid-cols-3 gap-4 max-w-3xl">
+            <div class="rounded-2xl border border-white/10 bg-slate-800/80 p-4">
+              <div class="text-cyanBrand text-xl mb-2"><i class="fas fa-video"></i></div>
+              <div class="text-xs uppercase tracking-widest text-slate-400 font-bold">Maqsad</div>
+              <div class="text-white font-black mt-1">Camera + Face Detection</div>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-slate-800/80 p-4">
+              <div class="text-emeraldSoft text-xl mb-2"><i class="fas fa-clock"></i></div>
+              <div class="text-xs uppercase tracking-widest text-slate-400 font-bold">Dars vaqti</div>
+              <div class="text-white font-black mt-1">60–75 daqiqa</div>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-slate-800/80 p-4">
+              <div class="text-pinkSoft text-xl mb-2"><i class="fas fa-font"></i></div>
+              <div class="text-xs uppercase tracking-widest text-slate-400 font-bold">Asosiy mavzu</div>
+              <div class="text-white font-black mt-1">Camera · Face · putText</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="rounded-[2rem] border border-white/10 bg-slate-800 p-6 shadow-soft">
+            <div class="face-stage border border-white/10 p-3 mb-4">
+              <img src="10_men_ustozim_photo.jpg" alt="Teacher and student" class="w-full h-[320px] object-cover rounded-[22px] opacity-95" />
+              <div class="scan-line animate-scan"></div>
+              <div class="absolute left-[22%] top-[17%] w-[22%] h-[30%] border-[4px] border-cyanBrand rounded-2xl pulse-box"></div>
+              <div class="absolute left-[51%] top-[14%] w-[21%] h-[29%] border-[4px] border-pinkSoft rounded-2xl pulse-box" style="animation-delay:.6s"></div>
+              <div class="absolute left-[20%] top-[9%] text-cyanBrand font-black text-xs uppercase tracking-[0.2em] bg-slate-950/70 px-3 py-1 rounded-full">Student</div>
+              <div class="absolute left-[50%] top-[6%] text-pinkSoft font-black text-xs uppercase tracking-[0.2em] bg-slate-950/70 px-3 py-1 rounded-full">Ustoz</div>
+            </div>
+            <div class="rounded-3xl bg-slate-900 border border-white/10 p-5">
+              <div class="text-white font-black text-lg mb-2">Darsdagi oqim</div>
+              <div class="text-slate-400 text-sm leading-relaxed">Kamera yoqish → video oqim → yuzni aniqlash g‘oyasi → tayyor classifier → detectMultiScale → putText → mustaqil ish → homework.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="maqsad" class="mb-12">
+      <div class="card rounded-[2rem] p-8 md:p-10 transition-all">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Dars maqsadi</div>
+            <h2 class="text-3xl font-black text-white">O‘quvchi dars oxirida nimani bilishi kerak?</h2>
+          </div>
+          <div class="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-sm font-bold text-slate-300">Beginner level</div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-6 text-slate-300 leading-relaxed">
+          <div class="rounded-2xl bg-slate-900/70 border border-white/10 p-6">
+            O‘quvchi <b class="text-white">kamerani yoqish</b>, video oqimni oynada ko‘rsatish va kamera bilan dastur o‘rtasidagi bog‘lanishni tushunishi kerak.
+          </div>
+          <div class="rounded-2xl bg-slate-900/70 border border-white/10 p-6">
+            O‘quvchi <b class="text-white">yuzni aniqlash</b> hamda <b class="text-white">cv2.putText()</b> yordamida kadr ustiga matn yozishni mustaqil bajarib ko‘rishi kerak.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mb-12">
+      <div class="grid xl:grid-cols-[1.1fr_0.9fr] gap-6">
+        <div class="card rounded-[2rem] p-8 transition-all">
+          <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Teacher insight</div>
+          <h2 class="text-3xl font-black text-white mb-5">Mavzuni qanday ochib berish qulay?</h2>
+          <div class="space-y-4 text-slate-300 leading-relaxed">
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5">1. Avval bolaga kamera — bu har soniyada rasm yuborib turadigan qurilma ekanini sodda tilda ayting.</div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5">2. Keyin “biz har bir kadrni ko‘rib, ichidan yuz qidiramiz” degan g‘oyani bering.</div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5">3. So‘ng tayyor kutubxonadan foydalanish normal ekanini, hamma narsani noldan yozish shart emasligini tushuntiring.</div>
+          </div>
+        </div>
+        <div class="card rounded-[2rem] p-8 transition-all overflow-hidden">
+          <div class="text-violetSoft font-black uppercase tracking-[0.2em] text-xs mb-2">Vizual g‘oya</div>
+          <h3 class="text-2xl font-black text-white mb-4">Kamera → Kadr → Aniqlash → Matn</h3>
+          <div class="grid grid-cols-4 gap-3 text-center text-sm font-bold text-slate-300">
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-4"><i class="fa-solid fa-camera text-cyanBrand text-2xl mb-2"></i><div>Camera</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-4"><i class="fa-solid fa-film text-violetSoft text-2xl mb-2"></i><div>Frame</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-4"><i class="fa-solid fa-user-check text-pinkSoft text-2xl mb-2"></i><div>Face</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-4"><i class="fa-solid fa-font text-emeraldSoft text-2xl mb-2"></i><div>Text</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="xarita" class="mb-12">
+      <div class="mb-6">
+        <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Step by step</div>
+        <h2 class="text-3xl font-black text-white">Dars o‘tish xaritasi</h2>
+      </div>
+
+      <div class="relative timeline pl-14 space-y-8">
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black text-xs uppercase tracking-widest border border-cyanBrand/20">1-qadam · kirish</span>
+            <span class="text-xs text-slate-400 font-bold">5 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Avval kamera nima qilishini sodda til bilan ayting</h3>
+          <p class="text-slate-300 leading-relaxed">O‘quvchiga “kamera har soniyada juda ko‘p rasm yuboradi, dastur esa shu rasmlarni birin-ketin ko‘rib chiqadi” deb tushuntirish eng qulay yo‘l. Mavzuni koddan emas, g‘oyadan boshlang.</p>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#38BDF8"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-sky-400/10 text-sky-300 font-black text-xs uppercase tracking-widest border border-sky-400/20">2-qadam · camera on</span>
+            <span class="text-xs text-slate-400 font-bold">8–10 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Kamerani yoqish qismini alohida ko‘rsatib bering</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>cap = cv2.VideoCapture(0)
+
+while True:
+    ret, frame = cap.read()
+    cv2.imshow("Camera", frame)</pre></div>
+          <p class="text-slate-300 leading-relaxed">Bu yerda <b class="text-white">VideoCapture(0)</b> — kompyuterning asosiy kamerasini olish, <b class="text-white">cap.read()</b> — navbatdagi kadrni o‘qish, <b class="text-white">imshow()</b> — ko‘rsatish ekanini ayting.</p>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#EF4444"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-red-400/10 text-red-300 font-black text-xs uppercase tracking-widest border border-red-400/20">3-qadam · muammo</span>
+            <span class="text-xs text-slate-400 font-bold">4–5 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">“Yuzni qanday topamiz?” savolini o‘rtaga tashlang</h3>
+          <p class="text-slate-300 leading-relaxed mb-4">Bu qism darsning eng qiziq joyi. O‘quvchilardan “kamera ishlayapti, endi yuzni qayerdan biladi?” deb so‘rang. Shu savol keyingi bosqichga tabiiy ko‘prik bo‘ladi.</p>
+          <div class="tip rounded-r-2xl p-4 text-sm text-amber-100/90 leading-relaxed">Bu yerda algoritm ichki matematikasiga chuqur kirish shart emas. Bolaga hozircha tayyor model yuzni topishda yordam berishini aytish yetarli.</div>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#22C55E"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-emerald-400/10 text-emerald-300 font-black text-xs uppercase tracking-widest border border-emerald-400/20">4-qadam · tayyor kutubxona</span>
+            <span class="text-xs text-slate-400 font-bold">5–6 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Tayyor classifier ishlatish normal ekanini tushuntiring</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>face_cascade = cv2.CascadeClassifier(
+    "haarcascade_frontalface_default.xml"
+)</pre></div>
+          <p class="text-slate-300 leading-relaxed">PDFdagi fikrni aynan shu yerda ayting: dasturchi doim ham noldan yozmaydi, ba'zida tayyor buyruq va tayyor modeldan foydalanadi. Bu vaqtni tejaydi va o‘rganishni tezlashtiradi.</p>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#2563EB"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-blue-400/10 text-blue-300 font-black text-xs uppercase tracking-widest border border-blue-400/20">5-qadam · detect</span>
+            <span class="text-xs text-slate-400 font-bold">10–12 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Yuz aniqlash natijasi koordinata qaytarishini ko‘rsating</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>faces = face_cascade.detectMultiScale(gray, 1.3, 5)
+
+for (x, y, w, h) in faces:
+    cv2.rectangle(frame, (x, y), (x+w, y+h), (0,255,0), 2)</pre></div>
+          <div class="grid md:grid-cols-4 gap-4">
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5"><div class="text-white font-black mb-2">x</div><div class="text-sm text-slate-400">chapdan masofa</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5"><div class="text-white font-black mb-2">y</div><div class="text-sm text-slate-400">tepadan masofa</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5"><div class="text-white font-black mb-2">w</div><div class="text-sm text-slate-400">eni</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5"><div class="text-white font-black mb-2">h</div><div class="text-sm text-slate-400">bo‘yi</div></div>
+          </div>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#7C3AED"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-violetSoft/10 text-violetSoft font-black text-xs uppercase tracking-widest border border-violetSoft/20">6-qadam · putText</span>
+            <span class="text-xs text-slate-400 font-bold">8–10 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Matn yozish qismini parametr bo‘yicha bo‘lib tushuntiring</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>cv2.putText(window,
+    "Ustozim",
+    (100, 200),
+    cv2.FONT_HERSHEY_COMPLEX_SMALL,
+    2,
+    green,
+    2)</pre></div>
+          <p class="text-slate-300 leading-relaxed mb-4">Bu yerda o‘quvchiga bir yo‘la hammasini emas, bo‘lib tushuntiring: avval matnning o‘zi, keyin joylashuvi, keyin shrift, o‘lcham, rang va qalinlik.</p>
+          <div class="grid md:grid-cols-3 gap-4">
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5"><div class="text-white font-black mb-2">"Ustozim"</div><div class="text-sm text-slate-400">yoziladigan matn</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5"><div class="text-white font-black mb-2">(100, 200)</div><div class="text-sm text-slate-400">matn joyi</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5"><div class="text-white font-black mb-2">2</div><div class="text-sm text-slate-400">o‘lcham va qalinlik</div></div>
+          </div>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#F59E0B"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-amber-300/10 text-amber-300 font-black text-xs uppercase tracking-widest border border-amber-300/20">7-qadam · mustaqil ish</span>
+            <span class="text-xs text-slate-400 font-bold">10–12 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">O‘quvchiga o‘z ismini yuz tepasiga yozdiring</h3>
+          <p class="text-slate-300 leading-relaxed mb-5">Mustaqil ishni 3 qismga bo‘ling: kamerani yoqish, yuzni topish, yuz tepasiga o‘z ismini yozish. Shu ketma-ketlik o‘quvchiga ishonch beradi va chalkashlikni kamaytiradi.</p>
+          <div class="rounded-[2rem] border border-white/10 bg-slate-900 p-5">
+            <div class="text-white font-black mb-3">Mentor uchun tavsiya</div>
+            <ul class="space-y-2 text-sm text-slate-300">
+              <li>• Birinchi urinishda aniqlik mukammal bo‘lishi shart emas</li>
+              <li>• Muhimi: kamera, detect va putText birga ishlasin</li>
+              <li>• O‘quvchi o‘z ismiga ega bo‘lgan natijani ko‘rsa, dars qiziqarli tugaydi</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#EC4899"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-pinkSoft/10 text-pinkSoft font-black text-xs uppercase tracking-widest border border-pinkSoft/20">8-qadam · yakun</span>
+            <span class="text-xs text-slate-400 font-bold">4–5 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Mavzuni 4 kalit so‘z bilan yoping</h3>
+          <div class="grid md:grid-cols-4 gap-4">
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5 text-center"><div class="text-white font-black">Camera</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5 text-center"><div class="text-white font-black">Frame</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5 text-center"><div class="text-white font-black">Face</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5 text-center"><div class="text-white font-black">Text</div></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="kod" class="mb-12">
+      <div class="card rounded-[2rem] p-8 md:p-10 transition-all">
+        <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Kod bloklari</div>
+        <h2 class="text-3xl font-black text-white mb-6">Dars davomida ko‘rsatishga tayyor qisqa kodlar</h2>
+        <div class="grid lg:grid-cols-2 gap-5">
+          <div class="code rounded-3xl p-5 font-mono text-sm text-slate-200 overflow-x-auto"><pre># Kamera ochish
+cap = cv2.VideoCapture(0)</pre></div>
+          <div class="code rounded-3xl p-5 font-mono text-sm text-slate-200 overflow-x-auto"><pre># Kulrangga o'tkazish
+gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)</pre></div>
+          <div class="code rounded-3xl p-5 font-mono text-sm text-slate-200 overflow-x-auto"><pre># Yuz qidirish
+faces = face_cascade.detectMultiScale(gray, 1.3, 5)</pre></div>
+          <div class="code rounded-3xl p-5 font-mono text-sm text-slate-200 overflow-x-auto"><pre># Matn yozish
+cv2.putText(frame, "Ali", (100, 200),
+    cv2.FONT_HERSHEY_COMPLEX_SMALL, 2, (0,255,0), 2)</pre></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="promptlar" class="mb-12">
+      <div class="card rounded-[2rem] p-8 md:p-10 transition-all">
+        <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Mentor promptlari</div>
+        <h2 class="text-3xl font-black text-white mb-6">Darsni tez tayyorlash uchun foydali promptlar</h2>
+        <div class="grid lg:grid-cols-3 gap-5">
+          <div class="prompt rounded-2xl p-5">
+            <div class="text-white font-black mb-3">Nazariya uchun</div>
+            <p class="font-mono text-[12px] leading-relaxed text-slate-200">OpenCV da kamerani yoqish va yuzni aniqlash jarayonini 12 yoshli o‘quvchi tushunadigan tilda tushuntir.</p>
+          </div>
+          <div class="prompt rounded-2xl p-5">
+            <div class="text-white font-black mb-3">Kod izohi uchun</div>
+            <p class="font-mono text-[12px] leading-relaxed text-slate-200">detectMultiScale va putText kodini satrma-satr sodda izohlab ber.</p>
+          </div>
+          <div class="prompt rounded-2xl p-5">
+            <div class="text-white font-black mb-3">Homework uchun</div>
+            <p class="font-mono text-[12px] leading-relaxed text-slate-200">Camera bilan ishlash mavzusi uchun beginner daraja 5 ta homework va 3 ta extra homework yozib ber.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="homework">
+      <div class="card rounded-[2rem] p-8 md:p-10 border border-violetSoft/30 shadow-[0_0_30px_rgba(124,58,237,0.12)]">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <div class="text-violetSoft font-black uppercase tracking-[0.2em] text-xs mb-2">Homework</div>
+            <h2 class="text-3xl font-black text-white">O‘quvchi uchun uyga vazifa</h2>
+          </div>
+          <div class="px-4 py-2 rounded-full bg-violetSoft/10 border border-violetSoft/20 text-sm font-bold text-violetSoft">Majburiy</div>
+        </div>
+        <ol class="space-y-3 text-slate-300 leading-relaxed list-decimal pl-6 mb-8">
+          <li>Camera bilan ishlang.</li>
+          <li>Camera yoqilganda yuzni aniqlash komandasini yozing.</li>
+          <li>Yuzni aniqlash komandasini tepasiga o‘z ismingizni <span class="text-white font-semibold">putText</span> metodi yordamida yozing.</li>
+        </ol>
+
+        <div class="grid md:grid-cols-2 gap-5">
+          <div class="rounded-2xl bg-slate-900 border border-white/10 p-5">
+            <div class="text-white font-black mb-3">Extra Homework</div>
+            <ul class="space-y-2 text-sm text-slate-300">
+              <li>• 2 xil rangda yuz ramkasi chizib ko‘ring.</li>
+              <li>• putText da ismni 2 xil joyga yozib sinab ko‘ring.</li>
+              <li>• Kamera oynasiga salomlashuv matni qo‘shing.</li>
+            </ul>
+          </div>
+          <div class="rounded-2xl bg-slate-900 border border-white/10 p-5">
+            <div class="text-white font-black mb-3">Mentor checklist</div>
+            <ul class="space-y-2 text-sm text-slate-300">
+              <li>• O‘quvchi kamerani mustaqil yoqa oldimi?</li>
+              <li>• detectMultiScale natijasi nima qaytarishini tushundimi?</li>
+              <li>• putText parametrlarini ajrata oldimi?</li>
+              <li>• Yakuniy natijada ism va yuz ramkasi birga chiqyaptimi?</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="py-10 border-t border-white/10 text-center text-slate-500 text-sm">
+    Teacher qo‘llanma sayti · Camera bilan ishlash darsi uchun tayyorlandi
+  </footer>
+</body>
+</html>

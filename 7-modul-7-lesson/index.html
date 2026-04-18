@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+
+<html lang="uz">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>HandVolume — Dars 7</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&amp;family=Fira+Code:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet"/>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        cyanBrand: '#19d4e5',
+        deep: '#0f172a',
+        ink: '#082032',
+        slateGlow: '#132238',
+        neon: '#00e5ff',
+        violetSoft: '#7c3aed',
+        pinkSoft: '#ec4899'
+      },
+      boxShadow: {
+        glow: '0 0 40px rgba(25,212,229,.30)',
+        soft: '0 20px 60px rgba(15,23,42,.12)',
+        card: '0 22px 60px rgba(2,6,23,.18)'
+      }
+    }
+  }
+}
+</script>
+<style>
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            background: #edf3f7;
+        }
+
+        .font-mono {
+            font-family: 'Fira Code', monospace;
+        }
+
+        .slider-window {
+            width: 100%;
+            height: calc(100vh - 82px);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .fit-slide {
+            display: flex;
+            align-items: center;
+        }
+
+        .slides-wrapper {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform .75s cubic-bezier(.65, 0, .35, 1);
+            will-change: transform;
+        }
+
+        .slide {
+            min-width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: .65rem .8rem 1rem;
+        }
+
+        .slide-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(15, 23, 42, .18);
+            border-radius: 999px;
+        }
+
+        .grid-bg {
+            background-image: linear-gradient(rgba(15, 23, 42, .08) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(15, 23, 42, .08) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+
+        .diamond-bg {
+            background-image: linear-gradient(45deg, rgba(8, 32, 50, .1) 1px, transparent 1px), linear-gradient(-45deg, rgba(8, 32, 50, .1) 1px, transparent 1px);
+            background-size: 42px 42px;
+            background-position: center;
+        }
+
+        @keyframes floatY {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-12px);
+            }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% {
+                box-shadow: 0 0 0 rgba(25, 212, 229, 0);
+            }
+            50% {
+                box-shadow: 0 0 36px rgba(25, 212, 229, .35);
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        .animate-float {
+            animation: floatY 3.2s ease-in-out infinite;
+        }
+
+        .animate-glow {
+            animation: pulseGlow 2.8s ease-in-out infinite;
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .42) 50%, rgba(255, 255, 255, 0) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 2.8s linear infinite;
+        }
+
+        .glass {
+            backdrop-filter: blur(12px);
+            background: rgba(255, 255, 255, .82);
+        }
+
+        .code-card {
+            position: relative;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            border: 1px solid rgba(148, 163, 184, .18);
+            background: linear-gradient(180deg, #0b1220 0%, #111827 100%);
+            box-shadow: 0 20px 60px rgba(2, 6, 23, .28);
+        }
+
+        .code-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: .9rem 1rem;
+            border-bottom: 1px solid rgba(148, 163, 184, .16);
+            background: rgba(255, 255, 255, .03);
+        }
+
+        .code-meta {
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+            color: #93c5fd;
+            font-size: .72rem;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            font-weight: 800;
+        }
+
+        .code-dots {
+            display: flex;
+            gap: .38rem;
+        }
+
+        .code-dots span {
+            width: .72rem;
+            height: .72rem;
+            border-radius: 999px;
+            display: inline-block;
+        }
+
+        .code-dots span:nth-child(1) {
+            background: #fb7185;
+        }
+
+        .code-dots span:nth-child(2) {
+            background: #fbbf24;
+        }
+
+        .code-dots span:nth-child(3) {
+            background: #4ade80;
+        }
+
+        .code-card pre {
+            margin: 0;
+            padding: 1.25rem 1.1rem 1.35rem;
+            overflow-x: auto;
+            color: #d1d5db;
+        }
+
+        .task-shell {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .task-shell::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top left, rgba(25, 212, 229, .18), transparent 28%),
+            radial-gradient(circle at bottom right, rgba(124, 58, 237, .16), transparent 26%);
+            pointer-events: none;
+        }
+
+        .task-panel {
+            border-radius: 2rem;
+            border: 1px solid rgba(148, 163, 184, .18);
+            box-shadow: 0 24px 60px rgba(15, 23, 42, .10);
+        }
+
+        .video-slot {
+            border-radius: 1.8rem;
+            border: 1px dashed rgba(25, 212, 229, .45);
+            background: linear-gradient(180deg, rgba(25, 212, 229, .08), rgba(124, 58, 237, .06));
+            padding: 1.1rem;
+        }
+
+        .video-slot-dark {
+            border-color: rgba(255, 255, 255, .18);
+            background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .03));
+        }
+
+        .video-link-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: .55rem;
+            padding: .78rem 1rem;
+            border-radius: 999px;
+            font-weight: 900;
+            text-decoration: none;
+        }
+
+        .video-link-chip:hover {
+            transform: translateY(-1px);
+        }
+
+        .task-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: .55rem;
+            padding: .55rem 1rem;
+            border-radius: 999px;
+            font-weight: 900;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            font-size: .76rem;
+        }
+
+        .task-step {
+            position: relative;
+            border-radius: 1.6rem;
+            padding: 1.2rem 1.2rem 1.2rem 4.3rem;
+        }
+
+        .task-step-num {
+            position: absolute;
+            left: 1rem;
+            top: 1rem;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: all .65s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .hero-card {
+            transform: rotate(-2deg);
+        }
+
+        .slide {
+            scroll-behavior: smooth;
+            overscroll-behavior: contain;
+        }
+
+        .link-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .hero-video-collage {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr 1fr;
+            gap: 1rem;
+            align-items: center;
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .hero-video-card {
+            border-radius: 2.2rem;
+            overflow: hidden;
+            background: rgba(255, 255, 255, .7);
+            box-shadow: 0 20px 60px rgba(15, 23, 42, .14);
+        }
+
+        .hero-video-card video {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            background: #0f172a;
+        }
+
+        .hero-video-tall {
+            aspect-ratio: 5 / 7;
+        }
+
+        .hero-video-wide {
+            aspect-ratio: 16 / 10;
+        }
+
+        .video-clean {
+            padding: 0;
+            border: none;
+            background: transparent;
+            box-shadow: none;
+        }
+
+        .video-clean video {
+            width: 100%;
+            display: block;
+            border-radius: 1.5rem;
+            object-fit: cover;
+            background: #0f172a;
+        }
+
+        .video-frame-sm {
+            width: min(100%, 520px);
+            margin: 0 auto;
+        }
+
+        .video-frame-sm video {
+            aspect-ratio: 16 / 10;
+            border-radius: 1.6rem;
+        }
+
+        @media (max-width: 900px) {
+            .hero-video-collage {
+                grid-template-columns: 1fr;
+                max-width: 520px;
+            }
+
+            .hero-video-tall, .hero-video-wide {
+                aspect-ratio: 16 / 10;
+            }
+        }
+
+        .compact-head {
+            margin-bottom: 1.25rem !important;
+        }
+
+        .compact-head h2 {
+            line-height: 1.04;
+        }
+
+        .compact-head p {
+            margin-top: .75rem !important;
+            font-size: 1.05rem !important;
+            line-height: 1.7 !important;
+            max-width: 70rem !important;
+        }
+
+        .panel-fit {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .video-clean video {
+            aspect-ratio: 16/10;
+            max-height: 54vh;
+        }
+
+        .hero-video-collage video {
+            height: 100%;
+        }
+
+        .code-card pre {
+            font-size: .92rem;
+            line-height: 1.7;
+        }
+
+        .code-toolbar {
+            padding: .7rem .95rem;
+        }
+
+        .simple-side {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .simple-note {
+            font-size: 1rem;
+            line-height: 1.7;
+            color: #475569;
+        }
+
+        .dark-note {
+            color: #cbd5e1;
+        }
+
+        .single-video-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .single-video-wrap video {
+            width: 100%;
+            aspect-ratio: 16/10;
+            max-height: 54vh;
+        }
+
+        .split-balanced {
+            display: grid;
+            grid-template-columns: 1.05fr .95fr;
+            gap: 1.25rem;
+            align-items: stretch;
+        }
+
+        .split-balanced-dark {
+            display: grid;
+            grid-template-columns: 1fr .95fr;
+            gap: 1.25rem;
+            align-items: stretch;
+        }
+
+        @media (max-width: 1024px) {
+            .split-balanced, .split-balanced-dark {
+                grid-template-columns:1fr;
+            }
+
+            .video-clean video, .single-video-wrap video {
+                max-height: none;
+            }
+        }
+
+
+        .slide {
+            padding: 1rem .9rem 1.5rem;
+        }
+
+        .slide-inner {
+            max-width: 1160px;
+        }
+
+        .compact-head {
+            margin-bottom: 1.25rem !important;
+        }
+
+        .compact-head h2, .compact-head h1 {
+            line-height: 1.05;
+        }
+
+        .compact-head p {
+            margin-top: .75rem !important;
+            font-size: 1.02rem !important;
+            line-height: 1.6 !important;
+        }
+
+        .fit-two-col, .fit-two-col-dark {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.1rem;
+            align-items: stretch;
+        }
+
+        .panel-fit, .panel-fit-dark, .code-card.compact-code, .video-frame {
+            min-height: 420px;
+            height: 420px;
+        }
+
+        .panel-fit {
+            border-radius: 1.8rem;
+            background: rgba(255, 255, 255, .92);
+            border: 1px solid rgba(148, 163, 184, .2);
+            box-shadow: 0 16px 40px rgba(15, 23, 42, .10);
+            padding: 1.1rem;
+            overflow: hidden;
+        }
+
+        .panel-fit-dark {
+            border-radius: 1.8rem;
+            background: rgba(2, 6, 23, .88);
+            border: 1px solid rgba(255, 255, 255, .12);
+            box-shadow: 0 18px 45px rgba(2, 6, 23, .22);
+            padding: 1.1rem;
+            overflow: hidden;
+        }
+
+        .video-frame {
+            width: 100%;
+            border-radius: 2rem;
+            overflow: hidden;
+            background: #000;
+            box-shadow: 0 18px 40px rgba(2, 6, 23, .18);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .video-frame video, .video-clean video, .hero-video-card video {
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            object-fit: cover;
+            display: block;
+            margin-top: 0 !important;
+            border: none !important;
+            border-radius: inherit !important;
+            background: #000;
+            flex: 1 1 auto;
+        }
+
+        .video-clean {
+            padding: 0 !important;
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            overflow: hidden;
+        }
+
+        .hero-video-card {
+            height: 370px;
+        }
+
+        .hero-video-tall, .hero-video-wide {
+            aspect-ratio: auto !important;
+        }
+
+        .hero-video-collage {
+            gap: 1rem;
+            margin-top: .5rem;
+            align-items: stretch;
+        }
+
+        .mini-gap {
+            padding-top: .9rem !important;
+            padding-bottom: 1.2rem !important;
+        }
+
+        .copy-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: .45rem;
+            border: 1px solid rgba(255, 255, 255, .12);
+            background: rgba(255, 255, 255, .06);
+            color: #e2e8f0;
+            padding: .45rem .8rem;
+            border-radius: .8rem;
+            font-size: .78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .2s ease;
+        }
+
+        .copy-btn:hover {
+            transform: translateY(-1px);
+            background: rgba(255, 255, 255, .12);
+        }
+
+        .copy-btn.copied {
+            color: #86efac;
+            border-color: rgba(134, 239, 172, .35);
+        }
+
+        .code-toolbar.cleaner {
+            padding: .8rem 1rem;
+        }
+
+        .code-card.compact-code pre {
+            padding: 1rem 1rem 1.1rem;
+            font-size: .95rem;
+            line-height: 1.7;
+        }
+
+        .tok-k {
+            color: #c084fc;
+            font-weight: 700;
+        }
+
+        .tok-f {
+            color: #60a5fa;
+        }
+
+        .tok-s {
+            color: #fbbf24;
+        }
+
+        .tok-n {
+            color: #e5e7eb;
+        }
+
+        .tok-c {
+            color: #94a3b8;
+            font-style: italic;
+        }
+
+        .tok-op {
+            color: #67e8f9;
+        }
+
+        @media (max-width: 900px) {
+            .fit-two-col, .fit-two-col-dark {
+                grid-template-columns: 1fr;
+            }
+
+            .panel-fit, .panel-fit-dark, .code-card.compact-code, .video-frame, .hero-video-card {
+                height: 320px;
+                min-height: 320px;
+            }
+
+            .slide {
+                padding: .75rem .75rem 1rem;
+            }
+        }
+
+
+        .thumb-wide {
+            grid-template-columns: 1.14fr .86fr;
+        }
+
+        .wide-code pre {
+            overflow-x: visible !important;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .code-card.compact-code {
+            background: linear-gradient(180deg, #0b1220 0%, #111827 100%);
+        }
+
+        .video-label {
+            margin-bottom: .75rem;
+            text-align: center;
+            flex: 0 0 auto;
+        }
+
+        .video-label .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            border-radius: 999px;
+            background: rgba(25, 212, 229, .10);
+            padding: .55rem 1rem;
+            color: #19d4e5;
+            font-weight: 900;
+            font-size: .76rem;
+            text-transform: uppercase;
+            letter-spacing: .18em;
+        }
+
+        .video-frame.with-label {
+            background: transparent;
+            box-shadow: none;
+            overflow: visible;
+        }
+
+        .video-frame.with-label video {
+            border-radius: 1.6rem !important;
+            box-shadow: 0 18px 40px rgba(2, 6, 23, .18);
+            border: 1px solid rgba(148, 163, 184, .22) !important;
+        }
+
+        .code-card.no-scroll-code {
+            width: 100%;
+        }
+
+        .code-card.no-scroll-code pre {
+            overflow-y: visible !important;
+            overflow-x: visible !important;
+            white-space: pre-wrap !important;
+            word-break: break-word;
+            font-size: .83rem !important;
+            line-height: 1.55 !important;
+        }
+
+        .thumb-wide-expanded {
+            grid-template-columns: 1.34fr .66fr;
+        }
+    
+
+
+        .code-annot {
+            position: relative;
+            display: inline-block;
+            border-bottom: 1px dashed rgba(25, 212, 229, .65);
+            cursor: help;
+            z-index: 2;
+        }
+
+        .code-annot:hover {
+            background: rgba(25, 212, 229, .08);
+            border-radius: .35rem;
+        }
+
+        .code-annot::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            left: 0;
+            bottom: calc(100% + 10px);
+            transform: translateY(6px);
+            min-width: 220px;
+            max-width: min(340px, calc(100vw - 120px));
+            padding: .7rem .85rem;
+            border-radius: .9rem;
+            background: rgba(15, 23, 42, .96);
+            color: #e2e8f0;
+            font-size: .78rem;
+            line-height: 1.45;
+            letter-spacing: normal;
+            text-transform: none;
+            font-weight: 700;
+            box-shadow: 0 18px 40px rgba(2,6,23,.30);
+            border: 1px solid rgba(25,212,229,.35);
+            white-space: normal;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 30;
+            transition: opacity .18s ease, transform .18s ease;
+        }
+
+        .code-annot::before {
+            content: "";
+            position: absolute;
+            left: 16px;
+            bottom: calc(100% + 4px);
+            transform: none;
+            border: 6px solid transparent;
+            border-top-color: rgba(15, 23, 42, .96);
+            opacity: 0;
+            transition: opacity .18s ease;
+            z-index: 31;
+        }
+
+        .code-annot:hover::after,
+        .code-annot:hover::before {
+            opacity: 1;
+        }
+
+        .code-annot:hover::after {
+            transform: translateY(0);
+        }
+
+        .code-card,
+        .code-toolbar,
+        .code-card pre {
+            overflow: visible !important;
+        }
+
+        .code-card.compact-code {
+            position: relative;
+            z-index: 5;
+        }
+</style>
+</head>
+<body class="text-deep">
+<header class="h-[82px] glass border-b border-slate-200 flex items-center justify-between px-5 md:px-10 relative z-20">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-full bg-cyanBrand flex items-center justify-center shadow-glow">
+<div class="w-7 h-4 rounded-full bg-deep flex items-center justify-center text-[8px] text-cyanBrand font-black">&gt;_</div>
+</div>
+<div class="leading-none">
+<div class="font-black text-xl tracking-tight text-ink">PDP</div>
+<div class="font-bold text-sm text-cyanBrand">Junior</div>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<button class="w-10 h-10 rounded-full border border-slate-300 bg-white text-slate-500 hover:text-cyanBrand hover:border-cyanBrand transition" id="prevBtn"><i class="fa-solid fa-chevron-left"></i></button>
+<div class="px-4 py-2 rounded-full bg-slate-100 text-slate-600 font-mono font-bold text-sm" id="counter">1 / 19</div>
+<button class="w-10 h-10 rounded-full bg-cyanBrand text-white shadow-glow hover:scale-105 transition" id="nextBtn"><i class="fa-solid fa-chevron-right"></i></button>
+</div>
+</header>
+<main class="slider-window" id="touchArea">
+<div class="slides-wrapper" id="slidesWrapper">
+<section class="slide bg-slate-950 text-white relative custom-scrollbar diamond-bg">
+<div class="absolute top-10 left-8 md:left-16 w-72 h-72 bg-cyanBrand/25 blur-3xl rounded-full animate-float"></div>
+<div class="absolute bottom-10 right-10 w-80 h-80 bg-violetSoft/20 blur-3xl rounded-full animate-float" style="animation-delay:1.2s"></div>
+<div class="slide-inner min-h-full flex items-center justify-center relative z-10">
+<div class="max-w-5xl text-center">
+<div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-cyanBrand/15 border border-cyanBrand/30 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs md:text-sm mb-6">
+<i class="fa-solid fa-volume-high"></i> Dars 7
+      </div>
+<div class="flex items-center justify-center gap-5 md:gap-8 mb-8 flex-wrap">
+<div class="w-24 h-24 rounded-[2rem] bg-white/10 border border-white/15 flex items-center justify-center animate-glow"><i class="fa-solid fa-hand text-5xl text-cyanBrand"></i></div>
+<div class="w-24 h-24 rounded-full bg-white/10 border border-white/15 flex items-center justify-center animate-glow"><i class="fa-solid fa-chart-line text-5xl text-pinkSoft"></i></div>
+<div class="w-28 h-20 rounded-[2rem] bg-white/10 border border-white/15 flex items-center justify-center animate-glow"><i class="fa-solid fa-volume-high text-5xl text-violetSoft"></i></div>
+</div>
+<div class="bg-cyanBrand text-slate-950 rounded-[2.4rem] px-8 py-10 shadow-glow hero-card border-4 border-white/10">
+<h1 class="text-5xl md:text-7xl font-black tracking-tighter leading-tight">HandVolume</h1>
+<p class="mt-5 text-xl md:text-3xl font-extrabold">Barmoqlar orasidagi masofa orqali virtual ovoz balandligini boshqarish</p>
+</div>
+</div>
+</div>
+</section>
+<section class="slide bg-white grid-bg custom-scrollbar fit-slide">
+<div class="slide-inner py-2 md:py-3">
+<div class="text-center mb-10 reveal compact-head">
+<div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">Kirish</div>
+<h2 class="text-4xl md:text-5xl font-black tracking-tight">HandVolume loyihasi</h2>
+<p class="mt-4 text-slate-600 text-lg max-w-4xl mx-auto">Bu darsda qo‘l harakati yordamida kompyuter ovozini virtual boshqarish ko‘rsatiladi. Bosh barmoq va ko‘rsatgich barmoq orasidagi masofa hisoblanadi, so‘ng u 0–100% oralig‘iga o‘tkazilib, ovoz balandligiga ulanadi.</p>
+</div>
+<div class="reveal flex items-center justify-center">
+<div class="video-frame video-frame-sm with-label w-full" style="height:370px; min-height:370px; max-width:820px;">
+<div class="video-label"><div class="chip"><i class="fa-solid fa-circle-play"></i> Asosiy video</div></div>
+<video autoplay="" class="w-full object-cover bg-slate-900 shadow-soft border border-slate-200" controls="" loop="" muted="" playsinline="" preload="auto" src="1.mp4"></video>
+</div>
+</div>
+</div>
+</section>
+<section class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+<div class="slide-inner py-2 md:py-3 relative z-10">
+<div class="text-center reveal compact-head mb-6">
+<div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">1-qadam</div>
+<h2 class="text-4xl md:text-5xl font-black tracking-tight">Dastlab kamerani ochib oluvchi boshlang‘ich kod qismni yozib olamiz</h2>
+</div>
+<div class="fit-two-col">
+<div class="code-card compact-code" style="min-height:390px; height:390px;">
+<div class="code-toolbar cleaner">
+<div class="code-meta"><div class="code-dots"><span></span><span></span><span></span></div><span>camera start</span></div>
+<button class="copy-btn" onclick="copyCode(this)" type="button"><i class="fa-regular fa-copy"></i> Copy</button>
+</div>
+<pre><code><span class="tok-n">import</span> <span class="tok-f">cv2</span>
+
+<span class="tok-n">camera</span> <span class="tok-op">=</span> <span class="tok-f">cv2</span>.<span class="tok-f">VideoCapture</span>(<span class="tok-s">0</span>)
+
+<span class="tok-k">while</span> <span class="tok-k">True</span>:
+    <span class="tok-n">flag</span>, <span class="tok-n">window</span> <span class="tok-op">=</span> <span class="tok-n">camera</span>.<span class="tok-f">read</span>()
+    <span class="tok-k">if</span> <span class="tok-n">flag</span>:
+        <span class="tok-n">window</span> <span class="tok-op">=</span> <span class="tok-f">cv2</span>.<span class="tok-f">flip</span>(<span class="tok-n">window</span>, <span class="tok-s">1</span>)
+        <span class="tok-f">cv2</span>.<span class="tok-f">imshow</span>(<span class="tok-s">"Camera"</span>, <span class="tok-n">window</span>)
+        <span class="tok-k">if</span> <span class="tok-f">cv2</span>.<span class="tok-f">waitKey</span>(<span class="tok-s">1</span>) <span class="tok-op">&amp;</span> <span class="tok-s">0xFF</span> <span class="tok-op">==</span> <span class="tok-f">ord</span>(<span class="tok-s">'q'</span>):
+            <span class="tok-k">break</span></code></pre>
+</div>
+<div class="video-frame" style="min-height:390px; height:390px;">
+<video autoplay="" class="w-full object-cover bg-slate-900 shadow-soft border border-slate-200" controls="" loop="" muted="" playsinline="" preload="auto" src="2.mp4"></video>
+</div>
+</div>
+</div>
+</section>
+<section class="slide bg-white custom-scrollbar">
+<div class="slide-inner mini-gap">
+<div class="text-center mb-8 reveal compact-head">
+<div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">Mustaqil ish</div>
+<h2 class="text-4xl md:text-5xl font-black tracking-tight">Qo‘l skeletini chizib olamiz</h2>
+<p class="mt-3 text-slate-600 text-lg max-w-4xl mx-auto">Mediapipe yordamida qo‘l topilgandan keyin nuqtalar va ularning ulanishlarini oynaga chizib ko‘rsating.</p>
+</div>
+<div class="fit-two-col">
+<div class="panel-fit reveal">
+<div class="grid gap-4 h-full content-center">
+<div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+<div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-hand-dots"></i></div>
+<div class="font-black text-xl mb-2">Qo‘lni aniqlang</div>
+<p class="text-slate-600">Natija ichidagi <span class="font-mono">multi_hand_landmarks</span> mavjud bo‘lsa, qo‘l topilgan bo‘ladi.</p>
+</div>
+<div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+<div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-diagram-project"></i></div>
+<div class="font-black text-xl mb-2">Skeletni chizing</div>
+<p class="text-slate-600"><span class="font-mono">draw.draw_landmarks(...)</span> yordamida nuqtalar va bog‘lanishlar chiqariladi.</p>
+</div>
+</div>
+</div>
+<div class="video-frame video-frame-sm with-label w-full reveal" style="height:320px; min-height:320px;">
+<div class="video-label"><div class="chip"><i class="fa-solid fa-circle-play"></i> Namuna video</div></div>
+<video autoplay="" class="w-full object-cover bg-slate-900 shadow-soft border border-slate-200" controls="" loop="" muted="" playsinline="" src="3.mp4"></video>
+</div>
+</div>
+</div>
+</section>
+<section class="slide bg-white custom-scrollbar">
+<div class="slide-inner mini-gap">
+<div class="text-center mb-8 reveal compact-head">
+<div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">Mustaqil ish</div>
+<h2 class="text-4xl md:text-5xl font-black tracking-tight">Bosh va ko‘rsatgich barmoqlar uchini aniqlab olamiz</h2>
+<p class="mt-3 text-slate-600 text-lg max-w-4xl mx-auto">Bosh barmoq uchi va ko‘rsatgich barmoq uchining koordinatalarini oling, keyingi hisob-kitoblar aynan shu nuqtalardan foydalanadi.</p>
+</div>
+<div class="fit-two-col">
+<div class="panel-fit reveal">
+<div class="grid md:grid-cols-2 gap-4 h-full">
+<div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+<div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-thumbtack"></i></div>
+<div class="font-black text-xl mb-2">Bosh barmoq uchi</div>
+<p class="text-slate-600">Asosiy landmark: <span class="font-mono">4</span>.</p>
+</div>
+<div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+<div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-hand-point-up"></i></div>
+<div class="font-black text-xl mb-2">Ko‘rsatgich uchi</div>
+<p class="text-slate-600">Asosiy landmark: <span class="font-mono">8</span>.</p>
+</div>
+<div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+<div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-location-dot"></i></div>
+<div class="font-black text-xl mb-2">Koordinata</div>
+<p class="text-slate-600">Nuqtalarni piksel ko‘rinishiga o‘tkazish uchun oyna o‘lchamiga ko‘paytiriladi.</p>
+</div>
+<div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+<div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-arrow-right-arrow-left"></i></div>
+<div class="font-black text-xl mb-2">Masofa uchun tayyorlov</div>
+<p class="text-slate-600">Ikkala nuqta orasidagi masofa keyin progress va volume darajasi bo‘ladi.</p>
+</div>
+</div>
+</div>
+<div class="video-frame video-frame-sm with-label w-full reveal" style="height:320px; min-height:320px;">
+<div class="video-label"><div class="chip"><i class="fa-solid fa-circle-play"></i> Namuna video</div></div>
+<video autoplay="" class="w-full object-cover bg-slate-900 shadow-soft border border-slate-200" controls="" loop="" muted="" playsinline="" src="4.mp4"></video>
+</div>
+</div>
+</div>
+</section>
+<section class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+<div class="slide-inner py-2 md:py-3 relative z-10">
+<div class="text-center reveal compact-head mb-6">
+<div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">2-qadam</div>
+<h2 class="text-4xl md:text-5xl font-black tracking-tight">Koddagi pointlar, ya’ni nuqtalarni o‘zgaruvchilarga saqlaymiz</h2>
+</div>
+<div class="fit-two-col thumb-wide thumb-wide-expanded">
+<div class="code-card compact-code wide-code no-scroll-code" style="min-height:390px; height:390px;">
+<div class="code-toolbar cleaner">
+<div class="code-meta"><div class="code-dots"><span></span><span></span><span></span></div><span>point variables</span></div>
+<button class="copy-btn" onclick="copyCode(this)" type="button"><i class="fa-regular fa-copy"></i> Copy</button>
+</div>
+<pre style="overflow-y:auto; white-space:pre-wrap;"><code><span class="tok-n">thumb_open</span> <span class="tok-op">=</span> <span class="tok-n">hand_landmarks</span>.<span class="tok-n">landmark</span>[<span class="tok-s">4</span>].<span class="tok-n">x</span> <span class="tok-op">&lt;</span> <span class="tok-n">hand_landmarks</span>.<span class="tok-n">landmark</span>[<span class="tok-s">3</span>].<span class="tok-n">x</span>
+<span class="tok-n">index_open</span> <span class="tok-op">=</span> <span class="tok-n">hand_landmarks</span>.<span class="tok-n">landmark</span>[<span class="tok-s">8</span>].<span class="tok-n">y</span> <span class="tok-op">&lt;</span> <span class="tok-n">hand_landmarks</span>.<span class="tok-n">landmark</span>[<span class="tok-s">6</span>].<span class="tok-n">y</span>
+
+<span class="tok-n">thumb_point</span> <span class="tok-op">=</span> (
+    <span class="tok-f">int</span>(<span class="tok-n">hand_landmarks</span>.<span class="tok-n">landmark</span>[<span class="tok-s">4</span>].<span class="tok-n">x</span> <span class="tok-op">*</span> <span class="tok-n">window</span>.<span class="tok-n">shape</span>[<span class="tok-s">1</span>]),
+    <span class="tok-f">int</span>(<span class="tok-n">hand_landmarks</span>.<span class="tok-n">landmark</span>[<span class="tok-s">4</span>].<span class="tok-n">y</span> <span class="tok-op">*</span> <span class="tok-n">window</span>.<span class="tok-n">shape</span>[<span class="tok-s">0</span>])
+)
+
+<span class="tok-n">index_point</span> <span class="tok-op">=</span> (
+    <span class="tok-f">int</span>(<span class="tok-n">hand_landmarks</span>.<span class="tok-n">landmark</span>[<span class="tok-s">8</span>].<span class="tok-n">x</span> <span class="tok-op">*</span> <span class="tok-n">window</span>.<span class="tok-n">shape</span>[<span class="tok-s">1</span>]),
+    <span class="tok-f">int</span>(<span class="tok-n">hand_landmarks</span>.<span class="tok-n">landmark</span>[<span class="tok-s">8</span>].<span class="tok-n">y</span> <span class="tok-op">*</span> <span class="tok-n">window</span>.<span class="tok-n">shape</span>[<span class="tok-s">0</span>])
+)</code></pre>
+</div>
+<div class="panel-fit reveal" style="min-height:390px; height:390px;">
+<div class="grid gap-4 h-full content-center">
+<div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+<div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-thumbtack"></i></div>
+<div class="font-black text-xl mb-2">thumb_open</div>
+<p class="text-slate-600">Bosh barmoq uchining <span class="font-mono">x</span> koordinatasi oldingi bo‘g‘indan kichik bo‘lsa, ochiq deb olinadi.</p>
+</div>
+<div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+<div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-hand-point-up"></i></div>
+<div class="font-black text-xl mb-2">index_open</div>
+<p class="text-slate-600">Ko‘rsatgich uchi <span class="font-mono">y</span> koordinatasi bo‘g‘indan tepada bo‘lsa, barmoq ochiq deb qaraladi.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+<div class="slide-inner py-2 md:py-3 relative z-10">
+<div class="text-center reveal compact-head mb-6">
+<div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">3-qadam</div>
+<h2 class="text-4xl md:text-5xl font-black tracking-tight">Bosh barmoq va ko‘rsatgich barmoq uchlari ochilgan bo‘lsa, chiziq chizilsin</h2>
+</div>
+<div class="fit-two-col">
+<div class="code-card compact-code" style="min-height:390px; height:390px;">
+<div class="code-toolbar cleaner">
+<div class="code-meta"><div class="code-dots"><span></span><span></span><span></span></div><span>line between fingers</span></div>
+<button class="copy-btn" onclick="copyCode(this)" type="button"><i class="fa-regular fa-copy"></i> Copy</button>
+</div>
+<pre><code><span class="tok-k">if</span> <span class="tok-n">thumb_open</span> <span class="tok-k">and</span> <span class="tok-n">index_open</span>:
+    <span class="tok-f">cv2</span>.<span class="tok-f">line</span>(<span class="tok-n">window</span>, <span class="tok-n">thumb_point</span>, <span class="tok-n">index_point</span>, <span class="tok-n">green</span>, <span class="tok-s">3</span>)</code></pre>
+</div>
+<div class="video-frame" style="min-height:390px; height:390px;">
+<video autoplay="" class="w-full object-cover bg-slate-900 shadow-soft border border-slate-200" controls="" loop="" muted="" playsinline="" preload="auto" src="5.mp4"></video>
+</div>
+</div>
+</div>
+</section>
+<section class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+<div class="slide-inner py-2 md:py-3 relative z-10">
+<div class="text-center reveal compact-head mb-6">
+<div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">4-qadam</div>
+<h2 class="text-4xl md:text-5xl font-black tracking-tight">Barmoq ochilishiga qarab foiz imkoniyati qo‘shilsin</h2>
+</div>
+<div class="fit-two-col thumb-wide thumb-wide-expanded">
+<div class="code-card compact-code wide-code no-scroll-code" style="min-height:390px; height:390px;">
+<div class="code-toolbar cleaner">
+<div class="code-meta"><div class="code-dots"><span></span><span></span><span></span></div><span>percent progress</span></div>
+<button class="copy-btn" onclick="copyCode(this)" type="button"><i class="fa-regular fa-copy"></i> Copy</button>
+</div>
+<pre style="overflow-y:auto; white-space:pre-wrap;"><code><span class="tok-k">if</span> <span class="tok-n">thumb_open</span> <span class="tok-k">and</span> <span class="tok-n">index_open</span>:
+    <span class="tok-n code-annot" data-tooltip="Bu formula Pifagor teoremasi asosida ikki nuqta orasidagi haqiqiy masofani hisoblaydi.">distance</span> <span class="tok-op">=</span> <span class="tok-f">int</span>(<span class="tok-f code-annot" data-tooltip="np.hypot() Δx va Δy qiymatlaridan foydalanib gipotenuzani, ya’ni ikki nuqta orasidagi umumiy masofani topadi.">np.hypot</span>(<span class="tok-n code-annot" data-tooltip="Bu qism X koordinatalari farqini hisoblaydi: ko‘rsatgich barmoq x nuqtasi minus bosh barmoq x nuqtasi.">index_point</span>[<span class="tok-s">0</span>] <span class="tok-op">-</span> <span class="tok-n">thumb_point</span>[<span class="tok-s">0</span>], <span class="tok-n code-annot" data-tooltip="Bu qism Y koordinatalari farqini hisoblaydi: ko‘rsatgich barmoq y nuqtasi minus bosh barmoq y nuqtasi.">index_point</span>[<span class="tok-s">1</span>] <span class="tok-op">-</span> <span class="tok-n">thumb_point</span>[<span class="tok-s">1</span>]))
+    <span class="tok-n code-annot" data-tooltip="Masofa qiymati 30 dan 200 gacha bo‘lgan oraliqdan 0 dan 100 foizgacha bo‘lgan progress qiymatiga o‘tkaziladi.">percent</span> <span class="tok-op">=</span> <span class="tok-f code-annot" data-tooltip="np.interp() masofani yangi diapazonga moslashtiradi. Shu yerda distance qiymati 0–100% oralig‘iga chiziladi.">np.interp</span>(<span class="tok-n">distance</span>, [<span class="tok-s">30</span>, <span class="tok-s">200</span>], [<span class="tok-s">0</span>, <span class="tok-s">100</span>])
+    <span class="tok-n">percent</span> <span class="tok-op">=</span> <span class="tok-f code-annot" data-tooltip="np.clip() qiymat 0 dan kichik yoki 100 dan katta bo‘lib ketmasligi uchun uni chegarada ushlab turadi.">np.clip</span>(<span class="tok-n">percent</span>, <span class="tok-s">0</span>, <span class="tok-s">100</span>)
+
+    <span class="tok-f">cv2</span>.<span class="tok-f">putText</span>(<span class="tok-n">window</span>, <span class="tok-s">f"Progress: {int(percent)}%"</span>, (<span class="tok-s">10</span>, <span class="tok-s">50</span>),
+                <span class="tok-f">cv2</span>.<span class="tok-n">FONT_HERSHEY_SIMPLEX</span>, <span class="tok-s">1</span>, <span class="tok-n">green</span>, <span class="tok-s">2</span>)</code></pre>
+</div>
+<div class="video-frame" style="min-height:390px; height:390px;">
+<video autoplay="" class="w-full object-cover bg-slate-900 shadow-soft border border-slate-200" controls="" loop="" muted="" playsinline="" preload="auto" src="6.mp4"></video>
+</div>
+</div>
+</div>
+</section>
+<section class="slide bg-[linear-gradient(135deg,#f8fcff_0%,#eef8ff_48%,#f7fbff_100%)] custom-scrollbar task-shell">
+<div class="slide-inner py-8 md:py-10 relative z-10">
+<div class="text-center mb-8 reveal compact-head">
+<div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">5-qadam</div>
+<h2 class="text-4xl md:text-5xl font-black tracking-tight">Kompyuter ovozini virtual baland va past qilish</h2>
+</div>
+<div class="fit-two-col items-center">
+<div class="panel-fit reveal">
+<div class="grid gap-4 h-full content-center">
+<div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+<div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-volume-high"></i></div>
+<div class="font-black text-xl mb-2">Masofadan ovoz</div>
+<p class="text-slate-600">Masofa <span class="font-mono">percent</span> ga, keyin esa <span class="font-mono">volume_level</span> ga aylanadi.</p>
+</div>
+<div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+<div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-sliders"></i></div>
+<div class="font-black text-xl mb-2">Realtime boshqaruv</div>
+<p class="text-slate-600">Qo‘l harakati bilan tizim ovozi real vaqtda nazorat qilinadi.</p>
+</div>
+</div>
+</div>
+<div class="reveal flex items-center justify-center">
+<div class="video-frame video-clean w-full max-w-2xl" style="height:320px; min-height:320px;">
+<div class="mb-3 text-center"><div class="inline-flex items-center gap-2 rounded-full bg-cyanBrand/10 px-4 py-2 text-cyanBrand font-black text-xs uppercase tracking-[0.18em]"><i class="fa-solid fa-circle-play"></i> Namuna video</div></div>
+<video autoplay="" class="w-full object-cover bg-slate-900 shadow-soft border border-slate-200" controls="" loop="" muted="" playsinline="" preload="auto" src="7.mp4"></video>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+<div class="slide-inner py-2 md:py-3 relative z-10">
+<div class="text-center reveal compact-head mb-6">
+<div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">6-qadam</div>
+<h2 class="text-4xl md:text-5xl font-black tracking-tight">Sikl ichida ushbu kodni yozamiz</h2>
+</div>
+<div class="fit-two-col">
+<div class="code-card compact-code" style="min-height:390px; height:390px;">
+<div class="code-toolbar cleaner">
+<div class="code-meta"><div class="code-dots"><span></span><span></span><span></span></div><span>volume control</span></div>
+<button class="copy-btn" onclick="copyCode(this)" type="button"><i class="fa-regular fa-copy"></i> Copy</button>
+</div>
+<pre style="overflow-y:auto; white-space:pre-wrap;"><code><span class="tok-n">volume_level</span> <span class="tok-op">=</span> <span class="tok-n">percent</span> <span class="tok-op">/</span> <span class="tok-s">100</span>
+<span class="tok-n">volume</span>.<span class="tok-f">SetMasterVolumeLevelScalar</span>(<span class="tok-n">volume_level</span>, <span class="tok-k">None</span>)</code></pre>
+</div>
+<div class="panel-fit reveal" style="min-height:390px; height:390px;">
+<div class="grid gap-4 h-full content-center">
+<div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+<div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-100"></i></div>
+<div class="font-black text-xl mb-2">percent / 100</div>
+<p class="text-slate-600">Foiz qiymatini 0 dan 1 gacha bo‘lgan tizim qiymatiga aylantiradi.</p>
+</div>
+<div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+<div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-volume-high"></i></div>
+<div class="font-black text-xl mb-2">SetMasterVolumeLevelScalar</div>
+<p class="text-slate-600">Hisoblangan qiymatni tizim ovoziga yuboradi.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="slide bg-white custom-scrollbar">
+<div class="slide-inner mini-gap">
+<div class="text-center mb-8 reveal compact-head">
+<div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">Mustaqil ish</div>
+<h2 class="text-4xl md:text-5xl font-black tracking-tight">Kodni ishlating va tahlil qiling</h2>
+<p class="mt-3 text-slate-600 text-lg max-w-4xl mx-auto">Kodni ishga tushirib, qaysi masofada minimal va maksimal ovoz chiqishini tekshirib ko‘ring.</p>
+</div>
+<div class="fit-two-col">
+<div class="panel-fit reveal">
+<div class="grid md:grid-cols-2 gap-4 h-full">
+<div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+<div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-play"></i></div>
+<div class="font-black text-xl mb-2">Ishga tushiring</div>
+<p class="text-slate-600">Kamera, landmarklar, masofa va volume qismlarini birlashtirib sinov qiling.</p>
+</div>
+<div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+<div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+<div class="font-black text-xl mb-2">Tahlil qiling</div>
+<p class="text-slate-600">Masofa va foiz o‘rtasidagi bog‘liqlikni kuzating.</p>
+</div>
+<div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+<div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-bug"></i></div>
+<div class="font-black text-xl mb-2">Muammolarni toping</div>
+<p class="text-slate-600">Qo‘l noto‘g‘ri tanilganda yoki masofa keskin sakraganda sababini ko‘ring.</p>
+</div>
+<div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+<div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-lightbulb"></i></div>
+<div class="font-black text-xl mb-2">Xulosa oling</div>
+<p class="text-slate-600">Qaysi bo‘lim virtual volume boshqaruvining eng muhim qismi ekanini ajrating.</p>
+</div>
+</div>
+</div>
+<div class="panel-fit reveal">
+<div class="grid gap-4 h-full content-center">
+<div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+<div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-chart-line"></i></div>
+<div class="font-black text-xl mb-2">Natijani kuzating</div>
+<p class="text-slate-600">Qo‘l orasidagi masofa ortganda progress va volume qanday o‘zgarishini solishtirib boring.</p>
+</div>
+<div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+<div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-list-check"></i></div>
+<div class="font-black text-xl mb-2">Xulosani yozib boring</div>
+<p class="text-slate-600">Minimal masofa, maksimal masofa va eng qulay ishchi diapazonni alohida qayd qiling.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="slide bg-white custom-scrollbar">
+<div class="slide-inner mini-gap">
+<div class="text-center mb-8 reveal compact-head">
+<div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">Homework</div>
+<h2 class="text-4xl md:text-5xl font-black tracking-tight">Foiz bilan birgalikda rect, ya’ni to‘rtburchak ham chiqsin</h2>
+<p class="mt-3 text-slate-600 text-lg max-w-4xl mx-auto">Uyga vazifa sifatida progress bilan birga to‘rtburchak indikator ham chiqadigan ko‘rinishni yasang.</p>
+</div>
+<div class="fit-two-col">
+<div class="panel-fit reveal">
+<div class="grid gap-4 h-full content-center">
+<div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+<div class="text-3xl text-cyanBrand mb-3"><i class="fa-regular fa-square"></i></div>
+<div class="font-black text-xl mb-2">Progress panel</div>
+<p class="text-slate-600">Foiz bilan birga vizual to‘ldiriladigan to‘rtburchak chizing.</p>
+</div>
+<div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+<div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-fill-drip"></i></div>
+<div class="font-black text-xl mb-2">To‘ldirish darajasi</div>
+<p class="text-slate-600">To‘rtburchak balandligi yoki eni foizga qarab o‘zgarsin.</p>
+</div>
+</div>
+</div>
+<div class="video-frame video-frame-sm with-label w-full reveal" style="height:320px; min-height:320px;">
+<div class="video-label"><div class="chip"><i class="fa-solid fa-circle-play"></i> Homework video</div></div>
+<video autoplay="" class="w-full object-cover bg-slate-900 shadow-soft border border-slate-200" controls="" loop="" muted="" playsinline="" preload="auto" src="7.mp4"></video>
+</div>
+</div>
+</div>
+</section>
+<section class="slide bg-white custom-scrollbar">
+<div class="slide-inner mini-gap">
+<div class="text-center mb-8 reveal compact-head">
+<div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">Homework</div>
+<h2 class="text-4xl md:text-5xl font-black tracking-tight">Hamma barmoqlarni ko‘tarsa pauza bo‘lsin, yana bir bor ko‘tarsa davom etsin</h2>
+<p class="mt-3 text-slate-600 text-lg max-w-4xl mx-auto">Uyga vazifa sifatida barcha barmoqlar ochilganda video pauza bo‘lsin, shu holat yana bir marta takrorlansa video pause holatidan chiqib qayta play bo‘lsin.</p>
+</div>
+<div class="fit-two-col">
+<div class="panel-fit reveal">
+<div class="grid md:grid-cols-2 gap-4 h-full">
+<div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+<div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-hand"></i></div>
+<div class="font-black text-xl mb-2">Gesture holati</div>
+<p class="text-slate-600">Barcha 5 ta barmoq ochiq ekanini aniqlang va shu holatni trigger sifatida oling.</p>
+</div>
+<div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+<div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-pause"></i></div>
+<div class="font-black text-xl mb-2">Pauza holati</div>
+<p class="text-slate-600">Birinchi triggerda video yoki media pause bo‘lsin.</p>
+</div>
+<div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+<div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-play"></i></div>
+<div class="font-black text-xl mb-2">Qayta davom ettirish</div>
+<p class="text-slate-600">Shu gesture yana bir marta qaytarilganda play ishga tushsin.</p>
+</div>
+<div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+<div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-toggle-on"></i></div>
+<div class="font-black text-xl mb-2">Toggle mantiq</div>
+<p class="text-slate-600">Har safar barcha barmoqlar ko‘tarilganda holat almashib tursin: pause → play → pause.</p>
+</div>
+</div>
+</div>
+<div class="panel-fit reveal">
+<div class="rounded-[1.8rem] border border-cyanBrand/20 bg-gradient-to-br from-cyanBrand/10 to-violetSoft/10 p-6 shadow-soft h-full flex flex-col justify-center">
+<div class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-cyanBrand font-black text-xs uppercase tracking-[0.18em] mb-4"><i class="fa-solid fa-lightbulb"></i> G‘oya</div>
+<div class="text-2xl md:text-3xl font-black text-ink leading-snug">All fingers up → pause/play toggle</div>
+<p class="mt-4 text-slate-600 text-lg leading-8">Masalan, barcha barmoqlar ochiq bo‘lsa va oldingi holat pause bo‘lmagan bo‘lsa, videoni pauza qiling. Shu gesture keyingi safar yana aniqlansa, pause holatini bekor qilib videoni davom ettiring.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="slide bg-slate-950 text-white relative custom-scrollbar diamond-bg">
+<div class="slide-inner min-h-full flex items-center justify-center relative z-10">
+<div class="max-w-4xl text-center">
+<div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-cyanBrand/15 border border-cyanBrand/30 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs md:text-sm mb-6"><i class="fa-solid fa-circle-question"></i> Yakun</div>
+<h2 class="text-5xl md:text-7xl font-black tracking-tighter leading-tight">Mavzu shulardan iborat edi</h2>
+<p class="mt-5 text-xl md:text-3xl font-extrabold text-slate-200">Savollar?</p>
+</div>
+</div>
+</section>
+</div>
+</main>
+<script>
+function copyCode(btn) {
+    const code = btn.closest('.code-card').querySelector('code, pre').innerText;
+    navigator.clipboard.writeText(code).then(() => {
+        btn.classList.add('copied');
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
+        setTimeout(() => {
+            btn.classList.remove('copied');
+            btn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy';
+        }, 1400);
+    });
+}
+
+const slidesWrapper = document.getElementById('slidesWrapper');
+const slides = Array.from(document.querySelectorAll('.slide'));
+const counter = document.getElementById('counter');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+let current = 0;
+
+function updateSlide() {
+    slidesWrapper.style.transform = `translateX(-${current * 100}%)`;
+    counter.textContent = `${current + 1} / ${slides.length}`;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === slides.length - 1;
+    prevBtn.classList.toggle('opacity-50', current === 0);
+    nextBtn.classList.toggle('opacity-50', current === slides.length - 1);
+    revealCurrent();
+}
+
+function revealCurrent() {
+    slides[current].querySelectorAll('.reveal').forEach((el, i) => {
+        setTimeout(() => el.classList.add('active'), i * 80);
+    });
+}
+
+prevBtn.addEventListener('click', () => {
+    if (current > 0) {
+        current--;
+        updateSlide();
+    }
+});
+nextBtn.addEventListener('click', () => {
+    if (current < slides.length - 1) {
+        current++;
+        updateSlide();
+    }
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' && current < slides.length - 1) {
+        current++;
+        updateSlide();
+    }
+    if (e.key === 'ArrowLeft' && current > 0) {
+        current--;
+        updateSlide();
+    }
+});
+
+let startX = 0;
+const touchArea = document.getElementById('touchArea');
+touchArea.addEventListener('touchstart', (e) => startX = e.changedTouches[0].screenX, {passive: true});
+touchArea.addEventListener('touchend', (e) => {
+    const diff = e.changedTouches[0].screenX - startX;
+    if (diff < -50 && current < slides.length - 1) {
+        current++;
+        updateSlide();
+    }
+    if (diff > 50 && current > 0) {
+        current--;
+        updateSlide();
+    }
+}, {passive: true});
+
+updateSlide();
+</script>
+</body>
+</html>

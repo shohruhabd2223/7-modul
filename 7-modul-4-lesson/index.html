@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+
+<html lang="uz">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Mediapipe kutubxonasi — Dars 4</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&amp;family=Fira+Code:wght@400;500;600&amp;display=swap"
+          rel="stylesheet"/>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cyanBrand: '#19d4e5',
+                        deep: '#0f172a',
+                        ink: '#082032',
+                        slateGlow: '#132238',
+                        neon: '#00e5ff',
+                        violetSoft: '#7c3aed',
+                        pinkSoft: '#ec4899'
+                    },
+                    boxShadow: {
+                        glow: '0 0 40px rgba(25,212,229,.30)',
+                        soft: '0 20px 60px rgba(15,23,42,.12)',
+                        card: '0 22px 60px rgba(2,6,23,.18)'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            background: #edf3f7;
+        }
+
+        .font-mono {
+            font-family: 'Fira Code', monospace;
+        }
+
+        .slider-window {
+            width: 100%;
+            height: calc(100vh - 82px);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .fit-slide {
+            display: flex;
+            align-items: center;
+        }
+
+        .slides-wrapper {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform .75s cubic-bezier(.65, 0, .35, 1);
+            will-change: transform;
+        }
+
+        .slide {
+            min-width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: .65rem .8rem 1rem;
+        }
+
+        .slide-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(15, 23, 42, .18);
+            border-radius: 999px;
+        }
+
+        .grid-bg {
+            background-image: linear-gradient(rgba(15, 23, 42, .08) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(15, 23, 42, .08) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+
+        .diamond-bg {
+            background-image: linear-gradient(45deg, rgba(8, 32, 50, .1) 1px, transparent 1px), linear-gradient(-45deg, rgba(8, 32, 50, .1) 1px, transparent 1px);
+            background-size: 42px 42px;
+            background-position: center;
+        }
+
+        @keyframes floatY {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-12px);
+            }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% {
+                box-shadow: 0 0 0 rgba(25, 212, 229, 0);
+            }
+            50% {
+                box-shadow: 0 0 36px rgba(25, 212, 229, .35);
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        .animate-float {
+            animation: floatY 3.2s ease-in-out infinite;
+        }
+
+        .animate-glow {
+            animation: pulseGlow 2.8s ease-in-out infinite;
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .42) 50%, rgba(255, 255, 255, 0) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 2.8s linear infinite;
+        }
+
+        .glass {
+            backdrop-filter: blur(12px);
+            background: rgba(255, 255, 255, .82);
+        }
+
+        .code-card {
+            position: relative;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            border: 1px solid rgba(148, 163, 184, .18);
+            background: linear-gradient(180deg, #0b1220 0%, #111827 100%);
+            box-shadow: 0 20px 60px rgba(2, 6, 23, .28);
+        }
+
+        .code-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: .9rem 1rem;
+            border-bottom: 1px solid rgba(148, 163, 184, .16);
+            background: rgba(255, 255, 255, .03);
+        }
+
+        .code-meta {
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+            color: #93c5fd;
+            font-size: .72rem;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            font-weight: 800;
+        }
+
+        .code-dots {
+            display: flex;
+            gap: .38rem;
+        }
+
+        .code-dots span {
+            width: .72rem;
+            height: .72rem;
+            border-radius: 999px;
+            display: inline-block;
+        }
+
+        .code-dots span:nth-child(1) {
+            background: #fb7185;
+        }
+
+        .code-dots span:nth-child(2) {
+            background: #fbbf24;
+        }
+
+        .code-dots span:nth-child(3) {
+            background: #4ade80;
+        }
+
+        .code-card pre {
+            margin: 0;
+            padding: 1.25rem 1.1rem 1.35rem;
+            overflow-x: auto;
+            color: #d1d5db;
+        }
+
+        .task-shell {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .task-shell::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top left, rgba(25, 212, 229, .18), transparent 28%),
+            radial-gradient(circle at bottom right, rgba(124, 58, 237, .16), transparent 26%);
+            pointer-events: none;
+        }
+
+        .task-panel {
+            border-radius: 2rem;
+            border: 1px solid rgba(148, 163, 184, .18);
+            box-shadow: 0 24px 60px rgba(15, 23, 42, .10);
+        }
+
+        .video-slot {
+            border-radius: 1.8rem;
+            border: 1px dashed rgba(25, 212, 229, .45);
+            background: linear-gradient(180deg, rgba(25, 212, 229, .08), rgba(124, 58, 237, .06));
+            padding: 1.1rem;
+        }
+
+        .video-slot-dark {
+            border-color: rgba(255, 255, 255, .18);
+            background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .03));
+        }
+
+        .video-link-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: .55rem;
+            padding: .78rem 1rem;
+            border-radius: 999px;
+            font-weight: 900;
+            text-decoration: none;
+        }
+
+        .video-link-chip:hover {
+            transform: translateY(-1px);
+        }
+
+        .task-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: .55rem;
+            padding: .55rem 1rem;
+            border-radius: 999px;
+            font-weight: 900;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            font-size: .76rem;
+        }
+
+        .task-step {
+            position: relative;
+            border-radius: 1.6rem;
+            padding: 1.2rem 1.2rem 1.2rem 4.3rem;
+        }
+
+        .task-step-num {
+            position: absolute;
+            left: 1rem;
+            top: 1rem;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: all .65s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .hero-card {
+            transform: rotate(-2deg);
+        }
+
+        .slide {
+            scroll-behavior: smooth;
+            overscroll-behavior: contain;
+        }
+
+        .link-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .hero-video-collage {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr 1fr;
+            gap: 1rem;
+            align-items: center;
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .hero-video-card {
+            border-radius: 2.2rem;
+            overflow: hidden;
+            background: rgba(255, 255, 255, .7);
+            box-shadow: 0 20px 60px rgba(15, 23, 42, .14);
+        }
+
+        .hero-video-card video {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            background: #0f172a;
+        }
+
+        .hero-video-tall {
+            aspect-ratio: 5 / 7;
+        }
+
+        .hero-video-wide {
+            aspect-ratio: 16 / 10;
+        }
+
+        .video-clean {
+            padding: 0;
+            border: none;
+            background: transparent;
+            box-shadow: none;
+        }
+
+        .video-clean video {
+            width: 100%;
+            display: block;
+            border-radius: 1.5rem;
+            object-fit: cover;
+            background: #0f172a;
+        }
+
+        .video-frame-sm {
+            width: min(100%, 520px);
+            margin: 0 auto;
+        }
+
+        .video-frame-sm video {
+            aspect-ratio: 16 / 10;
+            border-radius: 1.6rem;
+        }
+
+        @media (max-width: 900px) {
+            .hero-video-collage {
+                grid-template-columns: 1fr;
+                max-width: 520px;
+            }
+
+            .hero-video-tall, .hero-video-wide {
+                aspect-ratio: 16 / 10;
+            }
+        }
+
+        .compact-head {
+            margin-bottom: 1.25rem !important;
+        }
+
+        .compact-head h2 {
+            line-height: 1.04;
+        }
+
+        .compact-head p {
+            margin-top: .75rem !important;
+            font-size: 1.05rem !important;
+            line-height: 1.7 !important;
+            max-width: 70rem !important;
+        }
+
+        .panel-fit {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .video-clean video {
+            aspect-ratio: 16/10;
+            max-height: 54vh;
+        }
+
+        .hero-video-collage video {
+            height: 100%;
+        }
+
+        .code-card pre {
+            font-size: .92rem;
+            line-height: 1.7;
+        }
+
+        .code-toolbar {
+            padding: .7rem .95rem;
+        }
+
+        .simple-side {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .simple-note {
+            font-size: 1rem;
+            line-height: 1.7;
+            color: #475569;
+        }
+
+        .dark-note {
+            color: #cbd5e1;
+        }
+
+        .single-video-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .single-video-wrap video {
+            width: 100%;
+            aspect-ratio: 16/10;
+            max-height: 54vh;
+        }
+
+        .split-balanced {
+            display: grid;
+            grid-template-columns: 1.05fr .95fr;
+            gap: 1.25rem;
+            align-items: stretch;
+        }
+
+        .split-balanced-dark {
+            display: grid;
+            grid-template-columns: 1fr .95fr;
+            gap: 1.25rem;
+            align-items: stretch;
+        }
+
+        @media (max-width: 1024px) {
+            .split-balanced, .split-balanced-dark {
+                grid-template-columns:1fr;
+            }
+
+            .video-clean video, .single-video-wrap video {
+                max-height: none;
+            }
+        }
+
+
+        .slide {
+            padding: 1rem .9rem 1.5rem;
+        }
+
+        .slide-inner {
+            max-width: 1160px;
+        }
+
+        .compact-head {
+            margin-bottom: 1.25rem !important;
+        }
+
+        .compact-head h2, .compact-head h1 {
+            line-height: 1.05;
+        }
+
+        .compact-head p {
+            margin-top: .75rem !important;
+            font-size: 1.02rem !important;
+            line-height: 1.6 !important;
+        }
+
+        .fit-two-col, .fit-two-col-dark {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.1rem;
+            align-items: stretch;
+        }
+
+        .panel-fit, .panel-fit-dark, .code-card.compact-code, .video-frame {
+            min-height: 420px;
+            height: 420px;
+        }
+
+        .panel-fit {
+            border-radius: 1.8rem;
+            background: rgba(255, 255, 255, .92);
+            border: 1px solid rgba(148, 163, 184, .2);
+            box-shadow: 0 16px 40px rgba(15, 23, 42, .10);
+            padding: 1.1rem;
+            overflow: hidden;
+        }
+
+        .panel-fit-dark {
+            border-radius: 1.8rem;
+            background: rgba(2, 6, 23, .88);
+            border: 1px solid rgba(255, 255, 255, .12);
+            box-shadow: 0 18px 45px rgba(2, 6, 23, .22);
+            padding: 1.1rem;
+            overflow: hidden;
+        }
+
+        .video-frame {
+            width: 100%;
+            border-radius: 2rem;
+            overflow: hidden;
+            background: #000;
+            box-shadow: 0 18px 40px rgba(2, 6, 23, .18);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .video-frame video, .video-clean video, .hero-video-card video {
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            object-fit: cover;
+            display: block;
+            margin-top: 0 !important;
+            border: none !important;
+            border-radius: inherit !important;
+            background: #000;
+            flex: 1 1 auto;
+        }
+
+        .video-clean {
+            padding: 0 !important;
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            overflow: hidden;
+        }
+
+        .hero-video-card {
+            height: 370px;
+        }
+
+        .hero-video-tall, .hero-video-wide {
+            aspect-ratio: auto !important;
+        }
+
+        .hero-video-collage {
+            gap: 1rem;
+            margin-top: .5rem;
+            align-items: stretch;
+        }
+
+        .mini-gap {
+            padding-top: .9rem !important;
+            padding-bottom: 1.2rem !important;
+        }
+
+        .copy-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: .45rem;
+            border: 1px solid rgba(255, 255, 255, .12);
+            background: rgba(255, 255, 255, .06);
+            color: #e2e8f0;
+            padding: .45rem .8rem;
+            border-radius: .8rem;
+            font-size: .78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .2s ease;
+        }
+
+        .copy-btn:hover {
+            transform: translateY(-1px);
+            background: rgba(255, 255, 255, .12);
+        }
+
+        .copy-btn.copied {
+            color: #86efac;
+            border-color: rgba(134, 239, 172, .35);
+        }
+
+        .code-toolbar.cleaner {
+            padding: .8rem 1rem;
+        }
+
+        .code-card.compact-code pre {
+            padding: 1rem 1rem 1.1rem;
+            font-size: .95rem;
+            line-height: 1.7;
+        }
+
+        .tok-k {
+            color: #c084fc;
+            font-weight: 700;
+        }
+
+        .tok-f {
+            color: #60a5fa;
+        }
+
+        .tok-s {
+            color: #fbbf24;
+        }
+
+        .tok-n {
+            color: #e5e7eb;
+        }
+
+        .tok-c {
+            color: #94a3b8;
+            font-style: italic;
+        }
+
+        .tok-op {
+            color: #67e8f9;
+        }
+
+        @media (max-width: 900px) {
+            .fit-two-col, .fit-two-col-dark {
+                grid-template-columns: 1fr;
+            }
+
+            .panel-fit, .panel-fit-dark, .code-card.compact-code, .video-frame, .hero-video-card {
+                height: 320px;
+                min-height: 320px;
+            }
+
+            .slide {
+                padding: .75rem .75rem 1rem;
+            }
+        }
+
+
+        .thumb-wide {
+            grid-template-columns: 1.14fr .86fr;
+        }
+
+        .wide-code pre {
+            overflow-x: visible !important;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .code-card.compact-code {
+            background: linear-gradient(180deg, #0b1220 0%, #111827 100%);
+        }
+
+        .video-label {
+            margin-bottom: .75rem;
+            text-align: center;
+            flex: 0 0 auto;
+        }
+
+        .video-label .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            border-radius: 999px;
+            background: rgba(25, 212, 229, .10);
+            padding: .55rem 1rem;
+            color: #19d4e5;
+            font-weight: 900;
+            font-size: .76rem;
+            text-transform: uppercase;
+            letter-spacing: .18em;
+        }
+
+        .video-frame.with-label {
+            background: transparent;
+            box-shadow: none;
+            overflow: visible;
+        }
+
+        .video-frame.with-label video {
+            border-radius: 1.6rem !important;
+            box-shadow: 0 18px 40px rgba(2, 6, 23, .18);
+            border: 1px solid rgba(148, 163, 184, .22) !important;
+        }
+    </style>
+</head>
+<body class="text-deep">
+<header class="h-[82px] glass border-b border-slate-200 flex items-center justify-between px-5 md:px-10 relative z-20">
+    <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-cyanBrand flex items-center justify-center shadow-glow">
+            <div class="w-7 h-4 rounded-full bg-deep flex items-center justify-center text-[8px] text-cyanBrand font-black">
+                &gt;_
+            </div>
+        </div>
+        <div class="leading-none">
+            <div class="font-black text-xl tracking-tight text-ink">PDP</div>
+            <div class="font-bold text-sm text-cyanBrand">Junior</div>
+        </div>
+    </div>
+    <div class="flex items-center gap-3">
+        <button class="w-10 h-10 rounded-full border border-slate-300 bg-white text-slate-500 hover:text-cyanBrand hover:border-cyanBrand transition"
+                id="prevBtn"><i class="fa-solid fa-chevron-left"></i></button>
+        <div class="px-4 py-2 rounded-full bg-slate-100 text-slate-600 font-mono font-bold text-sm" id="counter">1 /
+            13
+        </div>
+        <button class="w-10 h-10 rounded-full bg-cyanBrand text-white shadow-glow hover:scale-105 transition"
+                id="nextBtn"><i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+</header>
+<main class="slider-window" id="touchArea">
+    <div class="slides-wrapper" id="slidesWrapper">
+        <section class="slide bg-slate-950 text-white relative custom-scrollbar diamond-bg">
+            <div class="absolute top-10 left-8 md:left-16 w-72 h-72 bg-cyanBrand/25 blur-3xl rounded-full animate-float"></div>
+            <div class="absolute bottom-10 right-10 w-80 h-80 bg-violetSoft/20 blur-3xl rounded-full animate-float"
+                 style="animation-delay:1.2s"></div>
+            <div class="slide-inner min-h-full flex items-center justify-center relative z-10">
+                <div class="max-w-5xl text-center">
+                    <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-cyanBrand/15 border border-cyanBrand/30 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs md:text-sm mb-6">
+                        <i class="fa-solid fa-hand"></i> Dars 4
+                    </div>
+                    <div class="flex items-center justify-center gap-5 md:gap-8 mb-8 flex-wrap">
+                        <div class="w-24 h-24 rounded-[2rem] bg-white/10 border border-white/15 flex items-center justify-center animate-glow">
+                            <i class="fa-solid fa-hand text-5xl text-cyanBrand"></i></div>
+                        <div class="w-24 h-24 rounded-full bg-white/10 border border-white/15 flex items-center justify-center animate-glow">
+                            <i class="fa-solid fa-code text-5xl text-pinkSoft"></i></div>
+                        <div class="w-28 h-20 rounded-[2rem] bg-white/10 border border-white/15 flex items-center justify-center animate-glow">
+                            <i class="fa-solid fa-video text-5xl text-violetSoft"></i></div>
+                    </div>
+                    <div class="bg-cyanBrand text-slate-950 rounded-[2.4rem] px-8 py-10 shadow-glow hero-card border-4 border-white/10">
+                        <h1 class="text-5xl md:text-7xl font-black tracking-tighter leading-tight">Mediapipe
+                            kutubxonasi</h1>
+                        <p class="mt-5 text-xl md:text-3xl font-extrabold">Qo‘lni aniqlash, skelet chizish va
+                            barmoqlarni tahlil qilish</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="slide bg-white grid-bg custom-scrollbar fit-slide">
+            <div class="slide-inner py-2 md:py-3">
+                <div class="text-center mb-10 reveal compact-head">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">
+                        Mavzu
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Mediapipe nima?</h2>
+                    <p class="mt-4 text-slate-600 text-lg max-w-4xl mx-auto">Mediapipe asosan qo‘l va tana harakatlari
+                        bilan ishlaydigan sun’iy intellekt kutubxonasidir. Dars davomida shu kutubxona yordamida real
+                        vaqt rejimida qo‘lni topish, nuqtalarini olish va ulardan foydali xulosa chiqarish
+                        ko‘rsatiladi.</p></div>
+                <div class="hero-video-collage reveal">
+                    <div class="hero-video-card hero-video-tall">
+                        <video autoplay="" controls="" loop="" muted="" playsinline="" preload="auto"
+                               src="fittrack%201.mkv"></video>
+                    </div>
+                    <div class="hero-video-card hero-video-wide">
+                        <video autoplay="" controls="" loop="" muted="" playsinline="" preload="auto"
+                               src="1.mp4"></video>
+                    </div>
+                    <div class="hero-video-card hero-video-tall">
+                        <video autoplay="" controls="" loop="" muted="" playsinline="" preload="auto"
+                               src="fitrack%20monitor%201.mp4"></video>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section
+                class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+            <div class="slide-inner py-8 md:py-10 relative z-10">
+                <div class="fit-two-col">
+                    <div class="panel-fit">
+                        <div class="space-y-4">
+                            <div class="task-step bg-emerald-50 border border-emerald-100">
+                                <div class="task-step-num bg-emerald-600 text-white">1</div>
+                                <h4 class="text-xl font-black mb-1">Boshlang‘ich kamera kodi</h4>
+                                <p class="text-slate-600">Kamera ochiladi va kadrlar olinadi.</p></div>
+                            <div class="task-step bg-sky-50 border border-sky-100">
+                                <div class="task-step-num bg-sky-600 text-white">2</div>
+                                <h4 class="text-xl font-black mb-1">Qo‘lni aniqlash</h4>
+                                <p class="text-slate-600">Hands modeli yuklanadi va konfiguratsiya qilinadi.</p></div>
+                            <div class="task-step bg-violet-50 border border-violet-100">
+                                <div class="task-step-num bg-violet-600 text-white">3</div>
+                                <h4 class="text-xl font-black mb-1">Natijani chizish va tekshirish</h4>
+                                <p class="text-slate-600">Skelet, barmoq uchlari va bosh barmoq holati chiqariladi.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="video-frame reveal">
+                        <video autoplay="" class="w-full object-cover bg-slate-900 shadow-soft border border-white/10"
+                               controls="" loop="" muted="" playsinline="" src="1.mp4"></video>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section
+                class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+            <div class="slide-inner py-2 md:py-3 relative z-10">
+                <div class="text-center reveal compact-head mb-6">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">
+                        Boshlanish
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Kamerani ochib beruvchi boshlang‘ich
+                        komandani yozib olamiz</h2>
+                </div>
+                <div class="fit-two-col">
+                    <div class="code-card compact-code" style="min-height:390px; height:390px;">
+                        <div class="code-toolbar cleaner">
+                            <div class="code-meta">
+                                <div class="code-dots"><span></span><span></span><span></span></div>
+                                <span>camera start</span></div>
+                            <button class="copy-btn" onclick="copyCode(this)" type="button"><i
+                                    class="fa-regular fa-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre style="overflow-y:auto; white-space:pre-wrap;"><code><span
+                                class="tok-n">import</span> <span class="tok-f">cv2</span>
+<span class="tok-n">camera</span> <span class="tok-op">=</span> <span class="tok-f">cv2</span>.<span class="tok-f">VideoCapture</span>(<span
+                                    class="tok-s">0</span>)
+
+<span class="tok-k">while</span> <span class="tok-n">camera</span>.<span class="tok-f">isOpened</span>():
+    <span class="tok-n">flag</span>, <span class="tok-n">window</span> <span class="tok-op">=</span> <span
+                                    class="tok-n">camera</span>.<span class="tok-f">read</span>()
+    <span class="tok-k">if</span> <span class="tok-n">flag</span>:
+        <span class="tok-f">cv2</span>.<span class="tok-f">imshow</span>(<span class="tok-s">"Camera"</span>, <span
+                                    class="tok-n">window</span>)
+        <span class="tok-k">if</span> <span class="tok-f">cv2</span>.<span class="tok-f">waitKey</span>(<span
+                                    class="tok-s">1</span>) <span class="tok-op">&amp;</span> <span
+                                    class="tok-s">0xFF</span> <span class="tok-op">==</span> <span
+                                    class="tok-f">ord</span>(<span class="tok-s">'q'</span>):
+            <span class="tok-k">break</span></code></pre>
+                    </div>
+                    <div class="video-frame" style="min-height:390px; height:390px;">
+                        <video autoplay="" class="w-full object-cover bg-slate-900 shadow-soft border border-slate-200"
+                               controls="" loop="" muted="" playsinline="" preload="auto" src="2.mp4"></video>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section
+                class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+            <div class="slide-inner py-2 md:py-3 relative z-10">
+                <div class="text-center reveal compact-head mb-6">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">
+                        Qo‘lni aniqlash
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Keling birinchi qo’lni aniqlash
+                        komandasini yozib olamiz</h2>
+                </div>
+                <div class="fit-two-col">
+                    <div class="code-card compact-code" style="min-height:390px; height:390px;">
+                        <div class="code-toolbar cleaner">
+                            <div class="code-meta">
+                                <div class="code-dots"><span></span><span></span><span></span></div>
+                                <span>hands config</span></div>
+                            <button class="copy-btn" onclick="copyCode(this)" type="button"><i
+                                    class="fa-regular fa-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre style="overflow-y:auto; white-space:pre-wrap; font-size:.9rem; line-height:1.55;"><code><span
+                                class="tok-n">mediapipe_hands</span> <span class="tok-op">=</span> <span class="tok-f">mediapipe</span>.<span
+                                class="tok-n">solutions</span>.<span class="tok-n">hands</span>
+<span class="tok-n">hands</span> <span class="tok-op">=</span> <span class="tok-n">mediapipe_hands</span>.<span
+                                    class="tok-f">Hands</span>(<span class="tok-k">False</span>, <span
+                                    class="tok-s">1</span>,
+                              <span class="tok-n">min_detection_confidence</span><span class="tok-op">=</span><span
+                                    class="tok-s">0.7</span>)
+<span class="tok-n">draw</span> <span class="tok-op">=</span> <span class="tok-f">mediapipe</span>.<span class="tok-n">solutions</span>.<span
+                                    class="tok-n">drawing_utils</span>
+<span class="tok-n">camera</span> <span class="tok-op">=</span> <span class="tok-f">cv2</span>.<span class="tok-f">VideoCapture</span>(<span
+                                    class="tok-s">0</span>)
+
+<span class="tok-k">while</span> <span class="tok-k">True</span>:
+    <span class="tok-n">flag</span>, <span class="tok-n">window</span> <span class="tok-op">=</span> <span
+                                    class="tok-n">camera</span>.<span class="tok-f">read</span>()
+    <span class="tok-k">if</span> <span class="tok-n">flag</span>:
+        <span class="tok-n">window</span> <span class="tok-op">=</span> <span class="tok-f">cv2</span>.<span
+                                    class="tok-f">flip</span>(<span class="tok-n">window</span>, <span
+                                    class="tok-s">1</span>)
+        <span class="tok-n">rgb_window</span> <span class="tok-op">=</span> <span class="tok-f">cv2</span>.<span
+                                    class="tok-f">cvtColor</span>(<span class="tok-n">window</span>, <span
+                                    class="tok-f">cv2</span>.<span class="tok-n">COLOR_BGR2RGB</span>)
+        <span class="tok-n">results</span> <span class="tok-op">=</span> <span class="tok-n">hands</span>.<span
+                                    class="tok-f">process</span>(<span class="tok-n">rgb_window</span>)
+        <span class="tok-k">if</span> <span class="tok-n">results</span>.<span class="tok-n">multi_hand_landmarks</span>:
+            <span class="tok-f">print</span>(<span class="tok-s">"Qo'l aniqlandi"</span>)</code></pre>
+                    </div>
+                    <div class="video-frame" style="min-height:390px; height:390px;">
+                        <video autoplay="" class="w-full object-cover bg-slate-900 shadow-soft border border-slate-200"
+                               controls="" loop="" muted="" playsinline="" preload="auto" src="4.mp4"></video>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section
+                class="slide bg-[linear-gradient(135deg,#f8fcff_0%,#eef8ff_48%,#f7fbff_100%)] custom-scrollbar task-shell">
+            <div class="slide-inner py-8 md:py-10 relative z-10">
+                <div class="text-center mb-8 reveal compact-head">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">
+                        Mustaqil ish
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Matnni oynaga chiqaring</h2>
+                    <p class="mt-3 text-slate-600 text-lg max-w-4xl mx-auto">Kamera oynasi ustiga ism, izoh yoki natija
+                        yozib ko‘rsatadigan kichik amaliy dastur tuzing.</p>
+                </div>
+                <div class="fit-two-col items-center">
+                    <div class="panel-fit reveal">
+                        <div class="grid gap-4 h-full content-center">
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-keyboard"></i></div>
+                                <div class="font-black text-xl mb-2">Vazifa</div>
+                                <p class="text-slate-600">Matnni <span class="font-mono">cv2.putText()</span> yordamida
+                                    oynaga chiqaring va joylashuvini o‘zingiz belgilang.</p>
+                            </div>
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+                                <div class="text-3xl text-cyanBrand mb-3"><i
+                                        class="fa-solid fa-wand-magic-sparkles"></i></div>
+                                <div class="font-black text-xl mb-2">Qo‘shimcha</div>
+                                <p class="text-slate-600">Shrift, rang va qalinlikni sinab ko‘ring. Natijada yozuv
+                                    kamera ustida aniq ko‘rinib tursin.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="reveal flex items-center justify-center">
+                        <div class="video-frame video-clean w-full max-w-2xl" style="height:320px; min-height:320px;">
+                            <div class="mb-3 text-center">
+                                <div class="inline-flex items-center gap-2 rounded-full bg-cyanBrand/10 px-4 py-2 text-cyanBrand font-black text-xs uppercase tracking-[0.18em]">
+                                    <i class="fa-solid fa-circle-play"></i> Namuna video
+                                </div>
+                            </div>
+                            <video autoplay=""
+                                   class="w-full object-cover bg-slate-900 shadow-soft border border-slate-200"
+                                   controls="" loop="" muted="" playsinline="" preload="auto" src="4.mp4"></video>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section
+                class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+            <div class="slide-inner py-2 md:py-3 relative z-10">
+                <div class="text-center reveal compact-head mb-6">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">
+                        Muhim tushuncha
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Kamera teskari ochilayotganini
+                        to‘g‘rilash</h2>
+                    <p class="mt-3 text-slate-600 text-lg max-w-4xl mx-auto">Ba’zi holatlarda kamera oynasi teskari
+                        ko‘rinadi. Shunda tasvirni oynadagi ko‘rinishga mos qilish uchun <span class="font-mono">window = cv2.flip(window, 1)</span>
+                        kodidan foydalanamiz. Bu buyruq tasvirni gorizontal aylantirib, uni foydalanuvchiga qulay
+                        holatga keltiradi.</p>
+                </div>
+                <div class="fit-two-col">
+                    <div class="panel-fit reveal" style="min-height:390px; height:390px;">
+                        <div class="h-full flex flex-col justify-center gap-5">
+                            <div class="rounded-[1.8rem] border border-cyanBrand/20 bg-gradient-to-br from-cyanBrand/10 to-violetSoft/10 p-6 shadow-soft">
+                                <div class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-cyanBrand font-black text-xs uppercase tracking-[0.18em] mb-4">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> To‘g‘rilash komandasi
+                                </div>
+                                <div class="text-2xl md:text-3xl font-black text-ink leading-snug">window =
+                                    cv2.flip(window, 1)
+                                </div>
+                                <p class="mt-4 text-slate-600 text-lg leading-8">Bu yozuv kod blokida emas, oddiy matn
+                                    ko‘rinishida berildi. Ushbu buyruq kamera tasvirini gorizontal tomonga aylantirib,
+                                    oynadagi harakatni tabiiy ko‘rinishga keltiradi.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel-fit reveal" style="min-height:390px; height:390px;">
+                        <div class="grid gap-4 h-full content-center">
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-camera-rotate"></i>
+                                </div>
+                                <div class="font-black text-xl mb-2">Nega kerak?</div>
+                                <p class="text-slate-600">Agar qo‘lingizni o‘ng tomonga olib borsangiz, ekranda chap
+                                    tomonga ketayotgandek ko‘rinsa, demak tasvir teskari turibdi.</p>
+                            </div>
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+                                <div class="text-3xl text-cyanBrand mb-3"><i
+                                        class="fa-solid fa-wand-magic-sparkles"></i></div>
+                                <div class="font-black text-xl mb-2">Natija</div>
+                                <p class="text-slate-600"><span class="font-mono">cv2.flip(..., 1)</span> yordamida
+                                    kamera ko‘rinishi oynadagi harakatga mos bo‘ladi va ishlash ancha qulaylashadi.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section
+                class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+            <div class="slide-inner py-2 md:py-3 relative z-10">
+                <div class="text-center reveal compact-head mb-6">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">
+                        Skelet
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Qo‘l skeletini chizish</h2>
+                    <p class="mt-3 text-slate-600 text-lg max-w-4xl mx-auto">Bu kod qo‘l aniqlangandan keyin nuqtalar va
+                        ularning bog‘lanishlarini oynada chizib beradi. Videoda qo‘l skeleti real vaqt rejimida qanday
+                        paydo bo‘lishi ko‘rsatiladi.</p></div>
+                <div class="fit-two-col">
+                    <div class="code-card compact-code" style="min-height:390px; height:390px;">
+                        <div class="code-toolbar cleaner">
+                            <div class="code-meta">
+                                <div class="code-dots"><span></span><span></span><span></span></div>
+                                <span>skeleton draw</span></div>
+                            <button class="copy-btn" onclick="copyCode(this)" type="button"><i
+                                    class="fa-regular fa-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre style="overflow-y:auto; white-space:pre-wrap; font-size:.95rem; line-height:1.65;"><code><span
+                                class="tok-k">if</span> <span class="tok-n">results</span>.<span class="tok-n">multi_hand_landmarks</span>:
+    <span class="tok-k">for</span> <span class="tok-n">landmark</span> <span class="tok-k">in</span> <span
+                                    class="tok-n">results</span>.<span class="tok-n">multi_hand_landmarks</span>:
+        <span class="tok-n">draw</span>.<span class="tok-f">draw_landmarks</span>(<span
+                                    class="tok-n">window</span>, <span class="tok-n">landmark</span>, <span
+                                    class="tok-n">mediapipe_hands</span>.<span
+                                    class="tok-n">HAND_CONNECTIONS</span>)</code></pre>
+                    </div>
+                    <div class="video-frame" style="min-height:390px; height:390px;">
+                        <video autoplay="" class="w-full object-cover bg-slate-900 shadow-soft border border-slate-200"
+                               controls="" loop="" muted="" playsinline="" preload="auto" src="5.mp4"></video>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section
+                class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+            <div class="slide-inner py-2 md:py-3 relative z-10">
+                <div class="text-center reveal compact-head mb-6">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">
+                        Barmoq uchlari
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Barmoq uchlarini aniqlash</h2>
+                    <p class="mt-3 text-slate-600 text-lg max-w-4xl mx-auto">Bu qismda har bir barmoq uchining
+                        koordinatasi olinadi va ular doira bilan belgilanadi. Videoda barmoq uchlari qanday aniqlanishi
+                        ko‘rsatiladi.</p></div>
+                <div class="fit-two-col">
+                    <div class="code-card compact-code" style="min-height:390px; height:390px;">
+                        <div class="code-toolbar cleaner">
+                            <div class="code-meta">
+                                <div class="code-dots"><span></span><span></span><span></span></div>
+                                <span>finger tips</span></div>
+                            <button class="copy-btn" onclick="copyCode(this)" type="button"><i
+                                    class="fa-regular fa-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre style="overflow-y:auto; white-space:pre-wrap;"><code><span class="tok-n">finger_tips</span> <span
+                                class="tok-op">=</span> [<span class="tok-s">4</span>, <span
+                                class="tok-s">8</span>, <span class="tok-s">12</span>, <span
+                                class="tok-s">16</span>, <span class="tok-s">20</span>]
+
+<span class="tok-k">for</span> <span class="tok-n">tip</span> <span class="tok-k">in</span> <span class="tok-n">finger_tips</span>:
+    <span class="tok-n">x</span> <span class="tok-op">=</span> <span class="tok-f">int</span>(<span class="tok-n">hand_landmarks</span>.<span
+                                    class="tok-n">landmark</span>[<span class="tok-n">tip</span>].<span
+                                    class="tok-n">x</span> <span class="tok-op">*</span> <span
+                                    class="tok-n">window</span>.<span class="tok-n">shape</span>[<span
+                                    class="tok-s">1</span>])
+    <span class="tok-n">y</span> <span class="tok-op">=</span> <span class="tok-f">int</span>(<span class="tok-n">hand_landmarks</span>.<span
+                                    class="tok-n">landmark</span>[<span class="tok-n">tip</span>].<span
+                                    class="tok-n">y</span> <span class="tok-op">*</span> <span
+                                    class="tok-n">window</span>.<span class="tok-n">shape</span>[<span
+                                    class="tok-s">0</span>])
+    <span class="tok-f">cv2</span>.<span class="tok-f">circle</span>(<span class="tok-n">window</span>, (<span
+                                    class="tok-n">x</span>, <span class="tok-n">y</span>), <span class="tok-s">10</span>, (<span
+                                    class="tok-s">0</span>, <span class="tok-s">255</span>, <span class="tok-s">0</span>), <span
+                                    class="tok-f">cv2</span>.<span class="tok-n">FILLED</span>)</code></pre>
+                    </div>
+                    <div class="video-frame" style="min-height:390px; height:390px;">
+                        <video autoplay="" class="w-full object-cover bg-slate-900 shadow-soft border border-slate-200"
+                               controls="" loop="" muted="" playsinline="" preload="auto" src="4.mp4"></video>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section
+                class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+            <div class="slide-inner py-2 md:py-3 relative z-10">
+                <div class="text-center reveal compact-head mb-6">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">
+                        Bosh barmoq
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Bosh barmoqni ochiq yoki yopiq ekanligini
+                        aniqlash</h2>
+                    <p class="mt-3 text-slate-600 text-lg max-w-4xl mx-auto"></div>
+                <div class="fit-two-col thumb-wide">
+                    <div class="code-card compact-code wide-code" style="min-height:390px; height:390px;">
+                        <div class="code-toolbar cleaner">
+                            <div class="code-meta">
+                                <div class="code-dots"><span></span><span></span><span></span></div>
+                                <span>bosh barmoq holati</span></div>
+                            <button class="copy-btn" onclick="copyCode(this)" type="button"><i
+                                    class="fa-regular fa-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre style="overflow-y:auto; white-space:pre-wrap;"><code><span class="tok-n">finger_tips</span> <span
+                                class="tok-op">=</span> [<span class="tok-s">4</span>, <span
+                                class="tok-s">8</span>, <span class="tok-s">12</span>, <span
+                                class="tok-s">16</span>, <span class="tok-s">20</span>]
+
+<span class="tok-k">for</span> <span class="tok-n">tip</span> <span class="tok-k">in</span> <span class="tok-n">finger_tips</span>:
+    <span class="tok-k">if</span> <span class="tok-n">tip</span> <span class="tok-op">==</span> <span
+                                    class="tok-s">4</span>:
+        <span class="tok-k">if</span> <span class="tok-n">hand_landmarks</span>.<span
+                                    class="tok-n">landmark</span>[<span class="tok-n">tip</span>].<span
+                                    class="tok-n">x</span> <span class="tok-op">&lt;</span> <span class="tok-n">hand_landmarks</span>.<span
+                                    class="tok-n">landmark</span>[<span class="tok-n">tip</span> <span
+                                    class="tok-op">-</span> <span class="tok-s">1</span>].<span class="tok-n">x</span>:
+            <span class="tok-f">cv2</span>.<span class="tok-f">putText</span>(<span class="tok-n">window</span>, <span
+                                    class="tok-s">"Bosh barmoq ochiq"</span>, (<span class="tok-s">50</span>, <span
+                                    class="tok-s">100</span>), <span class="tok-f">cv2</span>.<span class="tok-n">FONT_HERSHEY_SIMPLEX</span>, <span
+                                    class="tok-s">1</span>, <span class="tok-n">green</span>, <span
+                                    class="tok-s">3</span>)
+        <span class="tok-k">else</span>:
+            <span class="tok-f">cv2</span>.<span class="tok-f">putText</span>(<span class="tok-n">window</span>, <span
+                                    class="tok-s">"Bosh barmoq yopiq"</span>, (<span class="tok-s">50</span>, <span
+                                    class="tok-s">100</span>), <span class="tok-f">cv2</span>.<span class="tok-n">FONT_HERSHEY_SIMPLEX</span>, <span
+                                    class="tok-s">1</span>, <span class="tok-n">red</span>, <span class="tok-s">3</span>)</code></pre>
+                    </div>
+                    <div class="video-frame" style="min-height:390px; height:390px;">
+                        <video autoplay="" class="w-full object-cover bg-slate-900 shadow-soft border border-slate-200"
+                               controls="" loop="" muted="" playsinline="" preload="auto" src="7.mp4"></video>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="slide bg-white custom-scrollbar">
+            <div class="slide-inner mini-gap">
+                <div class="text-center mb-8 reveal compact-head">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">
+                        Mustaqil ish
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Barcha barmoqlar holatini tekshiring</h2>
+                    <p class="mt-3 text-slate-600 text-lg max-w-4xl mx-auto">Har bir barmoq ochiq yoki yopiq ekanini
+                        alohida aniqlab, ekranga chiqaradigan dastur tuzing.</p></div>
+                <div class="fit-two-col">
+                    <div class="panel-fit reveal">
+                        <div class="grid md:grid-cols-2 gap-4 h-full">
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-hand-point-up"></i>
+                                </div>
+                                <div class="font-black text-xl mb-2">Bosh barmoqni tekshiring</div>
+                                <p class="text-slate-600">Bosh barmoq x koordinatasini oldingi bo‘g‘in bilan
+                                    solishtiring.</p></div>
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-hand-sparkles"></i>
+                                </div>
+                                <div class="font-black text-xl mb-2">Qolgan 4 barmoqni tekshiring</div>
+                                <p class="text-slate-600">Har bir barmoq uchini uning ikki bo‘g‘in oldingi nuqtasi bilan
+                                    solishtiring.</p></div>
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-list-check"></i></div>
+                                <div class="font-black text-xl mb-2">Natijani chiqarish</div>
+                                <p class="text-slate-600">Har bir barmoq uchun ochiq yoki yopiq degan matn
+                                    chiqaring.</p></div>
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-table-list"></i></div>
+                                <div class="font-black text-xl mb-2">Ekranga tartibli yozing</div>
+                                <p class="text-slate-600">Bosh barmoq, ko‘rsatgich barmoq, o‘rta barmoq, nomsiz barmoq
+                                    va jimjiloq ketma-ketligida ko‘rsating.</p></div>
+                        </div>
+                    </div>
+                    <div class="reveal flex items-center justify-center">
+                        <div class="video-frame video-frame-sm with-label w-full" style="height:320px; min-height:320px;">
+                            <div class="video-label">
+                                <div class="chip"><i class="fa-solid fa-circle-play"></i> Namuna video</div>
+                            </div>
+                            <video autoplay=""
+                                   class="w-full object-cover bg-slate-900 shadow-soft border border-slate-200"
+                                   controls="" loop="" muted="" playsinline="" src="8.mp4"></video>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="slide bg-white custom-scrollbar">
+            <div class="slide-inner mini-gap">
+                <div class="text-center mb-8 reveal compact-head">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">
+                        Homework
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Barmoqlarni sanash dasturi</h2>
+                    <p class="mt-3 text-slate-600 text-lg max-w-4xl mx-auto">Misol sifatida videodagi natijaga o‘xshash
+                        barmoq sonini hisoblaydigan dastur yarating.</p></div>
+                <div class="fit-two-col">
+                    <div class="panel-fit reveal">
+                        <div class="grid md:grid-cols-2 gap-4 h-full">
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-calculator"></i></div>
+                                <div class="font-black text-xl mb-2">Barmoqlarni sanang</div>
+                                <p class="text-slate-600">Ochiq turgan barmoqlar sonini hisoblang.</p></div>
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-hand"></i></div>
+                                <div class="font-black text-xl mb-2">Bosh barmoqni alohida qo‘shing</div>
+                                <p class="text-slate-600">Bosh barmoq uchun x koordinata orqali tekshiruv qiling.</p>
+                            </div>
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-arrows-up-down"></i>
+                                </div>
+                                <div class="font-black text-xl mb-2">Qolganlarni y orqali tekshiring</div>
+                                <p class="text-slate-600">Qolgan barmoqlar uchun tip va tip-2 nuqtalarni
+                                    solishtiring.</p></div>
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-font"></i></div>
+                                <div class="font-black text-xl mb-2">Natijani oynaga chiqaring</div>
+                                <p class="text-slate-600">Masalan: Barmoqlar soni: 2 ko‘rinishida yozdiring.</p></div>
+                        </div>
+                    </div>
+                    <div class="video-frame reveal">
+                        <video autoplay="" class="w-full object-cover bg-slate-900 shadow-soft border border-slate-200"
+                               controls="" loop="" muted="" playsinline="" src="1.mp4"></video>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="slide bg-slate-950 text-white relative custom-scrollbar diamond-bg">
+            <div class="slide-inner min-h-full flex items-center justify-center relative z-10">
+                <div class="max-w-4xl text-center">
+                    <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-cyanBrand/15 border border-cyanBrand/30 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs md:text-sm mb-6">
+                        <i class="fa-solid fa-circle-question"></i> Yakun
+                    </div>
+                    <h2 class="text-5xl md:text-7xl font-black tracking-tighter leading-tight">Mavzu shulardan iborat
+                        edi</h2>
+                    <p class="mt-5 text-xl md:text-3xl font-extrabold text-slate-200">Savollar?</p>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+<script>function copyCode(btn) {
+    const code = btn.closest('.code-card').querySelector('code, pre').innerText;
+    navigator.clipboard.writeText(code).then(() => {
+        btn.classList.add('copied');
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
+        setTimeout(() => {
+            btn.classList.remove('copied');
+            btn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy';
+        }, 1400);
+    });
+}
+
+const slidesWrapper = document.getElementById('slidesWrapper');
+const slides = Array.from(document.querySelectorAll('.slide'));
+const counter = document.getElementById('counter');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+let current = 0;
+
+function updateSlide() {
+    slidesWrapper.style.transform = `translateX(-${current * 100}%)`;
+    counter.textContent = `${current + 1} / ${slides.length}`;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === slides.length - 1;
+    prevBtn.classList.toggle('opacity-50', current === 0);
+    nextBtn.classList.toggle('opacity-50', current === slides.length - 1);
+    revealCurrent();
+}
+
+function revealCurrent() {
+    slides[current].querySelectorAll('.reveal').forEach((el, i) => {
+        setTimeout(() => el.classList.add('active'), i * 80);
+    });
+}
+
+prevBtn.addEventListener('click', () => {
+    if (current > 0) {
+        current--;
+        updateSlide();
+    }
+});
+nextBtn.addEventListener('click', () => {
+    if (current < slides.length - 1) {
+        current++;
+        updateSlide();
+    }
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' && current < slides.length - 1) {
+        current++;
+        updateSlide();
+    }
+    if (e.key === 'ArrowLeft' && current > 0) {
+        current--;
+        updateSlide();
+    }
+});
+
+let startX = 0;
+const touchArea = document.getElementById('touchArea');
+touchArea.addEventListener('touchstart', (e) => startX = e.changedTouches[0].screenX, {passive: true});
+touchArea.addEventListener('touchend', (e) => {
+    const diff = e.changedTouches[0].screenX - startX;
+    if (diff < -50 && current < slides.length - 1) {
+        current++;
+        updateSlide();
+    }
+    if (diff > 50 && current > 0) {
+        current--;
+        updateSlide();
+    }
+}, {passive: true});
+
+updateSlide();
+</script>
+</body>
+</html>

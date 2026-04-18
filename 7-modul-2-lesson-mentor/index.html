@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDP Junior Teacher Guide — Shakllar chizish · Dars 2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cyanBrand: '#19d4e5',
+            deep: '#0F172A',
+            ink: '#082032',
+            violetSoft: '#7C3AED',
+            pinkSoft: '#EC4899',
+            emeraldSoft: '#10B981',
+            orangeSoft: '#F59E0B'
+          },
+          boxShadow: {
+            glow: '0 0 45px rgba(25,212,229,.18)',
+            soft: '0 20px 60px rgba(15,23,42,.18)'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Montserrat', sans-serif; background:#0F172A; color:#E5EEF7; }
+    .font-mono { font-family: 'Fira Code', monospace; }
+    .glass { background: rgba(15,23,42,.82); backdrop-filter: blur(16px); }
+    .card { background: linear-gradient(180deg, rgba(30,41,59,.96), rgba(15,23,42,.96)); border:1px solid rgba(148,163,184,.14); }
+    .card:hover { border-color: rgba(25,212,229,.35); transform: translateY(-2px); }
+    .timeline::before { content:''; position:absolute; left:20px; top:0; bottom:0; width:2px; background:linear-gradient(to bottom, #19d4e5, #7C3AED, #EC4899, #10B981); }
+    .dot { position:absolute; left:10px; top:28px; width:22px; height:22px; border-radius:999px; background:#0F172A; border:4px solid #19d4e5; z-index:10; }
+    .tip { background: rgba(251,191,36,.08); border-left: 4px solid #FBBF24; }
+    .prompt { background: rgba(124,58,237,.12); border:1px dashed rgba(167,139,250,.45); }
+    .code { background:#0b1220; border:1px solid rgba(148,163,184,.16); }
+    .hero-grid { background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 28px 28px; }
+    .mini-stage { background: radial-gradient(circle at top, rgba(255,255,255,.05), transparent 36%), #020817; }
+  </style>
+</head>
+<body class="min-h-screen selection:bg-cyanBrand selection:text-deep">
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="absolute top-0 right-0 w-[32rem] h-[32rem] rounded-full bg-violetSoft/20 blur-3xl"></div>
+    <div class="absolute bottom-0 left-0 w-[32rem] h-[32rem] rounded-full bg-cyanBrand/10 blur-3xl"></div>
+  </div>
+
+  <header class="glass sticky top-0 z-50 h-20 border-b border-white/10">
+    <div class="max-w-7xl mx-auto h-full px-6 lg:px-10 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-cyanBrand flex items-center justify-center shadow-glow">
+          <div class="w-7 h-4 rounded-full bg-deep flex items-center justify-center text-[8px] text-cyanBrand font-black">&gt;_</div>
+        </div>
+        <div class="leading-none">
+          <div class="text-white font-black text-xl tracking-tight">Teacher <span class="text-cyanBrand">Guide</span></div>
+          <div class="text-[11px] uppercase tracking-[0.2em] text-slate-400 font-bold mt-1">Dars 2 · Shakllar chizish</div>
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-6 text-sm font-bold text-slate-300">
+        <a href="#maqsad" class="hover:text-white">Maqsad</a>
+        <a href="#xarita" class="hover:text-white">Dars xaritasi</a>
+        <a href="#promptlar" class="hover:text-white">Promptlar</a>
+        <a href="#homework" class="hover:text-white">Homework</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 md:px-8 lg:px-10 py-10 md:py-14">
+    <section class="relative overflow-hidden rounded-[2rem] border border-white/10 bg-slate-900 hero-grid p-8 md:p-12 mb-12 shadow-glow">
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(124,58,237,.22),transparent_30%),radial-gradient(circle_at_bottom_left,rgba(25,212,229,.18),transparent_28%)]"></div>
+      <div class="relative z-10 grid lg:grid-cols-[1.15fr_0.85fr] gap-10 items-center">
+        <div>
+          <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cyanBrand/15 text-cyanBrand font-black tracking-widest uppercase text-xs border border-cyanBrand/20 mb-5">
+            Teacher version
+          </div>
+          <h1 class="text-4xl md:text-5xl font-black text-white leading-tight tracking-tight mb-5">
+            Shakllar chizish bo‘yicha <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyanBrand via-sky-300 to-violetSoft">teacher qo‘llanma</span>
+          </h1>
+          <p class="text-slate-300 text-lg leading-relaxed max-w-3xl mb-6">
+            Bu sayt o‘qituvchi uchun mo‘ljallangan. Unda darsni qanday ritmda o‘tish, qaysi joyda nima tushuntirish, qanday misol ko‘rsatish va homeworkni qanday berish kerakligi bosqichma-bosqich yozilgan.
+          </p>
+          <div class="grid sm:grid-cols-3 gap-4 max-w-3xl">
+            <div class="rounded-2xl border border-white/10 bg-slate-800/80 p-4">
+              <div class="text-cyanBrand text-xl mb-2"><i class="fas fa-bullseye"></i></div>
+              <div class="text-xs uppercase tracking-widest text-slate-400 font-bold">Maqsad</div>
+              <div class="text-white font-black mt-1">OpenCV shakllari</div>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-slate-800/80 p-4">
+              <div class="text-emeraldSoft text-xl mb-2"><i class="fas fa-clock"></i></div>
+              <div class="text-xs uppercase tracking-widest text-slate-400 font-bold">Dars vaqti</div>
+              <div class="text-white font-black mt-1">60–80 daqiqa</div>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-slate-800/80 p-4">
+              <div class="text-pinkSoft text-xl mb-2"><i class="fas fa-shapes"></i></div>
+              <div class="text-xs uppercase tracking-widest text-slate-400 font-bold">Asosiy mavzu</div>
+              <div class="text-white font-black mt-1">Rectangle · Circle · Line</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="rounded-[2rem] border border-white/10 bg-slate-800 p-6 shadow-soft">
+            <div class="grid grid-cols-3 gap-3 mb-4">
+              <div class="rounded-2xl bg-cyanBrand/10 border border-cyanBrand/20 p-4 text-center">
+                <i class="fa-regular fa-square text-cyanBrand text-3xl"></i>
+                <div class="mt-2 text-xs text-slate-300 font-bold">Rectangle</div>
+              </div>
+              <div class="rounded-2xl bg-violetSoft/10 border border-violetSoft/20 p-4 text-center">
+                <i class="fa-regular fa-circle text-violetSoft text-3xl"></i>
+                <div class="mt-2 text-xs text-slate-300 font-bold">Circle</div>
+              </div>
+              <div class="rounded-2xl bg-pinkSoft/10 border border-pinkSoft/20 p-4 text-center">
+                <i class="fa-solid fa-slash text-pinkSoft text-3xl"></i>
+                <div class="mt-2 text-xs text-slate-300 font-bold">Line</div>
+              </div>
+            </div>
+            <div class="rounded-3xl bg-slate-900 border border-white/10 p-5">
+              <div class="text-white font-black text-lg mb-2">Darsdagi oqim</div>
+              <div class="text-slate-400 text-sm leading-relaxed">Oyna hajmi → ranglar → to‘rtburchak → ichini bo‘yash → yuzlarga shakl chizish → aylana → chiziq → mustaqil ish → homework.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="maqsad" class="mb-12">
+      <div class="card rounded-[2rem] p-8 md:p-10 transition-all">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Dars maqsadi</div>
+            <h2 class="text-3xl font-black text-white">O‘quvchi dars oxirida nimani bilishi kerak?</h2>
+          </div>
+          <div class="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-sm font-bold text-slate-300">Beginner level</div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-6 text-slate-300 leading-relaxed">
+          <div class="rounded-2xl bg-slate-900/70 border border-white/10 p-6">
+            O‘quvchi OpenCV ichida <b class="text-white">oyna hajmini boshqarish</b>, rasmni o‘qish va oddiy preview chiqarishni tushunishi kerak.
+          </div>
+          <div class="rounded-2xl bg-slate-900/70 border border-white/10 p-6">
+            O‘quvchi <b class="text-white">rectangle</b>, <b class="text-white">circle</b> va <b class="text-white">line</b> funksiyalarining asosiy parametrlarini amalda ishlatib ko‘rishi kerak.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="xarita" class="mb-12">
+      <div class="mb-6">
+        <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Step by step</div>
+        <h2 class="text-3xl font-black text-white">Dars o‘tish xaritasi</h2>
+      </div>
+
+      <div class="relative timeline pl-14 space-y-8">
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black text-xs uppercase tracking-widest border border-cyanBrand/20">1-qadam · kirish</span>
+            <span class="text-xs text-slate-400 font-bold">5–7 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Avval oynani boshqarish g‘oyasini tushuntiring</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>cv2.namedWindow("PDP Junior", cv2.WINDOW_NORMAL)
+cv2.resizeWindow("PDP Junior", 1000, 700)</pre></div>
+          <p class="text-slate-300 leading-relaxed">Bu yerda o‘quvchiga “avval oyna yaratiladi, keyin o‘lchami beriladi” degan ketma-ketlikni aniq ayting. Ikkala qator birga yozilishi kerakligini alohida urg‘ulang.</p>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#38BDF8"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-sky-400/10 text-sky-300 font-black text-xs uppercase tracking-widest border border-sky-400/20">2-qadam · ranglar</span>
+            <span class="text-xs text-slate-400 font-bold">5–6 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">BGR rang formatini juda sodda misol bilan bering</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>red   = (0, 0, 255)
+green = (0, 255, 0)
+blue  = (255, 0, 0)</pre></div>
+          <div class="tip rounded-r-2xl p-4 text-sm text-amber-100/90 leading-relaxed">O‘quvchilar ko‘pincha RGB deb o‘ylaydi. OpenCV odatda BGR bilan ishlashini aynan shu yerda aytib qo‘ying.</div>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#EF4444"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-red-400/10 text-red-300 font-black text-xs uppercase tracking-widest border border-red-400/20">3-qadam · rectangle</span>
+            <span class="text-xs text-slate-400 font-bold">10–12 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">To‘rtburchak chizishni koordinata bilan bog‘lab tushuntiring</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>rect = cv2.rectangle(image, (100, 100), (200, 200), red, 4)</pre></div>
+          <p class="text-slate-300 leading-relaxed mb-4">Bu qismda <b class="text-white">(x1, y1)</b> boshlanish nuqtasi, <b class="text-white">(x2, y2)</b> qarama-qarshi nuqta ekanini doskada yoki ekranda ko‘rsatib bering. O‘quvchi shaklni nuqta bilan tasavvur qilishi kerak.</p>
+          <div class="grid md:grid-cols-3 gap-4">
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5"><div class="text-white font-black mb-2">(x1, y1)</div><div class="text-sm text-slate-400">boshlanish nuqtasi</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5"><div class="text-white font-black mb-2">(x2, y2)</div><div class="text-sm text-slate-400">qarama-qarshi nuqta</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5"><div class="text-white font-black mb-2">4</div><div class="text-sm text-slate-400">chiziq qalinligi</div></div>
+          </div>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#22C55E"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-emerald-400/10 text-emerald-300 font-black text-xs uppercase tracking-widest border border-emerald-400/20">4-qadam · fill</span>
+            <span class="text-xs text-slate-400 font-bold">5–7 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Shakl ichini bo‘yashda -1 ishlatilishini ko‘rsating</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>cv2.rectangle(image, (100, 100), (200, 200), green, -1)</pre></div>
+          <p class="text-slate-300 leading-relaxed">Bu yerda “100 ham bo‘yashi mumkin, lekin amaliyotda <b class="text-white">-1</b> aniq va toza usul” degan fikrni ayting. O‘quvchi bu qiymatning ma’nosini eslab qolishi kerak.</p>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#2563EB"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-blue-400/10 text-blue-300 font-black text-xs uppercase tracking-widest border border-blue-400/20">5-qadam · circle</span>
+            <span class="text-xs text-slate-400 font-bold">8–10 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Aylana chizishda markaz va radiusga alohida to‘xtaling</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>cv2.circle(image, (100, 100), 50, green, thickness=5)</pre></div>
+          <div class="grid md:grid-cols-3 gap-5">
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5"><div class="text-white font-black mb-2">(100, 100)</div><div class="text-sm text-slate-400">markaz nuqta</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5"><div class="text-white font-black mb-2">50</div><div class="text-sm text-slate-400">radius</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5"><div class="text-white font-black mb-2">thickness=5</div><div class="text-sm text-slate-400">qalinlik</div></div>
+          </div>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#06B6D4"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-cyan-400/10 text-cyan-300 font-black text-xs uppercase tracking-widest border border-cyan-400/20">6-qadam · line</span>
+            <span class="text-xs text-slate-400 font-bold">8–10 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Chiziq ikki nuqta orasida qurilishini ko‘rsating</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>cv2.line(image, (100, 200), (200, 200), cyan, thickness=5)</pre></div>
+          <p class="text-slate-300 leading-relaxed">Bu yerda o‘quvchi “birinchi nuqta boshlanish, ikkinchi nuqta tugash” ekanini aniq tushunsin. Gorizontal misol eng qulay ko‘rinadi.</p>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#7C3AED"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-violetSoft/10 text-violetSoft font-black text-xs uppercase tracking-widest border border-violetSoft/20">7-qadam · mustaqil ish</span>
+            <span class="text-xs text-slate-400 font-bold">10–12 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Yuzlarga rectangle va circle chizdiring</h3>
+          <p class="text-slate-300 leading-relaxed mb-5">Bitta rasm ustida avval to‘rtburchak, keyin aylana bilan yuz qismlarini belgilash topshirig‘ini bering. Bu darsdagi eng foydali amaliy mashq bo‘ladi.</p>
+          <div class="rounded-[2rem] border border-white/10 bg-slate-900 p-5">
+            <div class="text-white font-black mb-3">Mentor uchun tavsiya</div>
+            <ul class="space-y-2 text-sm text-slate-300">
+              <li>• O‘quvchini aniq koordinata topishga qiynamang</li>
+              <li>• Taxminiy joylashtirish ham qabul qilinadi</li>
+              <li>• Muhimi: funksiyani to‘g‘ri ishlatishi</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#F59E0B"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-amber-300/10 text-amber-300 font-black text-xs uppercase tracking-widest border border-amber-300/20">8-qadam · yakun</span>
+            <span class="text-xs text-slate-400 font-bold">5 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Mavzuni 4 kalit so‘z bilan yopib chiqing</h3>
+          <div class="grid md:grid-cols-4 gap-4">
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5 text-center"><div class="text-white font-black">Oyna</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5 text-center"><div class="text-white font-black">Rectangle</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5 text-center"><div class="text-white font-black">Circle</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5 text-center"><div class="text-white font-black">Line</div></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="promptlar" class="mb-12">
+      <div class="card rounded-[2rem] p-8 md:p-10 transition-all">
+        <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Mentor promptlari</div>
+        <h2 class="text-3xl font-black text-white mb-6">Darsni tez tayyorlash uchun foydali promptlar</h2>
+        <div class="grid lg:grid-cols-3 gap-5">
+          <div class="prompt rounded-2xl p-5">
+            <div class="text-white font-black mb-3">Nazariya uchun</div>
+            <p class="font-mono text-[12px] leading-relaxed text-slate-200">OpenCV da rectangle, circle va line funksiyalarini 12 yoshli o‘quvchi tushunadigan tilda tushuntir.</p>
+          </div>
+          <div class="prompt rounded-2xl p-5">
+            <div class="text-white font-black mb-3">Kod izohi uchun</div>
+            <p class="font-mono text-[12px] leading-relaxed text-slate-200">cv2.rectangle(image, (100, 100), (200, 200), red, 4) kodini satrma-satr sodda izohlab ber.</p>
+          </div>
+          <div class="prompt rounded-2xl p-5">
+            <div class="text-white font-black mb-3">Homework uchun</div>
+            <p class="font-mono text-[12px] leading-relaxed text-slate-200">Shakllar chizish bo‘yicha beginner daraja uchun 5 ta homework va 3 ta extra homework yozib ber.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="homework">
+      <div class="card rounded-[2rem] p-8 md:p-10 border border-violetSoft/30 shadow-[0_0_30px_rgba(124,58,237,0.12)]">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <div class="text-violetSoft font-black uppercase tracking-[0.2em] text-xs mb-2">Homework</div>
+            <h2 class="text-3xl font-black text-white">O‘quvchi saytidagi uyga vazifaga mos</h2>
+          </div>
+          <div class="px-4 py-2 rounded-full bg-violetSoft/10 border border-violetSoft/20 text-sm font-bold text-violetSoft">Majburiy</div>
+        </div>
+        <ol class="space-y-3 text-slate-300 leading-relaxed list-decimal pl-6 mb-8">
+          <li>Darsda yozilgan kodlarni qayta tahlil qilish.</li>
+          <li>2 ta o‘zingiz tushgan rasmni PyCharm ga yuklash.</li>
+          <li>Oyna o‘lchamini rasm o‘lchamiga moslash.</li>
+          <li>Rasmdagi yuz qismini to‘rtburchak bilan belgilash.</li>
+          <li>Xuddi shu ishni endi circle yordamida bajarish.</li>
+        </ol>
+
+        <div class="grid md:grid-cols-2 gap-5">
+          <div class="rounded-2xl bg-slate-900 border border-white/10 p-5">
+            <div class="text-white font-black mb-3">Extra Homework</div>
+            <ul class="space-y-2 text-sm text-slate-300">
+              <li>• Bitta rasmga rectangle, circle va line ni birgalikda chizish.</li>
+              <li>• 3 xil rang bilan bir xil shaklni sinab ko‘rish.</li>
+              <li>• Fill uchun -1 ni ishlatib, natijani screenshot qilish.</li>
+            </ul>
+          </div>
+          <div class="rounded-2xl bg-slate-900 border border-white/10 p-5">
+            <div class="text-white font-black mb-3">Mentor checklist</div>
+            <ul class="space-y-2 text-sm text-slate-300">
+              <li>• O‘quvchi rectangle parametrlari ma’nosini tushundimi?</li>
+              <li>• Circle da markaz va radiusni farqlay oldimi?</li>
+              <li>• Line ikki nuqta orasida chizilishini tushundimi?</li>
+              <li>• Homework mustaqil bajarishga tayyormi?</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="py-10 border-t border-white/10 text-center text-slate-500 text-sm">
+    Teacher qo‘llanma sayti · Shakllar chizish darsi uchun tayyorlandi
+  </footer>
+</body>
+</html>

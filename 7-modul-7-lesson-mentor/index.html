@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDP Junior Teacher Guide — HandVolume · Dars 7</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cyanBrand: '#19d4e5',
+            deep: '#0F172A',
+            ink: '#082032',
+            violetSoft: '#7C3AED',
+            pinkSoft: '#EC4899',
+            emeraldSoft: '#10B981',
+            orangeSoft: '#F59E0B'
+          },
+          boxShadow: {
+            glow: '0 0 45px rgba(25,212,229,.18)',
+            soft: '0 20px 60px rgba(15,23,42,.18)',
+            card: '0 20px 50px rgba(2,6,23,.28)'
+          },
+          keyframes: {
+            floatY: {
+              '0%,100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-10px)' }
+            },
+            pulseRing: {
+              '0%': { transform: 'scale(.92)', opacity: '.65' },
+              '100%': { transform: 'scale(1.18)', opacity: '0' }
+            },
+            shimmer: {
+              '0%': { backgroundPosition: '-200% 0' },
+              '100%': { backgroundPosition: '200% 0' }
+            }
+          },
+          animation: {
+            floatY: 'floatY 3.2s ease-in-out infinite',
+            pulseRing: 'pulseRing 1.8s linear infinite',
+            shimmer: 'shimmer 3s linear infinite'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Montserrat', sans-serif; background:#0F172A; color:#E5EEF7; }
+    .font-mono { font-family: 'Fira Code', monospace; }
+    .glass { background: rgba(15,23,42,.82); backdrop-filter: blur(16px); }
+    .card { background: linear-gradient(180deg, rgba(30,41,59,.96), rgba(15,23,42,.96)); border:1px solid rgba(148,163,184,.14); transition: .25s ease; }
+    .card:hover { border-color: rgba(25,212,229,.35); transform: translateY(-2px); }
+    .timeline::before { content:''; position:absolute; left:20px; top:0; bottom:0; width:2px; background:linear-gradient(to bottom, #19d4e5, #7C3AED, #EC4899, #10B981); }
+    .dot { position:absolute; left:10px; top:28px; width:22px; height:22px; border-radius:999px; background:#0F172A; border:4px solid #19d4e5; z-index:10; }
+    .tip { background: rgba(251,191,36,.08); border-left: 4px solid #FBBF24; }
+    .prompt { background: rgba(124,58,237,.12); border:1px dashed rgba(167,139,250,.45); }
+    .code { background:#0b1220; border:1px solid rgba(148,163,184,.16); }
+    .hero-grid { background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 28px 28px; }
+    .hero-stage {
+      position: relative;
+      overflow: hidden;
+      min-height: 360px;
+      border-radius: 28px;
+      background: radial-gradient(circle at top, rgba(255,255,255,.05), transparent 36%), #020817;
+    }
+    .pulse-box::before {
+      content:''; position:absolute; inset:-8px; border-radius:18px;
+      border:2px solid rgba(25,212,229,.42); animation:pulseRing 1.8s linear infinite;
+    }
+    .shine {
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.18) 50%, rgba(255,255,255,0) 100%);
+      background-size: 200% 100%; animation: shimmer 3s linear infinite;
+    }
+    .guide-badge {
+      background: linear-gradient(90deg, rgba(25,212,229,.14), rgba(124,58,237,.14));
+      border:1px solid rgba(255,255,255,.08);
+    }
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="min-h-screen selection:bg-cyanBrand selection:text-deep">
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="absolute top-0 right-0 w-[32rem] h-[32rem] rounded-full bg-violetSoft/20 blur-3xl"></div>
+    <div class="absolute bottom-0 left-0 w-[32rem] h-[32rem] rounded-full bg-cyanBrand/10 blur-3xl"></div>
+  </div>
+
+  <header class="glass sticky top-0 z-50 h-20 border-b border-white/10">
+    <div class="max-w-7xl mx-auto h-full px-6 lg:px-10 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-cyanBrand flex items-center justify-center shadow-glow">
+          <div class="w-7 h-4 rounded-full bg-deep flex items-center justify-center text-[8px] text-cyanBrand font-black">&gt;_</div>
+        </div>
+        <div class="leading-none">
+          <div class="text-white font-black text-xl tracking-tight">Teacher <span class="text-cyanBrand">Guide</span></div>
+          <div class="text-[11px] uppercase tracking-[0.2em] text-slate-400 font-bold mt-1">Dars 7 · HandVolume</div>
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-6 text-sm font-bold text-slate-300">
+        <a href="#maqsad" class="hover:text-white">Maqsad</a>
+        <a href="#xarita" class="hover:text-white">Dars xaritasi</a>
+        <a href="#demo" class="hover:text-white">Demo</a>
+        <a href="#homework" class="hover:text-white">Homework</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 md:px-8 lg:px-10 py-10 md:py-14">
+    <section class="relative overflow-hidden rounded-[2rem] border border-white/10 bg-slate-900 hero-grid p-8 md:p-12 mb-12 shadow-glow">
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(124,58,237,.22),transparent_30%),radial-gradient(circle_at_bottom_left,rgba(25,212,229,.18),transparent_28%)]"></div>
+      <div class="relative z-10 grid lg:grid-cols-[1.1fr_0.9fr] gap-10 items-center">
+        <div>
+          <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cyanBrand/15 text-cyanBrand font-black tracking-widest uppercase text-xs border border-cyanBrand/20 mb-5">
+            Teacher version
+          </div>
+          <h1 class="text-4xl md:text-5xl font-black text-white leading-tight tracking-tight mb-5">
+            HandVolume bo‘yicha <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyanBrand via-sky-300 to-violetSoft">teacher qo‘llanma</span>
+          </h1>
+          <p class="text-slate-300 text-lg leading-relaxed max-w-3xl mb-6">
+            Bu qo‘llanma o‘qituvchi uchun tayyorlangan. Darsda o‘quvchilarga kamera ochish, qo‘lni topish, landmark nuqtalarni olish, bosh va ko‘rsatgich barmoqlar orasidagi masofani hisoblash va shu qiymatni volume boshqarishga ulash qanday tushuntirilishi bosqichma-bosqich berilgan.
+          </p>
+          <div class="grid sm:grid-cols-3 gap-4 max-w-3xl">
+            <div class="rounded-2xl border border-white/10 bg-slate-800/80 p-4">
+              <div class="text-cyanBrand text-xl mb-2"><i class="fas fa-camera"></i></div>
+              <div class="text-xs uppercase tracking-widest text-slate-400 font-bold">1-bo‘lim</div>
+              <div class="text-white font-black mt-1">Camera + Hand</div>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-slate-800/80 p-4">
+              <div class="text-pinkSoft text-xl mb-2"><i class="fas fa-ruler-horizontal"></i></div>
+              <div class="text-xs uppercase tracking-widest text-slate-400 font-bold">2-bo‘lim</div>
+              <div class="text-white font-black mt-1">Distance + Progress</div>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-slate-800/80 p-4">
+              <div class="text-violetSoft text-xl mb-2"><i class="fas fa-volume-high"></i></div>
+              <div class="text-xs uppercase tracking-widest text-slate-400 font-bold">3-bo‘lim</div>
+              <div class="text-white font-black mt-1">pycaw audio</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="rounded-[2rem] border border-white/10 bg-slate-800 p-6 shadow-soft">
+            <div class="hero-stage border border-white/10 p-3 mb-4">
+              <div class="w-full h-[330px] rounded-[22px] bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 relative overflow-hidden">
+                <div class="absolute inset-0 shine opacity-30"></div>
+                <div class="absolute left-[14%] top-[16%] w-[24%] h-[38%] border-[4px] border-cyanBrand rounded-3xl pulse-box"></div>
+                <div class="absolute right-[14%] top-[16%] w-[24%] h-[38%] border-[4px] border-pinkSoft rounded-3xl pulse-box" style="animation-delay:.7s"></div>
+                <div class="absolute left-[35%] bottom-[16%] w-[30%] h-[20%] border-[4px] border-violetSoft rounded-3xl pulse-box" style="animation-delay:1.1s"></div>
+                <div class="absolute left-[13%] top-[10%] text-cyanBrand font-black text-xs uppercase tracking-[0.2em] bg-slate-950/70 px-3 py-1 rounded-full">Thumb</div>
+                <div class="absolute right-[12%] top-[10%] text-pinkSoft font-black text-xs uppercase tracking-[0.2em] bg-slate-950/70 px-3 py-1 rounded-full">Index</div>
+                <div class="absolute left-[38%] bottom-[11%] text-violetSoft font-black text-xs uppercase tracking-[0.2em] bg-slate-950/70 px-3 py-1 rounded-full">Volume</div>
+                <div class="absolute left-[10%] bottom-[6%] right-[10%] rounded-3xl border border-white/10 bg-slate-950/70 p-4">
+                  <div class="grid grid-cols-3 gap-3 text-center">
+                    <div class="rounded-2xl bg-cyanBrand/10 border border-cyanBrand/20 p-3">
+                      <div class="text-cyanBrand text-xl mb-1"><i class="fa-solid fa-hand"></i></div>
+                      <div class="text-xs text-slate-300 font-bold">Hand</div>
+                    </div>
+                    <div class="rounded-2xl bg-pinkSoft/10 border border-pinkSoft/20 p-3">
+                      <div class="text-pinkSoft text-xl mb-1"><i class="fa-solid fa-ruler"></i></div>
+                      <div class="text-xs text-slate-300 font-bold">Distance</div>
+                    </div>
+                    <div class="rounded-2xl bg-violetSoft/10 border border-violetSoft/20 p-3">
+                      <div class="text-violetSoft text-xl mb-1"><i class="fa-solid fa-volume-high"></i></div>
+                      <div class="text-xs text-slate-300 font-bold">Audio</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="rounded-3xl bg-slate-900 border border-white/10 p-5">
+              <div class="text-white font-black text-lg mb-2">Dars oqimi</div>
+              <div class="text-slate-400 text-sm leading-relaxed">Kirish → camera start → skeleton → thumb/index nuqtalar → masofa → progress bar → pycaw ulash → yakuniy demo → homework.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="maqsad" class="mb-12">
+      <div class="card rounded-[2rem] p-8 md:p-10">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Dars maqsadi</div>
+            <h2 class="text-3xl font-black text-white">O‘qituvchi dars oxirida nimaga erishishi kerak?</h2>
+          </div>
+          <div class="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-sm font-bold text-slate-300">Beginner to intermediate</div>
+        </div>
+        <div class="grid md:grid-cols-3 gap-6 text-slate-300 leading-relaxed">
+          <div class="rounded-2xl bg-slate-900/70 border border-white/10 p-6">
+            O‘quvchi <b class="text-white">kamera bilan real-time ishlash</b>, tasvirni flip qilish va oynaga natija chiqarish mantiqini tushunishi kerak.
+          </div>
+          <div class="rounded-2xl bg-slate-900/70 border border-white/10 p-6">
+            O‘quvchi <b class="text-white">thumb va index landmark</b> nuqtalaridan masofa olish, shu masofani progress va foizga aylantirish g‘oyasini tushunishi kerak.
+          </div>
+          <div class="rounded-2xl bg-slate-900/70 border border-white/10 p-6">
+            O‘quvchi <b class="text-white">pycaw orqali volume boshqarish</b> uchun 0–100 foizni 0.0–1.0 oralig‘iga aylantirish kerakligini bilishi kerak.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mb-12">
+      <div class="grid xl:grid-cols-[1.1fr_0.9fr] gap-6">
+        <div class="card rounded-[2rem] p-8">
+          <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Teacher insight</div>
+          <h2 class="text-3xl font-black text-white mb-5">Mavzuni qanday ochib berish qulay?</h2>
+          <div class="space-y-4 text-slate-300 leading-relaxed">
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5">1. Avval natijani ayting: “qo‘l bilan system volume boshqaramiz”. Keyin ichki qadamlarni bitta-bitta oching.</div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5">2. O‘quvchiga landmark raqamlarini yodlatish shart emas; faqat 4 va 8 nuqtalar kerakligini takrorlab boring.</div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5">3. Masofa → progress → volume ketma-ketligini bir chizma sifatida tushuntirsangiz, kod tezroq o‘tiradi.</div>
+          </div>
+        </div>
+        <div class="card rounded-[2rem] p-8 overflow-hidden">
+          <div class="text-violetSoft font-black uppercase tracking-[0.2em] text-xs mb-2">Vizual g‘oya</div>
+          <h3 class="text-2xl font-black text-white mb-4">Camera → Hand → Distance → Volume</h3>
+          <div class="grid grid-cols-4 gap-3 text-center text-sm font-bold text-slate-300">
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-4"><i class="fa-solid fa-camera text-cyanBrand text-2xl mb-2"></i><div>Camera</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-4"><i class="fa-solid fa-hand text-violetSoft text-2xl mb-2"></i><div>Hand</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-4"><i class="fa-solid fa-ruler text-pinkSoft text-2xl mb-2"></i><div>Distance</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-4"><i class="fa-solid fa-volume-high text-emeraldSoft text-2xl mb-2"></i><div>Volume</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="xarita" class="mb-12">
+      <div class="mb-6">
+        <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Step by step</div>
+        <h2 class="text-3xl font-black text-white">Dars o‘tish xaritasi</h2>
+      </div>
+
+      <div class="relative timeline pl-14 space-y-8">
+        <article class="relative card rounded-[2rem] p-7 md:p-8">
+          <div class="dot"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black text-xs uppercase tracking-widest border border-cyanBrand/20">1-qadam · kirish</span>
+            <span class="text-xs text-slate-400 font-bold">5 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">HandVolume g‘oyasini sodda tilda tushuntiring</h3>
+          <p class="text-slate-300 leading-relaxed">O‘quvchiga “bosh va ko‘rsatgich barmoq orasidagi masofa qancha o‘zgarsa, volume ham shuncha o‘zgaradi” deb ayting. Avval natijani ko‘rsatib, keyin kodga o‘ting.</p>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8">
+          <div class="dot" style="border-color:#38BDF8"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-sky-400/10 text-sky-300 font-black text-xs uppercase tracking-widest border border-sky-400/20">2-qadam · camera</span>
+            <span class="text-xs text-slate-400 font-bold">8 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Kamerani ochish va flip qilishni ko‘rsating</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>camera = cv2.VideoCapture(0)
+
+flag, window = camera.read()
+window = cv2.flip(window, 1)</pre></div>
+          <p class="text-slate-300 leading-relaxed">Bu bo‘limda oynaning oynaga o‘xshash ko‘rinishi uchun nega <span class="font-mono">flip(..., 1)</span> ishlatilishini albatta ayting.</p>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8">
+          <div class="dot" style="border-color:#7C3AED"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-violetSoft/10 text-violetSoft font-black text-xs uppercase tracking-widest border border-violetSoft/20">3-qadam · landmarks</span>
+            <span class="text-xs text-slate-400 font-bold">10 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Qo‘l skeleti va kerakli nuqtalarni ajrating</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>thumb_point = (x4, y4)
+index_point = (x8, y8)</pre></div>
+          <p class="text-slate-300 leading-relaxed">O‘quvchilarga barcha landmark kerak emasligini ayting. Shu dars uchun asosiy nuqtalar — bosh barmoq uchi va ko‘rsatgich uchi.</p>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8">
+          <div class="dot" style="border-color:#EC4899"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-pinkSoft/10 text-pinkSoft font-black text-xs uppercase tracking-widest border border-pinkSoft/20">4-qadam · distance</span>
+            <span class="text-xs text-slate-400 font-bold">10–12 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Ikkala nuqta orasidagi masofani hisoblang</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>distance = math.hypot(
+    index_point[0] - thumb_point[0],
+    index_point[1] - thumb_point[1]
+)</pre></div>
+          <p class="text-slate-300 leading-relaxed">Bu joyda “masofa katta bo‘lsa volume balandroq bo‘ladi” degan bog‘lanishni vizual progress bar bilan ko‘rsatish juda foydali.</p>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8">
+          <div class="dot" style="border-color:#10B981"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-emeraldSoft/10 text-emeraldSoft font-black text-xs uppercase tracking-widest border border-emeraldSoft/20">5-qadam · pycaw</span>
+            <span class="text-xs text-slate-400 font-bold">12 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Foizni system volume ga ulang</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>percent = 20
+volume_level = percent / 100
+volume.SetMasterVolumeLevelScalar(volume_level, None)</pre></div>
+          <p class="text-slate-300 leading-relaxed">Eng muhim nuqta: pycaw 0–100 emas, <span class="font-mono">0.0–1.0</span> qiymat kutadi. O‘quvchilar aynan shu joyda ko‘p adashadi.</p>
+          <div class="tip rounded-r-2xl p-4 text-sm text-amber-100/90 leading-relaxed mt-4">Eslatma: bu demo Windows tizimida ko‘rsatiladi. Dars oldidan pycaw va comtypes o‘rnatilganini tekshirib oling.</div>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8">
+          <div class="dot" style="border-color:#F59E0B"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-amber-300/10 text-amber-300 font-black text-xs uppercase tracking-widest border border-amber-300/20">6-qadam · yakun</span>
+            <span class="text-xs text-slate-400 font-bold">5–8 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">To‘liq oqimni birga ulang</h3>
+          <p class="text-slate-300 leading-relaxed">Kamera ochiladi → qo‘l topiladi → 4 va 8 nuqtalar olinadi → masofa hisoblanadi → progress va foiz hosil bo‘ladi → pycaw ga yuboriladi. Shu zanjirni doskada bitta sxema qilib chizing.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="demo" class="mb-12">
+      <div class="card rounded-[2rem] p-8 md:p-10 border border-cyanBrand/20 shadow-[0_0_30px_rgba(25,212,229,0.08)]">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+          <div>
+            <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Demo</div>
+            <h2 class="text-3xl font-black text-white">O‘qituvchi darsda nimalarni albatta ko‘rsatishi kerak?</h2>
+          </div>
+          <div class="guide-badge px-4 py-2 rounded-full text-sm font-bold text-slate-200">Live ko‘rsatish tavsiya etiladi</div>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-6">
+          <div class="rounded-3xl bg-slate-900 border border-white/10 p-6">
+            <div class="text-white font-black text-xl mb-3">1. Camera start</div>
+            <p class="text-slate-300 leading-relaxed mb-4">Avval faqat kamerani oching. O‘quvchi dastur real-time ishlayotganini ko‘rib olsin.</p>
+            <div class="prompt rounded-3xl p-5 text-slate-200">Savol: “Nega oynani flip qildik?” — shu savolni bering va o‘quvchilardan javob oling.</div>
+          </div>
+          <div class="rounded-3xl bg-slate-900 border border-white/10 p-6">
+            <div class="text-white font-black text-xl mb-3">2. Landmark nuqtalar</div>
+            <p class="text-slate-300 leading-relaxed mb-4">Qo‘l skeletini chiqarib, faqat bosh va ko‘rsatgich uchi bu dars uchun kerakligini ajratib ayting.</p>
+            <div class="prompt rounded-3xl p-5 text-slate-200">Savol: “Qaysi nuqtalar orasidagi masofa volume beradi?”</div>
+          </div>
+          <div class="rounded-3xl bg-slate-900 border border-white/10 p-6">
+            <div class="text-white font-black text-xl mb-3">3. Distance va progress</div>
+            <p class="text-slate-300 leading-relaxed mb-4">Barmoqlar yaqinlashganda progress kamayishi, uzoqlashganda ko‘payishini ekranda ko‘rsating.</p>
+            <div class="prompt rounded-3xl p-5 text-slate-200">Bu joy darsning asosiy “wow effect” qismi bo‘ladi.</div>
+          </div>
+          <div class="rounded-3xl bg-slate-900 border border-white/10 p-6">
+            <div class="text-white font-black text-xl mb-3">4. Volume boshqarish</div>
+            <p class="text-slate-300 leading-relaxed mb-4">Percent qiymatini chiqarib, keyin shu qiymat real volume bilan bog‘lanishini amalda eshittiring.</p>
+            <div class="prompt rounded-3xl p-5 text-slate-200">Bitta marta 20%, 50%, 90% kabi qiymatlarni alohida sinab ko‘rish foydali.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="homework" class="mb-12">
+      <div class="card rounded-[2rem] p-8 md:p-10">
+        <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Homework</div>
+        <h2 class="text-3xl font-black text-white mb-6">Uyga vazifa va mustahkamlash</h2>
+        <div class="grid lg:grid-cols-[1.1fr_0.9fr] gap-6">
+          <div class="space-y-4">
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5 text-slate-300"><b class="text-white">1.</b> Camera start kodini mustaqil qayta yozsin va <span class="font-mono">q</span> tugmasi bilan yopishni tushuntirsin.</div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5 text-slate-300"><b class="text-white">2.</b> Thumb va index nuqtalarni alohida print qilib ko‘rsatsin.</div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5 text-slate-300"><b class="text-white">3.</b> Masofani progress foizga aylantirib, ekranga <span class="font-mono">Volume: 70%</span> ko‘rinishida chiqarsin.</div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5 text-slate-300"><b class="text-white">4.</b> pycaw bilan percent qiymatini system volume ga ulang.</div>
+          </div>
+          <div class="rounded-[1.7rem] p-6 border border-cyanBrand/20 bg-gradient-to-br from-cyanBrand/10 to-violetSoft/10 shadow-soft">
+            <div class="font-black text-2xl mb-3 text-white">Qo‘shimcha topshiriq</div>
+            <div class="space-y-3 text-slate-200 leading-8">
+              <div>1) Barmoqlar juda yaqin bo‘lsa, chiziq rangini qizil qiling.</div>
+              <div>2) O‘rta masofada sariq rang chiqsin.</div>
+              <div>3) Uzoq masofada yashil rang chiqsin.</div>
+              <div>4) Volume foizini progress bar bilan ham chizing.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="rounded-[2rem] border border-white/10 bg-slate-900 p-8 md:p-10 shadow-soft">
+      <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Yakun</div>
+      <h2 class="text-3xl md:text-4xl font-black text-white mb-4">Teacher uchun qisqa eslatma</h2>
+      <p class="text-slate-300 leading-relaxed max-w-4xl">
+        Bu darsda eng muhim narsa — o‘quvchiga butun loyihani birdan berib yubormaslik. Har bir qismni alohida ishlatib ko‘rsating: avval kamera, keyin qo‘l, keyin nuqta, keyin masofa, keyin progress, oxirida volume. Shu yondashuv bilan dars ancha tushunarli va qiziqarli o‘tadi.
+      </p>
+    </section>
+  </main>
+</body>
+</html>

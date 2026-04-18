@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+
+<html lang="uz">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Dron Control — Dars 5</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&amp;family=Fira+Code:wght@400;500;600&amp;display=swap"
+          rel="stylesheet"/>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cyanBrand: '#19d4e5',
+                        deep: '#0f172a',
+                        ink: '#082032',
+                        slateGlow: '#132238',
+                        neon: '#00e5ff',
+                        violetSoft: '#7c3aed',
+                        pinkSoft: '#ec4899'
+                    },
+                    boxShadow: {
+                        glow: '0 0 40px rgba(25,212,229,.30)',
+                        soft: '0 20px 60px rgba(15,23,42,.12)',
+                        card: '0 22px 60px rgba(2,6,23,.18)'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            background: #edf3f7;
+        }
+
+        .font-mono {
+            font-family: 'Fira Code', monospace;
+        }
+
+        .slider-window {
+            width: 100%;
+            height: calc(100vh - 82px);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .fit-slide {
+            display: flex;
+            align-items: center;
+        }
+
+        .slides-wrapper {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform .75s cubic-bezier(.65, 0, .35, 1);
+            will-change: transform;
+        }
+
+        .slide {
+            min-width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: .65rem .8rem 1rem;
+        }
+
+        .slide-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(15, 23, 42, .18);
+            border-radius: 999px;
+        }
+
+        .grid-bg {
+            background-image: linear-gradient(rgba(15, 23, 42, .08) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(15, 23, 42, .08) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+
+        .diamond-bg {
+            background-image: linear-gradient(45deg, rgba(8, 32, 50, .1) 1px, transparent 1px), linear-gradient(-45deg, rgba(8, 32, 50, .1) 1px, transparent 1px);
+            background-size: 42px 42px;
+            background-position: center;
+        }
+
+        @keyframes floatY {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-12px);
+            }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% {
+                box-shadow: 0 0 0 rgba(25, 212, 229, 0);
+            }
+            50% {
+                box-shadow: 0 0 36px rgba(25, 212, 229, .35);
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        .animate-float {
+            animation: floatY 3.2s ease-in-out infinite;
+        }
+
+        .animate-glow {
+            animation: pulseGlow 2.8s ease-in-out infinite;
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .42) 50%, rgba(255, 255, 255, 0) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 2.8s linear infinite;
+        }
+
+        .glass {
+            backdrop-filter: blur(12px);
+            background: rgba(255, 255, 255, .82);
+        }
+
+        .code-card {
+            position: relative;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            border: 1px solid rgba(148, 163, 184, .18);
+            background: linear-gradient(180deg, #0b1220 0%, #111827 100%);
+            box-shadow: 0 20px 60px rgba(2, 6, 23, .28);
+        }
+
+        .code-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: .9rem 1rem;
+            border-bottom: 1px solid rgba(148, 163, 184, .16);
+            background: rgba(255, 255, 255, .03);
+        }
+
+        .code-meta {
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+            color: #93c5fd;
+            font-size: .72rem;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            font-weight: 800;
+        }
+
+        .code-dots {
+            display: flex;
+            gap: .38rem;
+        }
+
+        .code-dots span {
+            width: .72rem;
+            height: .72rem;
+            border-radius: 999px;
+            display: inline-block;
+        }
+
+        .code-dots span:nth-child(1) {
+            background: #fb7185;
+        }
+
+        .code-dots span:nth-child(2) {
+            background: #fbbf24;
+        }
+
+        .code-dots span:nth-child(3) {
+            background: #4ade80;
+        }
+
+        .code-card pre {
+            margin: 0;
+            padding: 1.25rem 1.1rem 1.35rem;
+            overflow-x: auto;
+            color: #d1d5db;
+        }
+
+        .task-shell {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .task-shell::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top left, rgba(25, 212, 229, .18), transparent 28%),
+            radial-gradient(circle at bottom right, rgba(124, 58, 237, .16), transparent 26%);
+            pointer-events: none;
+        }
+
+        .task-panel {
+            border-radius: 2rem;
+            border: 1px solid rgba(148, 163, 184, .18);
+            box-shadow: 0 24px 60px rgba(15, 23, 42, .10);
+        }
+
+        .video-slot {
+            border-radius: 1.8rem;
+            border: 1px dashed rgba(25, 212, 229, .45);
+            background: linear-gradient(180deg, rgba(25, 212, 229, .08), rgba(124, 58, 237, .06));
+            padding: 1.1rem;
+        }
+
+        .video-slot-dark {
+            border-color: rgba(255, 255, 255, .18);
+            background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .03));
+        }
+
+        .video-link-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: .55rem;
+            padding: .78rem 1rem;
+            border-radius: 999px;
+            font-weight: 900;
+            text-decoration: none;
+        }
+
+        .video-link-chip:hover {
+            transform: translateY(-1px);
+        }
+
+        .task-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: .55rem;
+            padding: .55rem 1rem;
+            border-radius: 999px;
+            font-weight: 900;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            font-size: .76rem;
+        }
+
+        .task-step {
+            position: relative;
+            border-radius: 1.6rem;
+            padding: 1.2rem 1.2rem 1.2rem 4.3rem;
+        }
+
+        .task-step-num {
+            position: absolute;
+            left: 1rem;
+            top: 1rem;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: all .65s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .hero-card {
+            transform: rotate(-2deg);
+        }
+
+        .slide {
+            scroll-behavior: smooth;
+            overscroll-behavior: contain;
+        }
+
+        .link-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .hero-video-collage {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr 1fr;
+            gap: 1rem;
+            align-items: center;
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .hero-video-card {
+            border-radius: 2.2rem;
+            overflow: hidden;
+            background: rgba(255, 255, 255, .7);
+            box-shadow: 0 20px 60px rgba(15, 23, 42, .14);
+        }
+
+        .hero-video-card video {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            background: #0f172a;
+        }
+
+        .hero-video-tall {
+            aspect-ratio: 5 / 7;
+        }
+
+        .hero-video-wide {
+            aspect-ratio: 16 / 10;
+        }
+
+        .video-clean {
+            padding: 0;
+            border: none;
+            background: transparent;
+            box-shadow: none;
+        }
+
+        .video-clean video {
+            width: 100%;
+            display: block;
+            border-radius: 1.5rem;
+            object-fit: cover;
+            background: #0f172a;
+        }
+
+        .video-frame-sm {
+            width: min(100%, 520px);
+            margin: 0 auto;
+        }
+
+        .video-frame-sm video {
+            aspect-ratio: 16 / 10;
+            border-radius: 1.6rem;
+        }
+
+        @media (max-width: 900px) {
+            .hero-video-collage {
+                grid-template-columns: 1fr;
+                max-width: 520px;
+            }
+
+            .hero-video-tall, .hero-video-wide {
+                aspect-ratio: 16 / 10;
+            }
+        }
+
+        .compact-head {
+            margin-bottom: 1.25rem !important;
+        }
+
+        .compact-head h2 {
+            line-height: 1.04;
+        }
+
+        .compact-head p {
+            margin-top: .75rem !important;
+            font-size: 1.05rem !important;
+            line-height: 1.7 !important;
+            max-width: 70rem !important;
+        }
+
+        .panel-fit {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .video-clean video {
+            aspect-ratio: 16/10;
+            max-height: 54vh;
+        }
+
+        .hero-video-collage video {
+            height: 100%;
+        }
+
+        .code-card pre {
+            font-size: .92rem;
+            line-height: 1.7;
+        }
+
+        .code-toolbar {
+            padding: .7rem .95rem;
+        }
+
+        .simple-side {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .simple-note {
+            font-size: 1rem;
+            line-height: 1.7;
+            color: #475569;
+        }
+
+        .dark-note {
+            color: #cbd5e1;
+        }
+
+        .single-video-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .single-video-wrap video {
+            width: 100%;
+            aspect-ratio: 16/10;
+            max-height: 54vh;
+        }
+
+        .split-balanced {
+            display: grid;
+            grid-template-columns: 1.05fr .95fr;
+            gap: 1.25rem;
+            align-items: stretch;
+        }
+
+        .split-balanced-dark {
+            display: grid;
+            grid-template-columns: 1fr .95fr;
+            gap: 1.25rem;
+            align-items: stretch;
+        }
+
+        @media (max-width: 1024px) {
+            .split-balanced, .split-balanced-dark {
+                grid-template-columns:1fr;
+            }
+
+            .video-clean video, .single-video-wrap video {
+                max-height: none;
+            }
+        }
+
+
+        .slide {
+            padding: 1rem .9rem 1.5rem;
+        }
+
+        .slide-inner {
+            max-width: 1160px;
+        }
+
+        .compact-head {
+            margin-bottom: 1.25rem !important;
+        }
+
+        .compact-head h2, .compact-head h1 {
+            line-height: 1.05;
+        }
+
+        .compact-head p {
+            margin-top: .75rem !important;
+            font-size: 1.02rem !important;
+            line-height: 1.6 !important;
+        }
+
+        .fit-two-col, .fit-two-col-dark {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.1rem;
+            align-items: stretch;
+        }
+
+        .panel-fit, .panel-fit-dark, .code-card.compact-code, .video-frame {
+            min-height: 420px;
+            height: 420px;
+        }
+
+        .panel-fit {
+            border-radius: 1.8rem;
+            background: rgba(255, 255, 255, .92);
+            border: 1px solid rgba(148, 163, 184, .2);
+            box-shadow: 0 16px 40px rgba(15, 23, 42, .10);
+            padding: 1.1rem;
+            overflow: hidden;
+        }
+
+        .panel-fit-dark {
+            border-radius: 1.8rem;
+            background: rgba(2, 6, 23, .88);
+            border: 1px solid rgba(255, 255, 255, .12);
+            box-shadow: 0 18px 45px rgba(2, 6, 23, .22);
+            padding: 1.1rem;
+            overflow: hidden;
+        }
+
+        .video-frame {
+            width: 100%;
+            border-radius: 2rem;
+            overflow: hidden;
+            background: #000;
+            box-shadow: 0 18px 40px rgba(2, 6, 23, .18);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .video-frame video, .video-clean video, .hero-video-card video {
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            object-fit: cover;
+            display: block;
+            margin-top: 0 !important;
+            border: none !important;
+            border-radius: inherit !important;
+            background: #000;
+            flex: 1 1 auto;
+        }
+
+        .video-clean {
+            padding: 0 !important;
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            overflow: hidden;
+        }
+
+        .hero-video-card {
+            height: 370px;
+        }
+
+        .hero-video-tall, .hero-video-wide {
+            aspect-ratio: auto !important;
+        }
+
+        .hero-video-collage {
+            gap: 1rem;
+            margin-top: .5rem;
+            align-items: stretch;
+        }
+
+        .mini-gap {
+            padding-top: .9rem !important;
+            padding-bottom: 1.2rem !important;
+        }
+
+        .copy-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: .45rem;
+            border: 1px solid rgba(255, 255, 255, .12);
+            background: rgba(255, 255, 255, .06);
+            color: #e2e8f0;
+            padding: .45rem .8rem;
+            border-radius: .8rem;
+            font-size: .78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .2s ease;
+        }
+
+        .copy-btn:hover {
+            transform: translateY(-1px);
+            background: rgba(255, 255, 255, .12);
+        }
+
+        .copy-btn.copied {
+            color: #86efac;
+            border-color: rgba(134, 239, 172, .35);
+        }
+
+        .code-toolbar.cleaner {
+            padding: .8rem 1rem;
+        }
+
+        .code-card.compact-code pre {
+            padding: 1rem 1rem 1.1rem;
+            font-size: .95rem;
+            line-height: 1.7;
+        }
+
+        .tok-k {
+            color: #c084fc;
+            font-weight: 700;
+        }
+
+        .tok-f {
+            color: #60a5fa;
+        }
+
+        .tok-s {
+            color: #fbbf24;
+        }
+
+        .tok-n {
+            color: #e5e7eb;
+        }
+
+        .tok-c {
+            color: #94a3b8;
+            font-style: italic;
+        }
+
+        .tok-op {
+            color: #67e8f9;
+        }
+
+        @media (max-width: 900px) {
+            .fit-two-col, .fit-two-col-dark {
+                grid-template-columns: 1fr;
+            }
+
+            .panel-fit, .panel-fit-dark, .code-card.compact-code, .video-frame, .hero-video-card {
+                height: 320px;
+                min-height: 320px;
+            }
+
+            .slide {
+                padding: .75rem .75rem 1rem;
+            }
+        }
+
+
+        .thumb-wide {
+            grid-template-columns: 1.14fr .86fr;
+        }
+
+        .wide-code pre {
+            overflow-x: visible !important;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .code-card.compact-code {
+            background: linear-gradient(180deg, #0b1220 0%, #111827 100%);
+        }
+
+        .video-label {
+            margin-bottom: .75rem;
+            text-align: center;
+            flex: 0 0 auto;
+        }
+
+        .video-label .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            border-radius: 999px;
+            background: rgba(25, 212, 229, .10);
+            padding: .55rem 1rem;
+            color: #19d4e5;
+            font-weight: 900;
+            font-size: .76rem;
+            text-transform: uppercase;
+            letter-spacing: .18em;
+        }
+
+        .video-frame.with-label {
+            background: transparent;
+            box-shadow: none;
+            overflow: visible;
+        }
+
+        .video-frame.with-label video {
+            border-radius: 1.6rem !important;
+            box-shadow: 0 18px 40px rgba(2, 6, 23, .18);
+            border: 1px solid rgba(148, 163, 184, .22) !important;
+        }
+    </style>
+</head>
+<body class="text-deep">
+<header class="h-[82px] glass border-b border-slate-200 flex items-center justify-between px-5 md:px-10 relative z-20">
+    <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-cyanBrand flex items-center justify-center shadow-glow">
+            <div class="w-7 h-4 rounded-full bg-deep flex items-center justify-center text-[8px] text-cyanBrand font-black">
+                &gt;_
+            </div>
+        </div>
+        <div class="leading-none">
+            <div class="font-black text-xl tracking-tight text-ink">PDP</div>
+            <div class="font-bold text-sm text-cyanBrand">Junior</div>
+        </div>
+    </div>
+    <div class="flex items-center gap-3">
+        <button class="w-10 h-10 rounded-full border border-slate-300 bg-white text-slate-500 hover:text-cyanBrand hover:border-cyanBrand transition"
+                id="prevBtn"><i class="fa-solid fa-chevron-left"></i></button>
+        <div class="px-4 py-2 rounded-full bg-slate-100 text-slate-600 font-mono font-bold text-sm" id="counter">1 /
+            13
+        </div>
+        <button class="w-10 h-10 rounded-full bg-cyanBrand text-white shadow-glow hover:scale-105 transition"
+                id="nextBtn"><i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+</header>
+<main class="slider-window" id="touchArea">
+    <div class="slides-wrapper" id="slidesWrapper">
+        <section class="slide bg-slate-950 text-white relative custom-scrollbar diamond-bg">
+            <div class="absolute top-10 left-8 md:left-16 w-72 h-72 bg-cyanBrand/25 blur-3xl rounded-full animate-float"></div>
+            <div class="absolute bottom-10 right-10 w-80 h-80 bg-violetSoft/20 blur-3xl rounded-full animate-float" style="animation-delay:1.2s"></div>
+            <div class="slide-inner min-h-full flex items-center justify-center relative z-10">
+                <div class="max-w-5xl text-center">
+                    <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-cyanBrand/15 border border-cyanBrand/30 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs md:text-sm mb-6">
+                        <i class="fa-solid fa-helicopter-symbol"></i> Dars 5
+                    </div>
+                    <div class="flex items-center justify-center gap-5 md:gap-8 mb-8 flex-wrap">
+                        <div class="w-24 h-24 rounded-[2rem] bg-white/10 border border-white/15 flex items-center justify-center animate-glow"><i class="fa-solid fa-helicopter text-5xl text-cyanBrand"></i></div>
+                        <div class="w-24 h-24 rounded-full bg-white/10 border border-white/15 flex items-center justify-center animate-glow"><i class="fa-solid fa-hand text-5xl text-pinkSoft"></i></div>
+                        <div class="w-28 h-20 rounded-[2rem] bg-white/10 border border-white/15 flex items-center justify-center animate-glow"><i class="fa-solid fa-video text-5xl text-violetSoft"></i></div>
+                    </div>
+                    <div class="bg-cyanBrand text-slate-950 rounded-[2.4rem] px-8 py-10 shadow-glow hero-card border-4 border-white/10">
+                        <h1 class="text-5xl md:text-7xl font-black tracking-tighter leading-tight">Dron Control</h1>
+                        <p class="mt-5 text-xl md:text-3xl font-extrabold">Qo‘l ishoralari orqali dronni boshqarish</p>
+                        <p class="mt-3 text-lg md:text-2xl font-bold">Dars 5</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide bg-white grid-bg custom-scrollbar fit-slide">
+            <div class="slide-inner py-2 md:py-3">
+                <div class="text-center mb-10 reveal compact-head">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">Kirish</div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Dron boshqaruvi</h2>
+                    <p class="mt-4 text-slate-600 text-lg max-w-4xl mx-auto">Bu darsda qo‘l harakatlarini aniqlash orqali dron boshqaruvi uchun kerakli qadamlar ko‘rsatiladi. Mavjud sayt dizayni saqlangan holda, PDFdagi mazmun yangi darsga moslab joylashtirildi.</p>
+                </div>
+                <div class="reveal flex items-center justify-center">
+                    <div class="video-frame w-full max-w-4xl" style="height:430px; min-height:430px;">
+                        <video autoplay controls loop muted playsinline preload="auto" src="1.mp4"></video>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+            <div class="slide-inner py-2 md:py-3 relative z-10">
+                <div class="text-center reveal compact-head mb-6">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">1-qadam</div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Dastlab loyihamizga kamerani to‘g‘irlab olamiz</h2>
+                </div>
+                <div class="fit-two-col">
+                    <div class="panel-fit reveal" style="min-height:390px; height:390px;">
+                        <div class="grid gap-4 h-full content-center">
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-camera-rotate"></i></div>
+                                <div class="font-black text-xl mb-2">Maqsad</div>
+                                <p class="text-slate-600">Kamera tasvirini foydalanuvchiga qulay ko‘rinishga keltirib, keyingi aniqlash jarayonlari uchun tayyorlaymiz.</p>
+                            </div>
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-circle-info"></i></div>
+                                <div class="font-black text-xl mb-2">Natija</div>
+                                <p class="text-slate-600">To‘g‘rilangan kamera kadrida qo‘l harakatlari tabiiy ko‘rinadi va darsdagi keyingi qadamlar aniq ishlaydi.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="video-frame reveal" style="min-height:390px; height:390px;"><video autoplay controls loop muted playsinline preload="auto" src="2.mp4"></video></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+            <div class="slide-inner py-2 md:py-3 relative z-10">
+                <div class="text-center reveal compact-head mb-6">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">2-qadam</div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Qo‘l skeletini chizish</h2>
+                </div>
+                <div class="fit-two-col">
+                    <div class="panel-fit reveal" style="min-height:390px; height:390px;">
+                        <div class="grid gap-4 h-full content-center">
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-hand-dots"></i></div>
+                                <div class="font-black text-xl mb-2">Vazifa</div>
+                                <p class="text-slate-600">Qo‘l nuqtalari va ularning o‘zaro bog‘lanishlari ekranga chiziladi.</p>
+                            </div>
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-diagram-project"></i></div>
+                                <div class="font-black text-xl mb-2">Foyda</div>
+                                <p class="text-slate-600">Skelet chizilishi barmoqlar va ishoralarni keyingi bosqichlarda tekshirishni osonlashtiradi.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="video-frame reveal" style="min-height:390px; height:390px;"><video autoplay controls loop muted playsinline preload="auto" src="3.mp4"></video></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+            <div class="slide-inner py-2 md:py-3 relative z-10">
+                <div class="text-center reveal compact-head mb-6">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">3-qadam</div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Qo‘l ko‘tarilganda quyidagicha imkoniyat qo‘shadigan komanda qo‘shamiz</h2>
+                </div>
+                <div class="fit-two-col">
+                    <div class="code-card compact-code" style="min-height:390px; height:390px;">
+                        <div class="code-toolbar cleaner">
+                            <div class="code-meta"><div class="code-dots"><span></span><span></span><span></span></div><span>gesture command</span></div>
+                            <button class="copy-btn" onclick="copyCode(this)" type="button"><i class="fa-regular fa-copy"></i> Copy</button>
+                        </div>
+                        <pre style="overflow-y:auto; white-space:pre-wrap;"><code><span class="tok-n">color</span> <span class="tok-op">=</span> <span class="tok-n">green</span>
+
+<span class="tok-n">height</span>, <span class="tok-n">width</span>, <span class="tok-n">_</span> <span class="tok-op">=</span> <span class="tok-n">window</span>.<span class="tok-n">shape</span>
+<span class="tok-f">cv2</span>.<span class="tok-f">rectangle</span>(<span class="tok-n">window</span>, (<span class="tok-s">30</span>, <span class="tok-s">30</span>),
+              (<span class="tok-n">width</span> <span class="tok-op">-</span> <span class="tok-s">30</span>, <span class="tok-n">height</span> <span class="tok-op">-</span> <span class="tok-s">30</span>), <span class="tok-n">color</span>, <span class="tok-s">3</span>)</code></pre>
+                    </div>
+                    <div class="video-frame reveal" style="min-height:390px; height:390px;"><video autoplay controls loop muted playsinline preload="auto" src="4.mp4"></video></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+            <div class="slide-inner py-2 md:py-3 relative z-10">
+                <div class="text-center reveal compact-head mb-6">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">4-qadam</div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Hamma barmoqlarni ochiq va yopiq ekanligini tekshiramiz</h2>
+                </div>
+                <div class="fit-two-col thumb-wide">
+                    <div class="code-card compact-code wide-code" style="min-height:390px; height:390px;">
+                        <div class="code-toolbar cleaner">
+                            <div class="code-meta"><div class="code-dots"><span></span><span></span><span></span></div><span>all fingers check</span></div>
+                            <button class="copy-btn" onclick="copyCode(this)" type="button"><i class="fa-regular fa-copy"></i> Copy</button>
+                        </div>
+                        <pre style="overflow-y:auto; white-space:pre-wrap;"><code><span class="tok-n">other_fingers</span> <span class="tok-op">=</span> [<span class="tok-n">index</span>, <span class="tok-n">middle</span>, <span class="tok-n">ring</span>, <span class="tok-n">pinky</span>]
+<span class="tok-n">all_fingers</span> <span class="tok-op">=</span> <span class="tok-n">thumb</span> <span class="tok-k">and</span> <span class="tok-f">any</span>(<span class="tok-n">other_fingers</span>)
+<span class="tok-n">no_fingers</span> <span class="tok-op">=</span> <span class="tok-k">not</span> <span class="tok-n">thumb</span> <span class="tok-k">and</span> <span class="tok-k">not</span> <span class="tok-f">any</span>(<span class="tok-n">other_fingers</span>)</code></pre>
+                    </div>
+                    <div class="panel-fit reveal" style="min-height:390px; height:390px;">
+                        <div class="grid gap-4 h-full content-center">
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-hand"></i></div>
+                                <div class="font-black text-xl mb-2">Ochiq holat</div>
+                                <p class="text-slate-600">Barmoqlar holati aniqlanib, barchasi ochiq yoki yopiq ekanligi mantiqiy shartlar orqali tekshiriladi.</p>
+                            </div>
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-code-compare"></i></div>
+                                <div class="font-black text-xl mb-2">Natija</div>
+                                <p class="text-slate-600">Keyingi topshiriqlarda shu tekshiruv asosida STOP, Uchsin va boshqa buyruqlar chiqariladi.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide bg-white custom-scrollbar">
+            <div class="slide-inner mini-gap">
+                <div class="text-center mb-8 reveal compact-head">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">Mustaqil ish</div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Hamma barmoqlar yopilsa “STOP”, ochiq bo‘lsa “Uchsin” deb chiqsin</h2>
+                </div>
+                <div class="fit-two-col">
+                    <div class="panel-fit reveal">
+                        <div class="grid md:grid-cols-2 gap-4 h-full">
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-hand-back-fist"></i></div>
+                                <div class="font-black text-xl mb-2">STOP</div>
+                                <p class="text-slate-600">Agar barcha barmoqlar yopiq bo‘lsa, ekranda STOP yozuvi chiqsin.</p>
+                            </div>
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-hand"></i></div>
+                                <div class="font-black text-xl mb-2">Uchsin</div>
+                                <p class="text-slate-600">Agar barcha barmoqlar ochiq bo‘lsa, ekranda Uchsin yozuvi chiqsin.</p>
+                            </div>
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50 md:col-span-2">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-terminal"></i></div>
+                                <div class="font-black text-xl mb-2">Mantiq</div>
+                                <p class="text-slate-600">Barmoqlar holatini tekshiruvchi oldingi shartlardan foydalanib, matnli boshqaruv natijasini oynaga chiqaring.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="video-frame reveal"><video autoplay controls loop muted playsinline preload="auto" src="5.mp4"></video></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide bg-white custom-scrollbar">
+            <div class="slide-inner mini-gap">
+                <div class="text-center mb-8 reveal compact-head">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">Mustaqil ish</div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Endi esa quyidagicha chiqsin</h2>
+                </div>
+                <div class="fit-two-col">
+                    <div class="panel-fit reveal">
+                        <div class="grid gap-4 h-full content-center">
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-lightbulb"></i></div>
+                                <div class="font-black text-xl mb-2">Topshiriqni kengaytiring</div>
+                                <p class="text-slate-600">Avvalgi mantiqni o‘zgartirib, yangi chiqish natijasini o‘zingiz shakllantiring va oynaga chiqaring.</p>
+                            </div>
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                                <div class="font-black text-xl mb-2">Amaliy yondashuv</div>
+                                <p class="text-slate-600">Qo‘l holatiga qarab yangi matn, ogohlantirish yoki dron uchun boshqa boshqaruv holatini chiqarishingiz mumkin.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="video-frame reveal"><video autoplay controls loop muted playsinline preload="auto" src="6.mp4"></video></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+            <div class="slide-inner py-2 md:py-3 relative z-10">
+                <div class="text-center reveal compact-head mb-6">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">Qo‘shimcha</div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">IP Webcam</h2>
+                    <p class="mt-3 text-slate-600 text-lg max-w-4xl mx-auto">Telefon yoki boshqa qurilmadagi kamerani kompyuter bilan bog‘lab ishlatish uchun IP Webcam usuli ham qo‘llanilishi mumkin.</p>
+                </div>
+                <div class="fit-two-col">
+                    <div class="panel-fit reveal" style="min-height:390px; height:390px;">
+                        <div class="grid gap-4 h-full content-center">
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-mobile-screen-button"></i></div>
+                                <div class="font-black text-xl mb-2">Mobil kamera</div>
+                                <p class="text-slate-600">Telefon kamerasini IP orqali uzatib, dars loyihasida kamera sifatida ishlatish mumkin.</p>
+                            </div>
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-wifi"></i></div>
+                                <div class="font-black text-xl mb-2">Moslashuvchanlik</div>
+                                <p class="text-slate-600">Bu usul kamera sifatini oshirish yoki qulay burchakdan tasvir olishda foydali bo‘ladi.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel-fit reveal single-video-wrap" style="min-height:390px; height:390px; background:linear-gradient(135deg,#e0f2fe,#f8fafc);">
+                        <div class="text-center px-8">
+                            <div class="text-7xl text-cyanBrand mb-6"><i class="fa-solid fa-camera"></i></div>
+                            <div class="text-4xl md:text-5xl font-black text-sky-600">IP Webcam</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide bg-white custom-scrollbar">
+            <div class="slide-inner mini-gap">
+                <div class="text-center mb-8 reveal compact-head">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">Homework</div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Agar bosh barmoq ko‘tarilsa “Chapga”; Jimjiloq barmoq ko‘tarilsa “O‘ngga”; Ko‘rsatgich va jimjiloq barmoq ko‘tarilsa “Aylansin” yozuvi chiqsin</h2>
+                </div>
+                <div class="fit-two-col">
+                    <div class="panel-fit reveal">
+                        <div class="grid gap-4 h-full content-center">
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-arrow-left"></i></div>
+                                <div class="font-black text-xl mb-2">Chapga</div>
+                                <p class="text-slate-600">Agar bosh barmoq ko‘tarilsa, Chapga yozuvi chiqsin.</p>
+                            </div>
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-arrow-right"></i></div>
+                                <div class="font-black text-xl mb-2">O‘ngga</div>
+                                <p class="text-slate-600">Jimjiloq barmoq ko‘tarilsa, O‘ngga yozuvi chiqsin.</p>
+                            </div>
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-slate-50">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-rotate"></i></div>
+                                <div class="font-black text-xl mb-2">Aylansin</div>
+                                <p class="text-slate-600">Ko‘rsatgich va jimjiloq barmoq birga ko‘tarilganda, Aylansin yozuvi chiqsin.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="video-frame reveal"><video autoplay controls loop muted playsinline preload="auto" src="7.mp4"></video></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+            <div class="slide-inner py-2 md:py-3 relative z-10">
+                <div class="text-center reveal compact-head mb-6">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">Ijodiy vazifa</div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Yana qanday imkoniyatlar qo‘shish mumkin?</h2>
+                    <p class="mt-3 text-slate-600 text-lg max-w-4xl mx-auto">O‘zingizning kreativligingizni namoyon eting va yangi imkoniyatlarni dasturimizga qo‘shing.</p>
+                </div>
+                <div class="fit-two-col">
+                    <div class="panel-fit reveal" style="min-height:390px; height:390px;">
+                        <div class="grid md:grid-cols-2 gap-4 h-full">
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80"><div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-volume-high"></i></div><div class="font-black text-xl mb-2">Ovozli buyruq</div><p class="text-slate-600">Ishoraga mos ovozli xabar yoki signal qo‘shing.</p></div>
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80"><div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-gauge-high"></i></div><div class="font-black text-xl mb-2">Tezlik</div><p class="text-slate-600">Barmoq soniga qarab dron tezligini o‘zgartirish mumkin.</p></div>
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80"><div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-up-down-left-right"></i></div><div class="font-black text-xl mb-2">Yo‘nalish</div><p class="text-slate-600">Turli kombinatsiyalarda oldinga, orqaga, yuqoriga va pastga boshqaruv qo‘shing.</p></div>
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80"><div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-star"></i></div><div class="font-black text-xl mb-2">Yangi g‘oya</div><p class="text-slate-600">Dasturga siz o‘ylab topgan yangi amallarni kiritib ko‘ring.</p></div>
+                        </div>
+                    </div>
+                    <div class="panel-fit reveal single-video-wrap" style="min-height:390px; height:390px; background:linear-gradient(135deg,#cffafe,#f8fafc);">
+                        <div class="text-center px-8">
+                            <div class="text-7xl text-cyanBrand mb-6"><i class="fa-solid fa-lightbulb"></i></div>
+                            <div class="text-3xl md:text-4xl font-black text-ink leading-tight">Yangi imkoniyatlarni o‘zingiz qo‘shing</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide bg-slate-950 text-white relative custom-scrollbar diamond-bg">
+            <div class="slide-inner min-h-full flex items-center justify-center relative z-10">
+                <div class="max-w-4xl text-center">
+                    <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-cyanBrand/15 border border-cyanBrand/30 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs md:text-sm mb-6"><i class="fa-solid fa-circle-question"></i> Yakun</div>
+                    <h2 class="text-5xl md:text-7xl font-black tracking-tighter leading-tight">Mavzu shulardan iborat edi</h2>
+                    <p class="mt-5 text-xl md:text-3xl font-extrabold text-slate-200">Savollar?</p>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+<script>function copyCode(btn) {
+    const code = btn.closest('.code-card').querySelector('code, pre').innerText;
+    navigator.clipboard.writeText(code).then(() => {
+        btn.classList.add('copied');
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
+        setTimeout(() => {
+            btn.classList.remove('copied');
+            btn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy';
+        }, 1400);
+    });
+}
+
+const slidesWrapper = document.getElementById('slidesWrapper');
+const slides = Array.from(document.querySelectorAll('.slide'));
+const counter = document.getElementById('counter');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+let current = 0;
+
+function updateSlide() {
+    slidesWrapper.style.transform = `translateX(-${current * 100}%)`;
+    counter.textContent = `${current + 1} / ${slides.length}`;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === slides.length - 1;
+    prevBtn.classList.toggle('opacity-50', current === 0);
+    nextBtn.classList.toggle('opacity-50', current === slides.length - 1);
+    revealCurrent();
+}
+
+function revealCurrent() {
+    slides[current].querySelectorAll('.reveal').forEach((el, i) => {
+        setTimeout(() => el.classList.add('active'), i * 80);
+    });
+}
+
+prevBtn.addEventListener('click', () => {
+    if (current > 0) {
+        current--;
+        updateSlide();
+    }
+});
+nextBtn.addEventListener('click', () => {
+    if (current < slides.length - 1) {
+        current++;
+        updateSlide();
+    }
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' && current < slides.length - 1) {
+        current++;
+        updateSlide();
+    }
+    if (e.key === 'ArrowLeft' && current > 0) {
+        current--;
+        updateSlide();
+    }
+});
+
+let startX = 0;
+const touchArea = document.getElementById('touchArea');
+touchArea.addEventListener('touchstart', (e) => startX = e.changedTouches[0].screenX, {passive: true});
+touchArea.addEventListener('touchend', (e) => {
+    const diff = e.changedTouches[0].screenX - startX;
+    if (diff < -50 && current < slides.length - 1) {
+        current++;
+        updateSlide();
+    }
+    if (diff > 50 && current > 0) {
+        current--;
+        updateSlide();
+    }
+}, {passive: true});
+
+updateSlide();
+</script>
+</body>
+</html>

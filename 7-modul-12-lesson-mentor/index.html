@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Guide — 12-dars: Presentation Day</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              cyanBrand: '#19d4e5',
+              deep: '#060b16',
+              ink: '#0c1324',
+              violetSoft: '#7c3aed',
+              pinkSoft: '#ec4899',
+              amberSoft: '#f59e0b',
+              emeraldSoft: '#10b981',
+              slatePanel: '#0f172a',
+              slateCard: '#111c31'
+            },
+            boxShadow: {
+              glow: '0 0 40px rgba(25,212,229,.24)',
+              soft: '0 24px 80px rgba(2,6,23,.38)',
+              card: '0 18px 50px rgba(2,6,23,.42)'
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      body { font-family: 'Montserrat', sans-serif; background:#060b16; color:#e5eef7; }
+      .font-mono { font-family: 'Fira Code', monospace; }
+      .glass-nav { background: rgba(6,11,22,.84); backdrop-filter: blur(16px); border-bottom:1px solid rgba(148,163,184,.10); }
+      .hero-grid {
+        background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+        background-size: 28px 28px;
+      }
+      .diamond-bg {
+        background-image: linear-gradient(45deg, rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(-45deg, rgba(255,255,255,.04) 1px, transparent 1px);
+        background-size: 40px 40px;
+        background-position: center;
+      }
+      .panel {
+        background: linear-gradient(180deg, rgba(15,23,42,.94), rgba(10,16,30,.96));
+        border: 1px solid rgba(148,163,184,.12);
+        box-shadow: 0 20px 60px rgba(2,6,23,.35);
+        border-radius: 1.8rem;
+      }
+      .panel-soft {
+        background: linear-gradient(180deg, rgba(17,28,49,.96), rgba(12,19,36,.98));
+        border: 1px solid rgba(148,163,184,.12);
+        box-shadow: 0 20px 60px rgba(2,6,23,.40);
+        border-radius: 1.6rem;
+      }
+      .stat-card {
+        background: rgba(255,255,255,.04);
+        border: 1px solid rgba(148,163,184,.12);
+        border-radius: 1.4rem;
+      }
+      .timeline { position: relative; }
+      .timeline::before {
+        content: "";
+        position: absolute;
+        left: 17px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: linear-gradient(to bottom, rgba(25,212,229,.95), rgba(124,58,237,.9), rgba(245,158,11,.9));
+      }
+      .timeline-dot {
+        position: absolute;
+        left: 7px;
+        top: 26px;
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        background: #060b16;
+        border: 4px solid #19d4e5;
+        box-shadow: 0 0 0 6px rgba(25,212,229,.10);
+      }
+      .step-card {
+        position: relative;
+        transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+      }
+      .step-card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(25,212,229,.28);
+        box-shadow: 0 24px 70px rgba(2,6,23,.48);
+      }
+      .badge-cyan {
+        background: rgba(25,212,229,.12);
+        color: #67e8f9;
+        border: 1px solid rgba(25,212,229,.22);
+      }
+      .badge-gold {
+        background: rgba(245,158,11,.12);
+        color: #fbbf24;
+        border: 1px solid rgba(245,158,11,.24);
+      }
+      .badge-emerald {
+        background: rgba(16,185,129,.12);
+        color: #6ee7b7;
+        border: 1px solid rgba(16,185,129,.22);
+      }
+      .mini-box {
+        background: rgba(255,255,255,.03);
+        border: 1px solid rgba(148,163,184,.10);
+        border-radius: 1rem;
+      }
+      .score-box {
+        background: linear-gradient(180deg, rgba(8,14,26,.72), rgba(15,23,42,.56));
+        border: 1px solid rgba(148,163,184,.12);
+        border-radius: 1rem;
+      }
+      .glow-orb { filter: blur(70px); position: absolute; border-radius: 999px; pointer-events:none; }
+    </style>
+</head>
+<body class="min-h-screen selection:bg-cyanBrand selection:text-deep">
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="glow-orb w-[32rem] h-[32rem] bg-cyanBrand/10 top-[-8rem] left-[-8rem]"></div>
+    <div class="glow-orb w-[30rem] h-[30rem] bg-violetSoft/10 top-[18%] right-[-8rem]"></div>
+    <div class="glow-orb w-[28rem] h-[28rem] bg-amberSoft/10 bottom-[-8rem] left-[20%]"></div>
+  </div>
+
+  <nav class="glass-nav fixed top-0 w-full z-50 h-20">
+    <div class="max-w-6xl mx-auto h-full px-5 md:px-8 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-amberSoft/10 border border-amberSoft/35 text-amber-300 flex items-center justify-center shadow-glow">
+          <i class="fas fa-trophy text-lg"></i>
+        </div>
+        <div class="leading-none">
+          <div class="text-white font-black text-lg md:text-xl tracking-tight">Presentation <span class="text-amber-300">Day</span></div>
+          <div class="text-[11px] uppercase tracking-[0.22em] text-slate-400 font-bold mt-1">12-dars · Final imtihon</div>
+        </div>
+      </div>
+      <div class="hidden md:flex items-center gap-6 text-sm font-bold text-slate-300">
+        <a href="#maqsad" class="hover:text-white">Maqsad</a>
+        <a href="#oqim" class="hover:text-white">Oqim</a>
+        <a href="#baholash" class="hover:text-white">Baholash</a>
+        <a href="#yakun" class="hover:text-white">Yakun</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="text-right leading-none hidden sm:block">
+          <div class="text-white font-black tracking-tight">PDP</div>
+          <div class="text-cyanBrand text-[10px] font-bold uppercase tracking-[0.18em] mt-1">Junior</div>
+        </div>
+        <div class="w-11 h-11 rounded-full bg-cyanBrand flex items-center justify-center shadow-glow">
+          <div class="w-7 h-4 rounded-full bg-deep flex items-center justify-center text-[8px] text-cyanBrand font-black">&gt;_</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-6xl mx-auto px-4 md:px-8 pt-28 pb-16">
+    <section class="panel hero-grid diamond-bg relative overflow-hidden px-7 md:px-10 py-10 md:py-12 mb-8">
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(124,58,237,.16),transparent_28%),radial-gradient(circle_at_bottom_left,rgba(25,212,229,.16),transparent_28%),radial-gradient(circle_at_center,rgba(245,158,11,.08),transparent_35%)]"></div>
+      <div class="relative z-10 grid lg:grid-cols-[1.08fr_.92fr] gap-8 items-center">
+        <div>
+          <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full badge-gold text-xs font-black uppercase tracking-[0.20em] mb-5">
+            <i class="fa-solid fa-chalkboard-user"></i> Teacher guide
+          </div>
+          <h1 class="text-4xl md:text-6xl font-black tracking-tight text-white leading-tight mb-4">12-dars uchun <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-cyan-300 to-violet-300">optimized qo‘llanma</span></h1>
+          <p class="text-slate-300 text-lg leading-8 max-w-3xl">Bu versiya final taqdimot darsini aniqroq boshqarish uchun optimizatsiya qilindi: bloklar soddalashtirildi, baholash mezonlari ko‘rinadigan qilindi, fon esa yopiqroq va premiumroq ko‘rinishga o‘tkazildi.</p>
+          <div class="flex flex-wrap gap-3 mt-6">
+            <span class="px-4 py-2 rounded-full badge-cyan text-xs font-black uppercase tracking-[0.18em]">Final imtihon</span>
+            <span class="px-4 py-2 rounded-full badge-gold text-xs font-black uppercase tracking-[0.18em]">Presentation day</span>
+            <span class="px-4 py-2 rounded-full badge-emerald text-xs font-black uppercase tracking-[0.18em]">Assessment flow</span>
+          </div>
+        </div>
+        <div class="panel-soft p-6 md:p-7">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="stat-card p-5">
+              <div class="text-amber-300 text-2xl mb-3"><i class="fas fa-star"></i></div>
+              <div class="text-[11px] uppercase tracking-[.18em] text-slate-400 font-black">Asosiy maqsad</div>
+              <div class="text-white text-xl font-black mt-2">Loyiha + nutq + himoya</div>
+            </div>
+            <div class="stat-card p-5">
+              <div class="text-cyan-300 text-2xl mb-3"><i class="far fa-clock"></i></div>
+              <div class="text-[11px] uppercase tracking-[.18em] text-slate-400 font-black">Dars vaqti</div>
+              <div class="text-white text-xl font-black mt-2">100–120 daqiqa</div>
+            </div>
+            <div class="stat-card p-5">
+              <div class="text-violet-300 text-2xl mb-3"><i class="fas fa-list-check"></i></div>
+              <div class="text-[11px] uppercase tracking-[.18em] text-slate-400 font-black">Fokus</div>
+              <div class="text-white text-xl font-black mt-2">Baholash va feedback</div>
+            </div>
+            <div class="stat-card p-5">
+              <div class="text-emerald-300 text-2xl mb-3"><i class="fas fa-graduation-cap"></i></div>
+              <div class="text-[11px] uppercase tracking-[.18em] text-slate-400 font-black">Natija</div>
+              <div class="text-white text-xl font-black mt-2">Yakuniy sarhisob</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="maqsad" class="grid lg:grid-cols-[1.04fr_.96fr] gap-6 mb-8">
+      <div class="panel-soft p-7 md:p-8">
+        <div class="inline-flex px-4 py-1 rounded-full badge-cyan text-xs font-black uppercase tracking-[0.18em] mb-4">Dars maqsadi</div>
+        <h2 class="text-3xl md:text-4xl font-black text-white tracking-tight mb-4">Bugungi dars nimani baholaydi?</h2>
+        <div class="space-y-4 text-slate-300 leading-8">
+          <p>O‘quvchi o‘zi qilgan loyihani mustaqil tushuntirib bera oladimi, ishlash jarayonini ko‘rsata oladimi va texnik savollarga javob qaytara oladimi — shu jihatlar ko‘riladi.</p>
+          <p>Bu darsda faqat kod emas, balki taqdimot, fikrni ifodalash, muammoni tushuntirish va yakuniy himoya madaniyati ham baholanadi.</p>
+          <p>Mentorning vazifasi — adolatli baholash, yumshoq muhit yaratish va har bir o‘quvchiga foydali feedback berish.</p>
+        </div>
+      </div>
+      <div class="panel-soft p-7 md:p-8">
+        <div class="inline-flex px-4 py-1 rounded-full badge-gold text-xs font-black uppercase tracking-[0.18em] mb-4">Mentor urg‘usi</div>
+        <div class="space-y-4">
+          <div class="mini-box p-5">
+            <div class="text-white font-black text-lg mb-2">1. Stressni pasaytiring</div>
+            <p class="text-slate-300 leading-7">Dars boshida bu “jazolash” emas, “namoyish va sarhisob” ekanini ayting.</p>
+          </div>
+          <div class="mini-box p-5">
+            <div class="text-white font-black text-lg mb-2">2. Har bir bolaga vaqt bering</div>
+            <p class="text-slate-300 leading-7">Taqdimot vaqtida bo‘lmasdan, aniq savol va aniq feedback formatini ushlang.</p>
+          </div>
+          <div class="mini-box p-5">
+            <div class="text-white font-black text-lg mb-2">3. Avval kuchli tomonni ayting</div>
+            <p class="text-slate-300 leading-7">Keyin o‘sish nuqtasini ko‘rsating. Shu format final dars uchun eng to‘g‘ri usul.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="baholash" class="panel-soft p-7 md:p-8 mb-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div>
+          <div class="inline-flex px-4 py-1 rounded-full badge-gold text-xs font-black uppercase tracking-[0.18em] mb-3">Baholash mezonlari</div>
+          <h2 class="text-3xl md:text-4xl font-black text-white tracking-tight">Qanday baholaymiz?</h2>
+        </div>
+        <div class="text-slate-400 text-sm font-bold">Jami: <span class="text-white">100 ball</span></div>
+      </div>
+      <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="score-box p-5">
+          <div class="text-amber-300 font-black uppercase tracking-[.18em] text-[11px] mb-3">Texnik qism · 40</div>
+          <p class="text-slate-300 text-sm leading-7">Kod strukturasi, ishlash barqarorligi, arxitektura va funksionallik.</p>
+        </div>
+        <div class="score-box p-5">
+          <div class="text-cyan-300 font-black uppercase tracking-[.18em] text-[11px] mb-3">Taqdimot · 30</div>
+          <p class="text-slate-300 text-sm leading-7">Nutq ravonligi, tushuntirish sifati, o‘z fikrini aniq yetkazish.</p>
+        </div>
+        <div class="score-box p-5">
+          <div class="text-emerald-300 font-black uppercase tracking-[.18em] text-[11px] mb-3">Kreativlik · 20</div>
+          <p class="text-slate-300 text-sm leading-7">Loyihadagi o‘ziga xoslik, foydalilik va foydalanuvchi tajribasi.</p>
+        </div>
+        <div class="score-box p-5">
+          <div class="text-violet-300 font-black uppercase tracking-[.18em] text-[11px] mb-3">Savol-javob · 10</div>
+          <p class="text-slate-300 text-sm leading-7">Mentor savollariga aniq, mantiqli va ishonchli javob bera olish.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="oqim" class="mb-8">
+      <div class="mb-5">
+        <div class="inline-flex px-4 py-1 rounded-full badge-cyan text-xs font-black uppercase tracking-[0.18em] mb-3">Step by step</div>
+        <h2 class="text-3xl md:text-4xl font-black text-white tracking-tight">Dars oqimi</h2>
+      </div>
+      <div class="timeline pl-12 space-y-6">
+        <article class="step-card panel-soft p-6 md:p-7">
+          <div class="timeline-dot"></div>
+          <div class="flex items-center justify-between gap-3 flex-wrap mb-3">
+            <span class="px-4 py-1 rounded-full badge-cyan text-xs font-black uppercase tracking-[.18em]">Tayyorgarlik</span>
+            <span class="text-xs text-slate-400 font-black">10 daqiqa</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Muhitni tayyorlab oling</h3>
+          <p class="text-slate-300 leading-7">Taqdimot boshlanishidan oldin umumiy atmosfera tinch va motivatsion bo‘lishi kerak. Internet, ishlayotgan botlar, kerakli linklar va baholash jadvali oldindan tayyor turishi muhim.</p>
+        </article>
+
+        <article class="step-card panel-soft p-6 md:p-7">
+          <div class="timeline-dot" style="border-color:#f59e0b; box-shadow:0 0 0 6px rgba(245,158,11,.10);"></div>
+          <div class="flex items-center justify-between gap-3 flex-wrap mb-3">
+            <span class="px-4 py-1 rounded-full badge-gold text-xs font-black uppercase tracking-[.18em]">Baholashni tushuntirish</span>
+            <span class="text-xs text-slate-400 font-black">5 daqiqa</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Dars boshida mezonlarni ochiq ayting</h3>
+          <p class="text-slate-300 leading-7">O‘quvchi nimaga qarab baholanishini oldindan bilsa, o‘z taqdimotini aniqroq quradi. Mezonga shaffoflik berish final darsdagi ishonchni oshiradi.</p>
+        </article>
+
+        <article class="step-card panel-soft p-6 md:p-7">
+          <div class="timeline-dot" style="border-color:#10b981; box-shadow:0 0 0 6px rgba(16,185,129,.10);"></div>
+          <div class="flex items-center justify-between gap-3 flex-wrap mb-3">
+            <span class="px-4 py-1 rounded-full badge-emerald text-xs font-black uppercase tracking-[.18em]">Asosiy qism</span>
+            <span class="text-xs text-slate-400 font-black">80 daqiqa</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Taqdimotlarni bir xil formatda olib boring</h3>
+          <div class="grid md:grid-cols-3 gap-4 mt-4">
+            <div class="mini-box p-5"><div class="text-white font-black mb-2">1. Demo</div><p class="text-slate-300 text-sm leading-7">Loyiha nimani qiladi — avval shu ko‘rsatiladi.</p></div>
+            <div class="mini-box p-5"><div class="text-white font-black mb-2">2. Tushuntirish</div><p class="text-slate-300 text-sm leading-7">Asosiy logika, tugmalar, flow va texnik yechim aytiladi.</p></div>
+            <div class="mini-box p-5"><div class="text-white font-black mb-2">3. Savol-javob</div><p class="text-slate-300 text-sm leading-7">Mentor 1–2 aniq texnik savol beradi.</p></div>
+          </div>
+        </article>
+
+        <article class="step-card panel-soft p-6 md:p-7">
+          <div class="timeline-dot" style="border-color:#7c3aed; box-shadow:0 0 0 6px rgba(124,58,237,.10);"></div>
+          <div class="flex items-center justify-between gap-3 flex-wrap mb-3">
+            <span class="px-4 py-1 rounded-full badge-cyan text-xs font-black uppercase tracking-[.18em]">Mentor vazifasi</span>
+            <span class="text-xs text-slate-400 font-black">Jarayon davomida</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Feedbackni tartibli bering</h3>
+          <ul class="space-y-2 text-slate-300 leading-7 list-disc pl-5">
+            <li>Har bir o‘quvchidan keyin 1 ta kuchli tomon va 1 ta o‘sish nuqtasini ayting.</li>
+            <li>Taqdimot paytida gapini ko‘p bo‘lmang, asosiy mulohazani oxirida ayting.</li>
+            <li>Barcha ballarni real vaqtda yozib boring.</li>
+          </ul>
+        </article>
+
+        <article class="step-card panel-soft p-6 md:p-7">
+          <div class="timeline-dot" style="border-color:#fb923c; box-shadow:0 0 0 6px rgba(251,146,60,.10);"></div>
+          <div class="flex items-center justify-between gap-3 flex-wrap mb-3">
+            <span class="px-4 py-1 rounded-full badge-gold text-xs font-black uppercase tracking-[.18em]">Xulosa</span>
+            <span class="text-xs text-slate-400 font-black">15 daqiqa</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Natijalarni e’lon qiling</h3>
+          <p class="text-slate-300 leading-7">Yakunda umumiy kayfiyatni ko‘taring, sarhisob qiling va keyingi bosqich uchun motivatsion gaplar ayting. Final dars mazmuni nafaqat baho, balki yakuniy tajriba ham bo‘lishi kerak.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="grid lg:grid-cols-[1.05fr_.95fr] gap-6 mb-8">
+      <div class="panel-soft p-7 md:p-8">
+        <div class="inline-flex px-4 py-1 rounded-full badge-cyan text-xs font-black uppercase tracking-[0.18em] mb-4">Mentor savollari</div>
+        <h2 class="text-3xl font-black text-white mb-5">Savol-javob uchun tayyor blok</h2>
+        <div class="space-y-4">
+          <div class="mini-box p-5"><div class="text-white font-black mb-2">Savol 1</div><p class="text-slate-300">Loyihangizning asosiy foydasi nimada?</p></div>
+          <div class="mini-box p-5"><div class="text-white font-black mb-2">Savol 2</div><p class="text-slate-300">Eng qiyin texnik muammo qaysi bo‘ldi va uni qanday hal qildingiz?</p></div>
+          <div class="mini-box p-5"><div class="text-white font-black mb-2">Savol 3</div><p class="text-slate-300">Vaqt bo‘lsa, loyiha ustida yana qaysi yaxshilanishni qilgan bo‘lardingiz?</p></div>
+          <div class="mini-box p-5"><div class="text-white font-black mb-2">Savol 4</div><p class="text-slate-300">Kod ichida eng muhim qism qaysi va nega?</p></div>
+        </div>
+      </div>
+      <div class="panel-soft p-7 md:p-8">
+        <div class="inline-flex px-4 py-1 rounded-full badge-emerald text-xs font-black uppercase tracking-[0.18em] mb-4">Checklist</div>
+        <h2 class="text-3xl font-black text-white mb-5">Dars oxiri nazorati</h2>
+        <div class="space-y-3 text-slate-300">
+          <label class="flex items-start gap-3 rounded-2xl p-4 border border-white/10 bg-white/5"><input type="checkbox" class="mt-1 accent-cyanBrand"><span>Baholash mezonlari boshida tushuntirildimi?</span></label>
+          <label class="flex items-start gap-3 rounded-2xl p-4 border border-white/10 bg-white/5"><input type="checkbox" class="mt-1 accent-cyanBrand"><span>Har bir o‘quvchiga bir xil formatda vaqt ajratildimi?</span></label>
+          <label class="flex items-start gap-3 rounded-2xl p-4 border border-white/10 bg-white/5"><input type="checkbox" class="mt-1 accent-cyanBrand"><span>Texnik savollar adolatli va aniq berildimi?</span></label>
+          <label class="flex items-start gap-3 rounded-2xl p-4 border border-white/10 bg-white/5"><input type="checkbox" class="mt-1 accent-cyanBrand"><span>Feedbackda kuchli tomon va o‘sish nuqtasi aytildimi?</span></label>
+          <label class="flex items-start gap-3 rounded-2xl p-4 border border-white/10 bg-white/5"><input type="checkbox" class="mt-1 accent-cyanBrand"><span>Dars yakuni motivatsion va iliq ohangda yopildimi?</span></label>
+        </div>
+      </div>
+    </section>
+
+    <section id="yakun" class="panel relative overflow-hidden px-7 md:px-10 py-10 text-center">
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(245,158,11,.10),transparent_30%),radial-gradient(circle_at_top_left,rgba(25,212,229,.10),transparent_28%)]"></div>
+      <div class="relative z-10 max-w-4xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full badge-gold text-xs font-black uppercase tracking-[0.18em] mb-5"><i class="fas fa-certificate"></i> Yakun</div>
+        <h2 class="text-3xl md:text-5xl font-black text-white tracking-tight leading-tight">Bu darsni <span class="text-amber-300">imtihon</span> emas, <span class="text-cyan-300">yutuqni namoyish qilish kuni</span> sifatida olib boring</h2>
+        <p class="mt-5 text-slate-300 text-lg leading-8">Shunda o‘quvchi o‘z mehnatini qadrlangan deb his qiladi va final kunining taassuroti ancha kuchli bo‘ladi.</p>
+        <div class="mt-7 flex flex-wrap justify-center gap-3">
+          <span class="px-4 py-2 rounded-full bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-[0.18em]">Sertifikatlash</span>
+          <span class="px-4 py-2 rounded-full bg-cyanBrand text-slate-950 text-xs font-black uppercase tracking-[0.18em]">Foto-sessiya</span>
+          <span class="px-4 py-2 rounded-full bg-violetSoft text-white text-xs font-black uppercase tracking-[0.18em]">Mission completed</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="py-8 text-center text-slate-500 text-[11px] uppercase tracking-[0.28em] border-t border-white/5">
+    © 2026 PDP Junior Academy · 12-dars teacher guide
+  </footer>
+</body>
+</html>

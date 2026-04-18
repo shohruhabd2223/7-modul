@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDP Junior Teacher Guide — Dron Control · Dars 5</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cyanBrand: '#19d4e5',
+            deep: '#0F172A',
+            ink: '#082032',
+            violetSoft: '#7C3AED',
+            pinkSoft: '#EC4899',
+            emeraldSoft: '#10B981',
+            orangeSoft: '#F59E0B'
+          },
+          boxShadow: {
+            glow: '0 0 45px rgba(25,212,229,.18)',
+            soft: '0 20px 60px rgba(15,23,42,.18)',
+            card: '0 20px 50px rgba(2,6,23,.28)'
+          },
+          keyframes: {
+            floatY: {
+              '0%,100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-10px)' }
+            },
+            pulseRing: {
+              '0%': { transform: 'scale(.92)', opacity: '.65' },
+              '100%': { transform: 'scale(1.18)', opacity: '0' }
+            },
+            shimmer: {
+              '0%': { backgroundPosition: '-200% 0' },
+              '100%': { backgroundPosition: '200% 0' }
+            }
+          },
+          animation: {
+            floatY: 'floatY 3.2s ease-in-out infinite',
+            pulseRing: 'pulseRing 1.8s linear infinite',
+            shimmer: 'shimmer 3s linear infinite'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Montserrat', sans-serif; background:#0F172A; color:#E5EEF7; }
+    .font-mono { font-family: 'Fira Code', monospace; }
+    .glass { background: rgba(15,23,42,.82); backdrop-filter: blur(16px); }
+    .card { background: linear-gradient(180deg, rgba(30,41,59,.96), rgba(15,23,42,.96)); border:1px solid rgba(148,163,184,.14); transition: .25s ease; }
+    .card:hover { border-color: rgba(25,212,229,.35); transform: translateY(-2px); }
+    .timeline::before { content:''; position:absolute; left:20px; top:0; bottom:0; width:2px; background:linear-gradient(to bottom, #19d4e5, #7C3AED, #EC4899, #10B981); }
+    .dot { position:absolute; left:10px; top:28px; width:22px; height:22px; border-radius:999px; background:#0F172A; border:4px solid #19d4e5; z-index:10; }
+    .tip { background: rgba(251,191,36,.08); border-left: 4px solid #FBBF24; }
+    .prompt { background: rgba(124,58,237,.12); border:1px dashed rgba(167,139,250,.45); }
+    .code { background:#0b1220; border:1px solid rgba(148,163,184,.16); }
+    .hero-grid { background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 28px 28px; }
+    .hero-stage {
+      position: relative;
+      overflow: hidden;
+      min-height: 360px;
+      border-radius: 28px;
+      background: radial-gradient(circle at top, rgba(255,255,255,.05), transparent 36%), #020817;
+    }
+    .pulse-box::before {
+      content:''; position:absolute; inset:-8px; border-radius:18px;
+      border:2px solid rgba(25,212,229,.42); animation:pulseRing 1.8s linear infinite;
+    }
+    .shine {
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.18) 50%, rgba(255,255,255,0) 100%);
+      background-size: 200% 100%; animation: shimmer 3s linear infinite;
+    }
+    .img-frame {
+      background: linear-gradient(180deg, rgba(15,23,42,.8), rgba(2,6,23,.95));
+      border:1px solid rgba(255,255,255,.08);
+      box-shadow: 0 20px 50px rgba(0,0,0,.3);
+    }
+    .guide-badge {
+      background: linear-gradient(90deg, rgba(25,212,229,.14), rgba(124,58,237,.14));
+      border:1px solid rgba(255,255,255,.08);
+    }
+  </style>
+</head>
+<body class="min-h-screen selection:bg-cyanBrand selection:text-deep">
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="absolute top-0 right-0 w-[32rem] h-[32rem] rounded-full bg-violetSoft/20 blur-3xl"></div>
+    <div class="absolute bottom-0 left-0 w-[32rem] h-[32rem] rounded-full bg-cyanBrand/10 blur-3xl"></div>
+  </div>
+
+  <header class="glass sticky top-0 z-50 h-20 border-b border-white/10">
+    <div class="max-w-7xl mx-auto h-full px-6 lg:px-10 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-cyanBrand flex items-center justify-center shadow-glow">
+          <div class="w-7 h-4 rounded-full bg-deep flex items-center justify-center text-[8px] text-cyanBrand font-black">&gt;_</div>
+        </div>
+        <div class="leading-none">
+          <div class="text-white font-black text-xl tracking-tight">Teacher <span class="text-cyanBrand">Guide</span></div>
+          <div class="text-[11px] uppercase tracking-[0.2em] text-slate-400 font-bold mt-1">Dars 5 · Dron Control</div>
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-6 text-sm font-bold text-slate-300">
+        <a href="#maqsad" class="hover:text-white">Maqsad</a>
+        <a href="#xarita" class="hover:text-white">Dars xaritasi</a>
+        <a href="#ipwebcam" class="hover:text-white">IP Webcam</a>
+        <a href="#homework" class="hover:text-white">Homework</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 md:px-8 lg:px-10 py-10 md:py-14">
+    <section class="relative overflow-hidden rounded-[2rem] border border-white/10 bg-slate-900 hero-grid p-8 md:p-12 mb-12 shadow-glow">
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(124,58,237,.22),transparent_30%),radial-gradient(circle_at_bottom_left,rgba(25,212,229,.18),transparent_28%)]"></div>
+      <div class="relative z-10 grid lg:grid-cols-[1.1fr_0.9fr] gap-10 items-center">
+        <div>
+          <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cyanBrand/15 text-cyanBrand font-black tracking-widest uppercase text-xs border border-cyanBrand/20 mb-5">
+            Teacher version
+          </div>
+          <h1 class="text-4xl md:text-5xl font-black text-white leading-tight tracking-tight mb-5">
+            Dron Control bo‘yicha <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyanBrand via-sky-300 to-violetSoft">teacher qo‘llanma</span>
+          </h1>
+          <p class="text-slate-300 text-lg leading-relaxed max-w-3xl mb-6">
+            Bu qo‘llanma o‘qituvchiga 5-darsni tartibli olib borish uchun tayyorlangan: kamerani to‘g‘rilash, qo‘l skeletini chizish, barmoqlar holatini tekshirish, STOP va Uchsin buyruqlarini chiqarish hamda IP Webcam orqali telefon kamerasini ulash tushuntiriladi.
+          </p>
+          <div class="grid sm:grid-cols-3 gap-4 max-w-3xl">
+            <div class="rounded-2xl border border-white/10 bg-slate-800/80 p-4">
+              <div class="text-cyanBrand text-xl mb-2"><i class="fas fa-helicopter"></i></div>
+              <div class="text-xs uppercase tracking-widest text-slate-400 font-bold">Maqsad</div>
+              <div class="text-white font-black mt-1">Gesture bilan boshqaruv</div>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-slate-800/80 p-4">
+              <div class="text-emeraldSoft text-xl mb-2"><i class="fas fa-clock"></i></div>
+              <div class="text-xs uppercase tracking-widest text-slate-400 font-bold">Dars vaqti</div>
+              <div class="text-white font-black mt-1">60–75 daqiqa</div>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-slate-800/80 p-4">
+              <div class="text-pinkSoft text-xl mb-2"><i class="fas fa-hand"></i></div>
+              <div class="text-xs uppercase tracking-widest text-slate-400 font-bold">Asosiy mavzu</div>
+              <div class="text-white font-black mt-1">Hands · Commands · IP Webcam</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="rounded-[2rem] border border-white/10 bg-slate-800 p-6 shadow-soft">
+            <div class="hero-stage border border-white/10 p-3 mb-4">
+              <div class="w-full h-[330px] rounded-[22px] bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 relative overflow-hidden">
+                <div class="absolute inset-0 shine opacity-30"></div>
+                <div class="absolute left-[14%] top-[18%] w-[30%] h-[44%] border-[4px] border-cyanBrand rounded-3xl pulse-box"></div>
+                <div class="absolute right-[14%] top-[18%] w-[30%] h-[44%] border-[4px] border-pinkSoft rounded-3xl pulse-box" style="animation-delay:.7s"></div>
+                <div class="absolute left-[20%] top-[12%] text-cyanBrand font-black text-xs uppercase tracking-[0.2em] bg-slate-950/70 px-3 py-1 rounded-full">Chap qo‘l</div>
+                <div class="absolute right-[20%] top-[12%] text-pinkSoft font-black text-xs uppercase tracking-[0.2em] bg-slate-950/70 px-3 py-1 rounded-full">O‘ng qo‘l</div>
+                <div class="absolute left-[10%] bottom-[8%] right-[10%] rounded-3xl border border-white/10 bg-slate-950/70 p-4">
+                  <div class="grid grid-cols-3 gap-3 text-center">
+                    <div class="rounded-2xl bg-cyanBrand/10 border border-cyanBrand/20 p-3">
+                      <div class="text-cyanBrand text-xl mb-1"><i class="fa-solid fa-camera"></i></div>
+                      <div class="text-xs text-slate-300 font-bold">Camera</div>
+                    </div>
+                    <div class="rounded-2xl bg-violetSoft/10 border border-violetSoft/20 p-3">
+                      <div class="text-violetSoft text-xl mb-1"><i class="fa-solid fa-hand-dots"></i></div>
+                      <div class="text-xs text-slate-300 font-bold">Landmarks</div>
+                    </div>
+                    <div class="rounded-2xl bg-pinkSoft/10 border border-pinkSoft/20 p-3">
+                      <div class="text-pinkSoft text-xl mb-1"><i class="fa-solid fa-helicopter-symbol"></i></div>
+                      <div class="text-xs text-slate-300 font-bold">Command</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="rounded-3xl bg-slate-900 border border-white/10 p-5">
+              <div class="text-white font-black text-lg mb-2">Darsdagi oqim</div>
+              <div class="text-slate-400 text-sm leading-relaxed">Kamera → flip → skelet → barcha barmoqlar holati → STOP / Uchsin → qo‘shimcha buyruqlar → IP Webcam ulash → homework.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="maqsad" class="mb-12">
+      <div class="card rounded-[2rem] p-8 md:p-10">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Dars maqsadi</div>
+            <h2 class="text-3xl font-black text-white">O‘qituvchi dars oxirida nimaga erishishi kerak?</h2>
+          </div>
+          <div class="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-sm font-bold text-slate-300">Beginner level</div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-6 text-slate-300 leading-relaxed">
+          <div class="rounded-2xl bg-slate-900/70 border border-white/10 p-6">
+            O‘quvchi <b class="text-white">kamera tasvirini to‘g‘rilash</b>, <b class="text-white">qo‘l skeletini chizish</b> va <b class="text-white">barmoqlar ochiq-yopiq holatini tekshirish</b> mantig‘ini tushunishi kerak.
+          </div>
+          <div class="rounded-2xl bg-slate-900/70 border border-white/10 p-6">
+            O‘quvchi shartlar asosida <b class="text-white">STOP</b>, <b class="text-white">Uchsin</b>, <b class="text-white">Chapga</b>, <b class="text-white">O‘ngga</b> kabi buyruqlarni ekranga chiqarishni bilishi kerak.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mb-12">
+      <div class="grid xl:grid-cols-[1.1fr_0.9fr] gap-6">
+        <div class="card rounded-[2rem] p-8">
+          <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Teacher insight</div>
+          <h2 class="text-3xl font-black text-white mb-5">Mavzuni qanday ochib berish qulay?</h2>
+          <div class="space-y-4 text-slate-300 leading-relaxed">
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5">1. Avval bolaga dronning o‘zi emas, dasturdagi buyruqlar qo‘l ishorasi bilan boshqarilishini ayting.</div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5">2. Qo‘lni kamera ko‘radi, Mediapipe nuqtalarni beradi, biz esa shu nuqtalardan mantiq chiqaramiz deb tushuntiring.</div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5">3. Kodni birdan murakkablashtirmang: flip → skeleton → fingers → command tartibida boring.</div>
+          </div>
+        </div>
+        <div class="card rounded-[2rem] p-8 overflow-hidden">
+          <div class="text-violetSoft font-black uppercase tracking-[0.2em] text-xs mb-2">Vizual g‘oya</div>
+          <h3 class="text-2xl font-black text-white mb-4">Camera → Hand → Check → Command</h3>
+          <div class="grid grid-cols-4 gap-3 text-center text-sm font-bold text-slate-300">
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-4"><i class="fa-solid fa-camera text-cyanBrand text-2xl mb-2"></i><div>Camera</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-4"><i class="fa-solid fa-hand text-violetSoft text-2xl mb-2"></i><div>Hand</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-4"><i class="fa-solid fa-list-check text-pinkSoft text-2xl mb-2"></i><div>Check</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-4"><i class="fa-solid fa-paper-plane text-emeraldSoft text-2xl mb-2"></i><div>Command</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="xarita" class="mb-12">
+      <div class="mb-6">
+        <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Step by step</div>
+        <h2 class="text-3xl font-black text-white">Dars o‘tish xaritasi</h2>
+      </div>
+
+      <div class="relative timeline pl-14 space-y-8">
+        <article class="relative card rounded-[2rem] p-7 md:p-8">
+          <div class="dot"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black text-xs uppercase tracking-widest border border-cyanBrand/20">1-qadam · kirish</span>
+            <span class="text-xs text-slate-400 font-bold">5 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Dron Control g‘oyasini sodda tilda tushuntiring</h3>
+          <p class="text-slate-300 leading-relaxed">O‘quvchiga “kamera qo‘lni ko‘radi, dastur barmoqlar holatini tekshiradi, keyin dron uchun buyruq chiqaradi” deb ayting. Natijadan boshlasangiz, dars tezroq tushadi.</p>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8">
+          <div class="dot" style="border-color:#38BDF8"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-sky-400/10 text-sky-300 font-black text-xs uppercase tracking-widest border border-sky-400/20">2-qadam · flip</span>
+            <span class="text-xs text-slate-400 font-bold">8 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Kamerani foydalanuvchiga qulay ko‘rinishga keltiring</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>window = cv2.flip(window, 1)</pre></div>
+          <p class="text-slate-300 leading-relaxed">Bu buyruq oynadagi ko‘rinishni tabiiy holatga olib keladi. O‘quvchi qo‘lini o‘ngga sursa, oynada ham shu tomonga ketayotgandek ko‘rinadi.</p>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8">
+          <div class="dot" style="border-color:#7C3AED"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-violetSoft/10 text-violetSoft font-black text-xs uppercase tracking-widest border border-violetSoft/20">3-qadam · skeleton</span>
+            <span class="text-xs text-slate-400 font-bold">10 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Qo‘l skeletini chizdiring</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>draw.draw_landmarks(window, landmark,
+    mediapipe_hands.HAND_CONNECTIONS)</pre></div>
+          <p class="text-slate-300 leading-relaxed">Bu qism o‘quvchilarga eng qiziq joylardan biri. Nuqtalar va chiziqlar chiqqanda, ular dastur haqiqatan ham qo‘lni tushunayotgandek his qiladi.</p>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8">
+          <div class="dot" style="border-color:#F59E0B"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-amber-300/10 text-amber-300 font-black text-xs uppercase tracking-widest border border-amber-300/20">4-qadam · fingers</span>
+            <span class="text-xs text-slate-400 font-bold">10–12 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Barmoqlar holatini tekshirishni o‘rgating</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>other_fingers = [index, middle, ring, pinky]
+all_fingers = thumb and any(other_fingers)
+no_fingers = not thumb and not any(other_fingers)</pre></div>
+          <p class="text-slate-300 leading-relaxed">Bu yerda o‘quvchi shartlarning kuchini ko‘radi. Barcha barmoqlar ochiqmi yoki yopiqmi, shuni tekshirib keyingi buyruqlarni chiqaramiz.</p>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8">
+          <div class="dot" style="border-color:#EC4899"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-pinkSoft/10 text-pinkSoft font-black text-xs uppercase tracking-widest border border-pinkSoft/20">5-qadam · command</span>
+            <span class="text-xs text-slate-400 font-bold">10–12 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">STOP va Uchsin buyruqlarini chiqaring</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>if no_fingers:
+    cv2.putText(window, "STOP", (50,100),
+        cv2.FONT_HERSHEY_SIMPLEX, 1, red, 3)
+
+if all_fingers:
+    cv2.putText(window, "Uchsin", (50,100),
+        cv2.FONT_HERSHEY_SIMPLEX, 1, green, 3)</pre></div>
+          <p class="text-slate-300 leading-relaxed">Endi o‘quvchi gesture natijasini real matn sifatida ko‘radi. Shu bosqich darsdagi asosiy “wow effect” bo‘ladi.</p>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8">
+          <div class="dot" style="border-color:#10B981"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-emeraldSoft/10 text-emeraldSoft font-black text-xs uppercase tracking-widest border border-emeraldSoft/20">6-qadam · extension</span>
+            <span class="text-xs text-slate-400 font-bold">8–10 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Qo‘shimcha buyruqlarni berib kengaytiring</h3>
+          <p class="text-slate-300 leading-relaxed mb-4">Bosh barmoq ko‘tarilsa “Chapga”, jimjiloq ko‘tarilsa “O‘ngga”, ko‘rsatgich va jimjiloq birga chiqsa “Aylansin” kabi topshiriqlar bilan mavzuni mustahkamlang.</p>
+          <div class="tip rounded-r-2xl p-4 text-sm text-amber-100/90 leading-relaxed">Avval ikkita buyruq chiqsin, keyin kombinatsiyalarga o‘ting. O‘quvchi birdan ko‘p shartlarda adashib qolmasin.</div>
+        </article>
+      </div>
+    </section>
+
+    <section id="ipwebcam" class="mb-12">
+      <div class="card rounded-[2rem] p-8 md:p-10 border border-cyanBrand/20 shadow-[0_0_30px_rgba(25,212,229,0.08)]">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+          <div>
+            <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Yordamchi tushintirish</div>
+            <h2 class="text-3xl font-black text-white">IP Webcam ni teacher qo‘llanmaga chiroyli kiritish</h2>
+          </div>
+          <div class="guide-badge px-4 py-2 rounded-full text-sm font-bold text-slate-200">Telefon kamerasi bilan ishlash</div>
+        </div>
+
+        <div class="grid lg:grid-cols-[1.05fr_0.95fr] gap-6 items-start mb-6">
+          <div class="space-y-4">
+            <div class="rounded-3xl bg-slate-900 border border-white/10 p-6">
+              <div class="flex items-start gap-4">
+                <div class="w-12 h-12 shrink-0 rounded-2xl bg-cyanBrand/10 border border-cyanBrand/20 flex items-center justify-center text-cyanBrand text-xl"><i class="fa-solid fa-mobile-screen-button"></i></div>
+                <div>
+                  <div class="text-white font-black text-xl mb-2">1. Ilovani topish va o‘rnatish</div>
+                  <p class="text-slate-300 leading-relaxed">Telefoningiz Android bo‘lsa, Play Market ga kirib <b class="text-white">IP Webcam</b> deb qidiring va ilovani o‘rnating. Bu ilova telefon kamerasini kompyuterga uzatish uchun ishlatiladi.</p>
+                </div>
+              </div>
+            </div>
+            <div class="rounded-3xl bg-slate-900 border border-white/10 p-6">
+              <div class="flex items-start gap-4">
+                <div class="w-12 h-12 shrink-0 rounded-2xl bg-violetSoft/10 border border-violetSoft/20 flex items-center justify-center text-violetSoft text-xl"><i class="fa-solid fa-server"></i></div>
+                <div>
+                  <div class="text-white font-black text-xl mb-2">2. Start server ni bosish</div>
+                  <p class="text-slate-300 leading-relaxed">Ilova ichiga kirgandan keyin eng oxirigacha tushib, <b class="text-white">Start server</b> bo‘limiga kirasiz. Shu joydan telefon kamerasi translatsiya qilinadi.</p>
+                </div>
+              </div>
+            </div>
+            <div class="rounded-3xl bg-slate-900 border border-white/10 p-6">
+              <div class="flex items-start gap-4">
+                <div class="w-12 h-12 shrink-0 rounded-2xl bg-pinkSoft/10 border border-pinkSoft/20 flex items-center justify-center text-pinkSoft text-xl"><i class="fa-solid fa-link"></i></div>
+                <div>
+                  <div class="text-white font-black text-xl mb-2">3. IP manzilni olish</div>
+                  <p class="text-slate-300 leading-relaxed">Server yoqilgach, ekranda <b class="text-white">http://192.168.1.10:8080</b> ga o‘xshash IP manzil chiqadi. Shu manzil orqali telefon kamerangizni kompyuterdan ochishingiz mumkin.</p>
+                </div>
+              </div>
+            </div>
+            <div class="rounded-3xl bg-slate-900 border border-white/10 p-6">
+              <div class="flex items-start gap-4">
+                <div class="w-12 h-12 shrink-0 rounded-2xl bg-emeraldSoft/10 border border-emeraldSoft/20 flex items-center justify-center text-emeraldSoft text-xl"><i class="fa-solid fa-laptop"></i></div>
+                <div>
+                  <div class="text-white font-black text-xl mb-2">4. Darsda foydalanish</div>
+                  <p class="text-slate-300 leading-relaxed">Agar noutbuk kamerasi qulay bo‘lmasa, shu usul bilan telefon kamerasidan foydalanasiz. Bu ayniqsa qo‘l ishoralarini aniqroq ko‘rsatishda foydali.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-5">
+            <div class="rounded-[2rem] border border-cyanBrand/20 bg-[linear-gradient(180deg,rgba(8,32,50,.88),rgba(15,23,42,.96))] p-5 shadow-soft">
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-11 h-11 rounded-2xl bg-cyanBrand/10 border border-cyanBrand/20 flex items-center justify-center text-cyanBrand text-xl"><i class="fa-solid fa-wifi"></i></div>
+                <div>
+                  <div class="text-slate-300 text-xs font-black uppercase tracking-[0.2em]">Vizual qo‘llanma</div>
+                  <div class="text-white font-black text-xl">IP Webcam qanday ishlaydi?</div>
+                </div>
+              </div>
+              <div class="rounded-[1.5rem] border border-white/10 bg-slate-950/70 p-5">
+                <div class="grid grid-cols-4 gap-3 text-center">
+                  <div class="rounded-2xl border border-white/10 bg-cyanBrand/10 p-4">
+                    <div class="text-cyanBrand text-2xl mb-2"><i class="fa-solid fa-mobile-screen-button"></i></div>
+                    <div class="text-xs text-white font-black">Telefon</div>
+                    <div class="text-[11px] text-slate-400 mt-1">Ilova o‘rnatiladi</div>
+                  </div>
+                  <div class="rounded-2xl border border-white/10 bg-violetSoft/10 p-4">
+                    <div class="text-violetSoft text-2xl mb-2"><i class="fa-solid fa-tower-broadcast"></i></div>
+                    <div class="text-xs text-white font-black">Server</div>
+                    <div class="text-[11px] text-slate-400 mt-1">Start server</div>
+                  </div>
+                  <div class="rounded-2xl border border-white/10 bg-pinkSoft/10 p-4">
+                    <div class="text-pinkSoft text-2xl mb-2"><i class="fa-solid fa-link"></i></div>
+                    <div class="text-xs text-white font-black">IP link</div>
+                    <div class="text-[11px] text-slate-400 mt-1">Brauzerga yoziladi</div>
+                  </div>
+                  <div class="rounded-2xl border border-white/10 bg-emeraldSoft/10 p-4">
+                    <div class="text-emeraldSoft text-2xl mb-2"><i class="fa-solid fa-laptop"></i></div>
+                    <div class="text-xs text-white font-black">Kompyuter</div>
+                    <div class="text-[11px] text-slate-400 mt-1">Kamera ishlaydi</div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between gap-2 text-slate-500 text-xs font-black uppercase tracking-[0.2em] my-4 px-1">
+                  <span>Install</span><span>→</span><span>Open</span><span>→</span><span>Copy IP</span><span>→</span><span>Use Camera</span>
+                </div>
+                <div class="rounded-2xl border border-dashed border-cyanBrand/30 bg-cyanBrand/5 p-4">
+                  <div class="text-cyanBrand text-xs font-black uppercase tracking-[0.2em] mb-2">Mentor aytishi mumkin bo‘lgan sodda izoh</div>
+                  <p class="text-slate-300 leading-relaxed">“Telefon kamerasi internetdagi ichki manzil orqali kompyuterga uzatiladi. Biz shu manzilni ochamiz va telefonni tashqi kamera sifatida ishlatamiz.”</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-[2rem] border border-white/10 bg-slate-900 p-5 shadow-soft">
+              <div class="text-slate-300 text-sm font-bold uppercase tracking-[0.2em] mb-3">Darsda aytish uchun tayyor matn</div>
+              <div class="space-y-3 text-slate-300 leading-relaxed">
+                <div class="rounded-2xl bg-slate-950/70 border border-white/10 p-4"><b class="text-white">1.</b> Telefoningizga IP Webcam ilovasini o‘rnatasiz.</div>
+                <div class="rounded-2xl bg-slate-950/70 border border-white/10 p-4"><b class="text-white">2.</b> Ilova ichida pastga tushib, <b class="text-white">Start server</b> ni bosasiz.</div>
+                <div class="rounded-2xl bg-slate-950/70 border border-white/10 p-4"><b class="text-white">3.</b> Ekranda chiqqan IP manzilni kompyuter brauzeriga yozasiz.</div>
+                <div class="rounded-2xl bg-slate-950/70 border border-white/10 p-4"><b class="text-white">4.</b> Shu orqali telefon kamerasi darsdagi loyiha uchun qulay kamera bo‘lib xizmat qiladi.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="rounded-2xl bg-slate-900 border border-white/10 p-5">
+            <div class="text-cyanBrand text-2xl mb-3"><i class="fa-solid fa-circle-info"></i></div>
+            <div class="text-white font-black mb-2">Muhim eslatma</div>
+            <p class="text-sm text-slate-300 leading-relaxed">Telefon va kompyuter bir xil Wi‑Fi tarmoqqa ulangan bo‘lishi kerak.</p>
+          </div>
+          <div class="rounded-2xl bg-slate-900 border border-white/10 p-5">
+            <div class="text-violetSoft text-2xl mb-3"><i class="fa-solid fa-lightbulb"></i></div>
+            <div class="text-white font-black mb-2">Teacher tavsiya</div>
+            <p class="text-sm text-slate-300 leading-relaxed">IP Webcam ni asosiy mavzudan keyin, qo‘shimcha qulaylik sifatida ko‘rsating.</p>
+          </div>
+          <div class="rounded-2xl bg-slate-900 border border-white/10 p-5">
+            <div class="text-emeraldSoft text-2xl mb-3"><i class="fa-solid fa-check-double"></i></div>
+            <div class="text-white font-black mb-2">Natija</div>
+            <p class="text-sm text-slate-300 leading-relaxed">Kamera sifati yaxshilanadi va qo‘l harakatlarini darsda aniqroq ko‘rsatish osonlashadi.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="kod" class="mb-12">
+      <div class="card rounded-[2rem] p-8 md:p-10">
+        <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Kod bloklari</div>
+        <h2 class="text-3xl font-black text-white mb-6">Dars davomida ko‘rsatishga tayyor qisqa kodlar</h2>
+        <div class="grid lg:grid-cols-2 gap-5">
+          <div class="code rounded-3xl p-5 font-mono text-sm text-slate-200 overflow-x-auto"><pre># Kamera ko'rinishini to'g'rilash
+window = cv2.flip(window, 1)</pre></div>
+          <div class="code rounded-3xl p-5 font-mono text-sm text-slate-200 overflow-x-auto"><pre># Skelet chizish
+draw.draw_landmarks(window, landmark,
+    mediapipe_hands.HAND_CONNECTIONS)</pre></div>
+          <div class="code rounded-3xl p-5 font-mono text-sm text-slate-200 overflow-x-auto"><pre># Barmoqlar tekshiruvi
+other_fingers = [index, middle, ring, pinky]
+all_fingers = thumb and any(other_fingers)</pre></div>
+          <div class="code rounded-3xl p-5 font-mono text-sm text-slate-200 overflow-x-auto"><pre># STOP buyruq
+if no_fingers:
+    cv2.putText(window, "STOP", (50,100),
+        cv2.FONT_HERSHEY_SIMPLEX, 1, red, 3)</pre></div>
+          <div class="code rounded-3xl p-5 font-mono text-sm text-slate-200 overflow-x-auto"><pre># Uchsin buyruq
+if all_fingers:
+    cv2.putText(window, "Uchsin", (50,100),
+        cv2.FONT_HERSHEY_SIMPLEX, 1, green, 3)</pre></div>
+          <div class="code rounded-3xl p-5 font-mono text-sm text-slate-200 overflow-x-auto"><pre># Qo'shimcha g'oya
+# thumb -> Chapga
+# pinky -> O'ngga
+# index + pinky -> Aylansin</pre></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="homework">
+      <div class="card rounded-[2rem] p-8 md:p-10 border border-violetSoft/30 shadow-[0_0_30px_rgba(124,58,237,0.12)]">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <div class="text-violetSoft font-black uppercase tracking-[0.2em] text-xs mb-2">Homework</div>
+            <h2 class="text-3xl font-black text-white">O‘quvchi uchun uyga vazifa</h2>
+          </div>
+          <div class="px-4 py-2 rounded-full bg-violetSoft/10 border border-violetSoft/20 text-sm font-bold text-violetSoft">Majburiy</div>
+        </div>
+        <ol class="space-y-3 text-slate-300 leading-relaxed list-decimal pl-6 mb-8">
+          <li>Barcha barmoqlar yopiq bo‘lsa STOP, ochiq bo‘lsa Uchsin yozuvini chiqaring.</li>
+          <li>Bosh barmoq ko‘tarilsa Chapga, jimjiloq ko‘tarilsa O‘ngga yozuvi chiqsin.</li>
+          <li>Ko‘rsatgich va jimjiloq birga ko‘tarilganda Aylansin yozuvi chiqsin.</li>
+        </ol>
+
+        <div class="grid md:grid-cols-2 gap-5">
+          <div class="rounded-2xl bg-slate-900 border border-white/10 p-5">
+            <div class="text-white font-black mb-3">Extra Homework</div>
+            <ul class="space-y-2 text-sm text-slate-300">
+              <li>• Qo‘l holatiga qarab yangi buyruqlar o‘ylab toping.</li>
+              <li>• Dasturga ovozli signal qo‘shing.</li>
+              <li>• Telefon kamerasi bilan IP Webcam usulida ishlatib ko‘ring.</li>
+            </ul>
+          </div>
+          <div class="rounded-2xl bg-slate-900 border border-white/10 p-5">
+            <div class="text-white font-black mb-3">Mentor checklist</div>
+            <ul class="space-y-2 text-sm text-slate-300">
+              <li>• O‘quvchi flip nima uchun kerakligini tushundimi?</li>
+              <li>• Skelet va barmoqlar holati to‘g‘ri chiqyaptimi?</li>
+              <li>• STOP / Uchsin shartlarini mustaqil yozdimi?</li>
+              <li>• IP Webcam ni tushuntirishni angladimi?</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="py-10 border-t border-white/10 text-center text-slate-500 text-sm">
+    Teacher qo‘llanma sayti · Dron Control 5-dars uchun tayyorlandi
+  </footer>
+</body>
+</html>

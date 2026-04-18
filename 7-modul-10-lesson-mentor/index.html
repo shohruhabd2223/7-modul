@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtual mouse — Teacher qo'llanma</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet"/>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cyanBrand: '#19d4e5',
+            deep: '#0f172a',
+            ink: '#082032',
+            violetSoft: '#7c3aed',
+            pinkSoft: '#ec4899',
+            emeraldSoft: '#10b981',
+            amberSoft: '#f59e0b'
+          },
+          boxShadow: {
+            glow: '0 0 40px rgba(25,212,229,.30)',
+            soft: '0 20px 60px rgba(15,23,42,.12)',
+            card: '0 22px 60px rgba(2,6,23,.18)'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Montserrat', sans-serif; background:#edf3f7; color:#082032; }
+    .font-mono { font-family: 'Fira Code', monospace; }
+    .glass { backdrop-filter: blur(14px); background: rgba(255,255,255,.82); }
+    .diamond-bg {
+      background-image: linear-gradient(45deg, rgba(8,32,50,.08) 1px, transparent 1px), linear-gradient(-45deg, rgba(8,32,50,.08) 1px, transparent 1px);
+      background-size: 42px 42px;
+      background-position: center;
+    }
+    .grid-bg {
+      background-image: linear-gradient(rgba(15,23,42,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,.06) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .card-surface {
+      border-radius: 2rem;
+      background: rgba(255,255,255,.92);
+      border: 1px solid rgba(148,163,184,.20);
+      box-shadow: 0 18px 48px rgba(15,23,42,.10);
+    }
+    .dark-card {
+      border-radius: 1.7rem;
+      overflow: hidden;
+      border: 1px solid rgba(148,163,184,.18);
+      background: linear-gradient(180deg, #0b1220 0%, #111827 100%);
+      box-shadow: 0 20px 60px rgba(2,6,23,.28);
+    }
+    .code-toolbar {
+      display:flex; align-items:center; justify-content:space-between; gap:1rem;
+      padding:.85rem 1rem; border-bottom:1px solid rgba(148,163,184,.16); background:rgba(255,255,255,.03);
+    }
+    .code-meta {
+      display:flex; align-items:center; gap:.8rem; color:#93c5fd; font-size:.72rem; letter-spacing:.18em; text-transform:uppercase; font-weight:800;
+    }
+    .code-dots { display:flex; gap:.38rem; }
+    .code-dots span { width:.72rem; height:.72rem; border-radius:999px; display:inline-block; }
+    .code-dots span:nth-child(1){background:#fb7185}.code-dots span:nth-child(2){background:#fbbf24}.code-dots span:nth-child(3){background:#4ade80}
+    .dark-card pre { margin:0; padding:1rem 1rem 1.15rem; overflow:auto; color:#d1d5db; font-size:.94rem; line-height:1.72; white-space:pre-wrap; }
+    .timeline::before { content:""; position:absolute; left:16px; top:0; bottom:0; width:2px; background:linear-gradient(to bottom, #19d4e5, #7c3aed, #ec4899); }
+    .timeline-dot { position:absolute; left:6px; top:26px; width:22px; height:22px; border-radius:999px; background:#fff; border:4px solid #19d4e5; z-index:2; box-shadow:0 8px 18px rgba(25,212,229,.25); }
+    .hero-card { transform: rotate(-1.4deg); }
+  </style>
+</head>
+<body class="text-deep selection:bg-cyanBrand selection:text-deep">
+  <header class="sticky top-0 z-50 h-[82px] glass border-b border-slate-200">
+    <div class="max-w-7xl mx-auto h-full px-5 md:px-10 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-cyanBrand flex items-center justify-center shadow-glow">
+          <div class="w-7 h-4 rounded-full bg-deep flex items-center justify-center text-[8px] text-cyanBrand font-black">&gt;_</div>
+        </div>
+        <div class="leading-none">
+          <div class="font-black text-xl tracking-tight text-ink">PDP</div>
+          <div class="font-bold text-sm text-cyanBrand">Junior · Teacher Guide</div>
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-6 text-sm font-bold text-slate-600">
+        <a href="#maqsad" class="hover:text-cyanBrand">Maqsad</a>
+        <a href="#oqim" class="hover:text-cyanBrand">Dars oqimi</a>
+        <a href="#kodlar" class="hover:text-cyanBrand">Kodlar</a>
+        <a href="#checklist" class="hover:text-cyanBrand">Checklist</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 md:px-8 lg:px-10 py-8 md:py-10">
+    <section class="relative overflow-hidden rounded-[2.4rem] bg-slate-950 text-white diamond-bg px-7 md:px-10 py-10 md:py-14 mb-10 shadow-card">
+      <div class="absolute top-10 left-8 md:left-16 w-72 h-72 bg-cyanBrand/25 blur-3xl rounded-full"></div>
+      <div class="absolute bottom-10 right-10 w-80 h-80 bg-violetSoft/20 blur-3xl rounded-full"></div>
+      <div class="relative z-10 grid lg:grid-cols-[1.1fr_0.9fr] gap-8 items-center">
+        <div>
+          <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-cyanBrand/15 border border-cyanBrand/30 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs md:text-sm mb-6">
+            <i class="fa-solid fa-chalkboard-user"></i> Dars 10 · Mentor uchun
+          </div>
+          <div class="bg-cyanBrand text-slate-950 rounded-[2.2rem] px-7 py-8 shadow-glow hero-card border-4 border-white/10 inline-block max-w-4xl">
+            <h1 class="text-4xl md:text-6xl font-black tracking-tighter leading-tight">Virtual mouse</h1>
+            <p class="mt-4 text-lg md:text-2xl font-extrabold">Teacher qo‘llanma sayt</p>
+            <p class="mt-2 text-base md:text-xl font-bold">Qo‘l harakati orqali sichqonchani boshqarish</p>
+          </div>
+          <p class="mt-7 text-slate-200 text-lg leading-8 max-w-3xl">Bu sahifa o‘qituvchiga darsni bir xil ritmda, tartibli va tushunarli o‘tishga yordam beradi. O‘quvchi saytining mavzulari saqlangan, lekin bu yerda izohlash usuli, urg‘u beriladigan joylar, savollar va nazorat nuqtalari mentor uchun moslashtirilgan.</p>
+        </div>
+        <div class="card-surface p-6 md:p-7 text-deep">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="rounded-[1.5rem] p-5 bg-slate-50 border border-slate-200">
+              <div class="text-cyanBrand text-3xl mb-3"><i class="fa-solid fa-bullseye"></i></div>
+              <div class="text-xs uppercase tracking-[.18em] font-black text-slate-500">Asosiy maqsad</div>
+              <div class="font-black text-xl mt-2">Virtual mouse logikasini tushuntirish</div>
+            </div>
+            <div class="rounded-[1.5rem] p-5 bg-slate-50 border border-slate-200">
+              <div class="text-violetSoft text-3xl mb-3"><i class="fa-solid fa-clock"></i></div>
+              <div class="text-xs uppercase tracking-[.18em] font-black text-slate-500">Dars vaqti</div>
+              <div class="font-black text-xl mt-2">70–90 daqiqa</div>
+            </div>
+            <div class="rounded-[1.5rem] p-5 bg-slate-50 border border-slate-200">
+              <div class="text-pinkSoft text-3xl mb-3"><i class="fa-solid fa-code"></i></div>
+              <div class="text-xs uppercase tracking-[.18em] font-black text-slate-500">Asosiy vositalar</div>
+              <div class="font-black text-xl mt-2">OpenCV · MediaPipe · PyAutoGUI</div>
+            </div>
+            <div class="rounded-[1.5rem] p-5 bg-slate-50 border border-slate-200">
+              <div class="text-emeraldSoft text-3xl mb-3"><i class="fa-solid fa-graduation-cap"></i></div>
+              <div class="text-xs uppercase tracking-[.18em] font-black text-slate-500">Natija</div>
+              <div class="font-black text-xl mt-2">Kursor, click, scroll tushunchasi</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="maqsad" class="mb-10 grid lg:grid-cols-[1fr_.95fr] gap-6">
+      <div class="card-surface p-7 md:p-8 grid-bg">
+        <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">Dars maqsadi</div>
+        <h2 class="text-3xl md:text-4xl font-black tracking-tight mb-4">O‘quvchi dars oxirida nimani tushunishi kerak?</h2>
+        <div class="space-y-4 text-slate-600 text-lg leading-8">
+          <p>O‘quvchi kamera tasviri, qo‘l landmarklari va ekran koordinatalari orasidagi bog‘lanishni tushunishi kerak.</p>
+          <p>PyAutoGUI yordamida kursorni harakatlantirish, click va scroll logikasi qanday ishlashini satrma-satr izohlab bera olishi kerak.</p>
+          <p>Mustaqil ish topshiriqlarini tayyor algoritm sifatida emas, qo‘l holatidan kelib chiqadigan shart sifatida ko‘ra olishi kerak.</p>
+        </div>
+      </div>
+      <div class="card-surface p-7 md:p-8">
+        <div class="inline-block px-4 py-1 rounded-full bg-violetSoft/10 text-violetSoft font-black uppercase tracking-[0.18em] text-xs mb-4">Mentor urg‘usi</div>
+        <div class="space-y-4">
+          <div class="rounded-[1.4rem] p-5 border border-slate-200 bg-white/90">
+            <div class="font-black text-xl mb-2">1. Ko‘rsatish → tushuntirish → qayta ko‘rsatish</div>
+            <p class="text-slate-600 leading-7">Avval natijani ko‘rsating, keyin kodni oching, keyin yana natijaga qayting. Shunda o‘quvchi kod va harakatni bog‘laydi.</p>
+          </div>
+          <div class="rounded-[1.4rem] p-5 border border-slate-200 bg-white/90">
+            <div class="font-black text-xl mb-2">2. Landmark raqamlari yodlash shart emas</div>
+            <p class="text-slate-600 leading-7">Muhimi — qaysi nuqta qaysi barmoq uchini ifodalashi va o‘sha nuqta ekrandagi joyga aylanishi.</p>
+          </div>
+          <div class="rounded-[1.4rem] p-5 border border-slate-200 bg-white/90">
+            <div class="font-black text-xl mb-2">3. Har bir qadamni real natija bilan bog‘lang</div>
+            <p class="text-slate-600 leading-7">Kod nega yozilayotgani doim ko‘rinib tursin: “bu satr kursorni yuritadi”, “bu satr click holatini saqlaydi”, “bu satr scrollni yumshatadi”.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="oqim" class="mb-10">
+      <div class="mb-5">
+        <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-3">Dars oqimi</div>
+        <h2 class="text-3xl md:text-4xl font-black tracking-tight">Mentor uchun step-by-step yo‘riqnoma</h2>
+      </div>
+      <div class="relative timeline pl-12 space-y-6">
+        <article class="relative card-surface p-6 md:p-7">
+          <div class="timeline-dot"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <span class="inline-flex px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black text-xs uppercase tracking-widest">Kirish</span>
+            <span class="text-xs font-black text-slate-400">5–7 min</span>
+          </div>
+          <h3 class="text-2xl font-black mb-2">Dars natijasini boshida ko‘rsatib bering</h3>
+          <p class="text-slate-600 leading-7">Virtual mouse nima qilishini bir jumlada ayting: “qo‘l harakati yordamida kursor yuradi, click va scroll ham qo‘l bilan bajariladi”. O‘quvchi boshida umumiy manzarani ko‘rsa, keyingi qadamlar osonroq ulanadi.</p>
+        </article>
+
+        <article class="relative card-surface p-6 md:p-7">
+          <div class="timeline-dot" style="border-color:#7c3aed"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <span class="inline-flex px-4 py-1 rounded-full bg-violetSoft/10 text-violetSoft font-black text-xs uppercase tracking-widest">1-qadam</span>
+            <span class="text-xs font-black text-slate-400">8 min</span>
+          </div>
+          <h3 class="text-2xl font-black mb-2">Kamerani to‘g‘rilash nimaga kerakligini tushuntiring</h3>
+          <p class="text-slate-600 leading-7 mb-4">Bu qismni “tayyorlov bosqichi” deb bering. Tasvir to‘g‘ri ko‘rinmasa, landmarklar noaniq olinadi. Landmarklar noaniq bo‘lsa, keyingi barcha harakatlar xato bo‘ladi.</p>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="rounded-[1.4rem] p-5 bg-slate-50 border border-slate-200"><div class="font-black text-lg mb-2">Mentor savoli</div><p class="text-slate-600">Nega loyiha boshida kamerani “qulay ko‘rinish”ga keltiramiz?</p></div>
+            <div class="rounded-[1.4rem] p-5 bg-slate-50 border border-slate-200"><div class="font-black text-lg mb-2">Kutiladigan javob</div><p class="text-slate-600">Qo‘l aniq ko‘rinsin va keyingi kodlar barqaror ishlasin.</p></div>
+          </div>
+        </article>
+
+        <article class="relative card-surface p-6 md:p-7">
+          <div class="timeline-dot" style="border-color:#ec4899"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <span class="inline-flex px-4 py-1 rounded-full bg-pinkSoft/10 text-pinkSoft font-black text-xs uppercase tracking-widest">2-qadam</span>
+            <span class="text-xs font-black text-slate-400">8 min</span>
+          </div>
+          <h3 class="text-2xl font-black mb-2">Qo‘l skeleti chizilishi — bu faqat chizma emas</h3>
+          <p class="text-slate-600 leading-7">O‘quvchiga shuni ayting: bu qism debugging uchun ham kerak. Qaysi nuqta topilganini, qaysi barmoq qayerda ekanini ko‘rish osonlashadi. Landmark ko‘rinib tursa, algoritmni tekshirish ham oson bo‘ladi.</p>
+        </article>
+
+        <article class="relative card-surface p-6 md:p-7">
+          <div class="timeline-dot" style="border-color:#10b981"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <span class="inline-flex px-4 py-1 rounded-full bg-emeraldSoft/10 text-emeraldSoft font-black text-xs uppercase tracking-widest">3-qadam</span>
+            <span class="text-xs font-black text-slate-400">10 min</span>
+          </div>
+          <h3 class="text-2xl font-black mb-2">PyAutoGUI tayyorlov kodini satrma-satr izohlang</h3>
+          <p class="text-slate-600 leading-7">Bu joyda har bir o‘zgaruvchi nima uchun kerakligini aytib o‘ting. Ayniqsa <span class="font-mono text-sm">screen_width</span>, <span class="font-mono text-sm">screen_height</span>, <span class="font-mono text-sm">clicked</span> va <span class="font-mono text-sm">double_clicked</span> keyingi qadamlar uchun tayyorlanganini ko‘rsating.</p>
+        </article>
+
+        <article class="relative card-surface p-6 md:p-7">
+          <div class="timeline-dot" style="border-color:#f59e0b"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <span class="inline-flex px-4 py-1 rounded-full bg-amberSoft/10 text-amberSoft font-black text-xs uppercase tracking-widest">4-qadam</span>
+            <span class="text-xs font-black text-slate-400">12 min</span>
+          </div>
+          <h3 class="text-2xl font-black mb-2">Kursor yurishi — koordinata almashtirish g‘oyasi</h3>
+          <p class="text-slate-600 leading-7">Eng muhim fikr: kamera tasviridagi barmoq uchi koordinatasi ekran o‘lchamiga moslab olinadi. O‘quvchi “x, y ni nega ko‘paytiryapmiz?” savoliga javob topishi kerak. Bu yerda ekrandagi real kursor holati bilan kod natijasini bog‘lang.</p>
+        </article>
+
+        <article class="relative card-surface p-6 md:p-7">
+          <div class="timeline-dot" style="border-color:#19d4e5"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <span class="inline-flex px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black text-xs uppercase tracking-widest">Mustaqil ishlar</span>
+            <span class="text-xs font-black text-slate-400">15–20 min</span>
+          </div>
+          <h3 class="text-2xl font-black mb-2">Topshiriqlarni tayyor kod sifatida emas, mantiq sifatida bering</h3>
+          <div class="grid md:grid-cols-3 gap-4 mt-4">
+            <div class="rounded-[1.4rem] p-5 bg-slate-50 border border-slate-200"><div class="font-black text-lg mb-2">1-topshiriq</div><p class="text-slate-600">Faqat ko‘rsatgich barmoq ochiq bo‘lsa kursor harakatlansin.</p></div>
+            <div class="rounded-[1.4rem] p-5 bg-slate-50 border border-slate-200"><div class="font-black text-lg mb-2">2-topshiriq</div><p class="text-slate-600">Ko‘rsatgich, o‘rta va nomsiz barmoqlar kombinatsiyasidan click mantiqini chiqarsin.</p></div>
+            <div class="rounded-[1.4rem] p-5 bg-slate-50 border border-slate-200"><div class="font-black text-lg mb-2">3-topshiriq</div><p class="text-slate-600">Barcha barmoqlar ochilganda double click yoki maxsus action bog‘lasin.</p></div>
+          </div>
+        </article>
+
+        <article class="relative card-surface p-6 md:p-7">
+          <div class="timeline-dot" style="border-color:#7c3aed"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <span class="inline-flex px-4 py-1 rounded-full bg-violetSoft/10 text-violetSoft font-black text-xs uppercase tracking-widest">5-qadam</span>
+            <span class="text-xs font-black text-slate-400">10 min</span>
+          </div>
+          <h3 class="text-2xl font-black mb-2">Scroll qismida holat saqlash g‘oyasini alohida tushuntiring</h3>
+          <p class="text-slate-600 leading-7">Bu kod o‘quvchiga biroz murakkab tuyuladi. Asosiy g‘oya: oldingi va hozirgi <span class="font-mono text-sm">index_y</span> farqi olinadi, shu farq orqali scroll yo‘nalishi va kuchi topiladi. Bu “harakatdan amaliy natija” modelining yaxshi misoli.</p>
+        </article>
+
+        <article class="relative card-surface p-6 md:p-7">
+          <div class="timeline-dot" style="border-color:#ec4899"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <span class="inline-flex px-4 py-1 rounded-full bg-pinkSoft/10 text-pinkSoft font-black text-xs uppercase tracking-widest">Homework</span>
+            <span class="text-xs font-black text-slate-400">3–5 min</span>
+          </div>
+          <h3 class="text-2xl font-black mb-2">Oldingi darsdagi ovoz boshqaruvini shu loyihaga integratsiya qildiring</h3>
+          <p class="text-slate-600 leading-7">Uyga vazifani bitta katta topshiriq sifatida bering: mavjud loyiha ichiga oldingi mavzudagi volume control qismini qo‘shish. Bu o‘quvchiga modullarni birlashtirish ko‘nikmasini beradi.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="kodlar" class="mb-10 grid lg:grid-cols-2 gap-6">
+      <div class="dark-card">
+        <div class="code-toolbar">
+          <div class="code-meta"><div class="code-dots"><span></span><span></span><span></span></div><span>pyautogui setup</span></div>
+          <span class="text-slate-400 text-xs font-black uppercase tracking-[.18em]">Teacher notes</span>
+        </div>
+        <pre><code>import pyautogui
+
+pyautogui.FAILSAFE = False
+screen_width, screen_height = pyautogui.size()
+clicked = False
+double_clicked = False</code></pre>
+      </div>
+      <div class="card-surface p-7">
+        <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">Izoh</div>
+        <h3 class="text-2xl font-black mb-3">Bu kod haqida mentor nima aytadi?</h3>
+        <ul class="space-y-3 text-slate-600 leading-7">
+          <li><b class="text-deep">FAILSAFE</b> — kursor harakati cheklanib qolmasligi uchun sozlanmoqda.</li>
+          <li><b class="text-deep">screen_width, screen_height</b> — kamera koordinatalarini monitor koordinatalariga aylantirish uchun kerak.</li>
+          <li><b class="text-deep">clicked, double_clicked</b> — holat saqlovchi flaglar, bir xil amal qayta-qayta ishlamasligi uchun ishlatiladi.</li>
+        </ul>
+      </div>
+
+      <div class="dark-card">
+        <div class="code-toolbar">
+          <div class="code-meta"><div class="code-dots"><span></span><span></span><span></span></div><span>move cursor</span></div>
+          <span class="text-slate-400 text-xs font-black uppercase tracking-[.18em]">Teacher notes</span>
+        </div>
+        <pre><code>landmarks = hand.landmark
+index_x = int(landmarks[8].x * screen_width)
+index_y = int(landmarks[8].y * screen_height)
+pyautogui.moveTo(index_x, index_y)</code></pre>
+      </div>
+      <div class="card-surface p-7">
+        <div class="inline-block px-4 py-1 rounded-full bg-violetSoft/10 text-violetSoft font-black uppercase tracking-[0.18em] text-xs mb-4">Izoh</div>
+        <h3 class="text-2xl font-black mb-3">Bu qismda urg‘u nimada?</h3>
+        <ul class="space-y-3 text-slate-600 leading-7">
+          <li><b class="text-deep">landmarks[8]</b> — ko‘rsatgich barmoq uchining nuqtasi.</li>
+          <li><b class="text-deep">x * screen_width</b> va <b class="text-deep">y * screen_height</b> — normalized koordinatani real pikselga aylantirish.</li>
+          <li><b class="text-deep">moveTo</b> — loyiha natijasi ko‘rinadigan eng muhim satr.</li>
+        </ul>
+      </div>
+
+      <div class="dark-card lg:col-span-2">
+        <div class="code-toolbar">
+          <div class="code-meta"><div class="code-dots"><span></span><span></span><span></span></div><span>scroll logic</span></div>
+          <span class="text-slate-400 text-xs font-black uppercase tracking-[.18em]">Teacher notes</span>
+        </div>
+        <pre><code>if index_middle:
+    if prev_index_y is not None:
+        dy = prev_index_y - index_y
+        if abs(dy) > 20:
+            pyautogui.scroll(-dy // 2)
+    prev_index_y = index_y
+else:
+    prev_index_y = None</code></pre>
+      </div>
+    </section>
+
+    <section class="mb-10 grid lg:grid-cols-[1.05fr_.95fr] gap-6">
+      <div class="card-surface p-7 md:p-8">
+        <div class="inline-block px-4 py-1 rounded-full bg-amberSoft/10 text-amberSoft font-black uppercase tracking-[0.18em] text-xs mb-4">Mentor savollari</div>
+        <h2 class="text-3xl font-black mb-5">Dars davomida beriladigan savollar</h2>
+        <div class="space-y-4">
+          <div class="rounded-[1.3rem] p-5 border border-slate-200 bg-slate-50"><div class="font-black mb-2">Savol 1</div><p class="text-slate-600">Nega kamera koordinatasini monitor o‘lchamiga moslashtiramiz?</p></div>
+          <div class="rounded-[1.3rem] p-5 border border-slate-200 bg-slate-50"><div class="font-black mb-2">Savol 2</div><p class="text-slate-600">Landmarklar ko‘rinishi dasturchiga qanday foyda beradi?</p></div>
+          <div class="rounded-[1.3rem] p-5 border border-slate-200 bg-slate-50"><div class="font-black mb-2">Savol 3</div><p class="text-slate-600">Click va double click uchun nega flaglar kerak bo‘lishi mumkin?</p></div>
+          <div class="rounded-[1.3rem] p-5 border border-slate-200 bg-slate-50"><div class="font-black mb-2">Savol 4</div><p class="text-slate-600">Scroll kodida oldingi koordinatani saqlashdan maqsad nima?</p></div>
+        </div>
+      </div>
+      <div id="checklist" class="card-surface p-7 md:p-8">
+        <div class="inline-block px-4 py-1 rounded-full bg-emeraldSoft/10 text-emeraldSoft font-black uppercase tracking-[0.18em] text-xs mb-4">Checklist</div>
+        <h2 class="text-3xl font-black mb-5">Dars oxiri uchun tez tekshiruv</h2>
+        <div class="space-y-3 text-slate-700">
+          <label class="flex items-start gap-3 rounded-[1.2rem] p-4 border border-slate-200 bg-white"><input type="checkbox" class="mt-1 w-4 h-4 accent-cyanBrand"><span>Kamera tasviri va qo‘l landmarklari qanday rol o‘ynashi tushuntirildimi?</span></label>
+          <label class="flex items-start gap-3 rounded-[1.2rem] p-4 border border-slate-200 bg-white"><input type="checkbox" class="mt-1 w-4 h-4 accent-cyanBrand"><span>Ko‘rsatgich barmoq koordinatasi ekran koordinatasiga aylanishi ko‘rsatildimi?</span></label>
+          <label class="flex items-start gap-3 rounded-[1.2rem] p-4 border border-slate-200 bg-white"><input type="checkbox" class="mt-1 w-4 h-4 accent-cyanBrand"><span>Click, double click va scroll logikasi mantiqiy izoh bilan berildimi?</span></label>
+          <label class="flex items-start gap-3 rounded-[1.2rem] p-4 border border-slate-200 bg-white"><input type="checkbox" class="mt-1 w-4 h-4 accent-cyanBrand"><span>Mustaqil ishlar algoritm emas, shartli fikrlash tarzida topshirildimi?</span></label>
+          <label class="flex items-start gap-3 rounded-[1.2rem] p-4 border border-slate-200 bg-white"><input type="checkbox" class="mt-1 w-4 h-4 accent-cyanBrand"><span>Homework sifatida volume control integratsiyasi eslatildimi?</span></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="rounded-[2rem] bg-slate-950 text-white diamond-bg px-7 md:px-10 py-10 shadow-card">
+      <div class="max-w-4xl">
+        <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-cyanBrand/15 border border-cyanBrand/30 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs md:text-sm mb-5">
+          <i class="fa-solid fa-lightbulb"></i> Yakuniy tavsiya
+        </div>
+        <h2 class="text-3xl md:text-5xl font-black tracking-tight leading-tight">Bu darsni “kod yozish” emas, <span class="text-cyanBrand">harakatni algoritmga aylantirish</span> darsi sifatida o‘ting</h2>
+        <p class="mt-5 text-slate-200 text-lg leading-8">Shunda o‘quvchi kelasi darslarda yangi gesture va yangi action larni o‘zi qurishga tayyor bo‘ladi. Mentor uchun eng to‘g‘ri yo‘l — natijani ko‘rsatish, kodni ochish, yana natijaga qaytish.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="py-8 text-center text-slate-500 text-sm">
+    Virtual mouse · Dars 10 teacher qo‘llanma sayti
+  </footer>
+</body>
+</html>

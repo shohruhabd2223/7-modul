@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sun'iy intellekt kirish — Dars 1</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cyanBrand: '#00D1D1',
+            deep: '#0F172A',
+            ink: '#0B233C',
+            violetSoft: '#7C3AED',
+            pinkSoft: '#EC4899'
+          },
+          boxShadow: {
+            glow: '0 0 40px rgba(0,209,209,.25)',
+            soft: '0 20px 60px rgba(15,23,42,.10)'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Montserrat', sans-serif; overflow: hidden; background: #eef4f8; }
+    .font-mono { font-family: 'Fira Code', monospace; }
+    .slider-window { width: 100%; height: calc(100vh - 82px); overflow: hidden; position: relative; }
+    .slides-wrapper { display: flex; width: 100%; height: 100%; transition: transform .7s cubic-bezier(.65,0,.35,1); }
+    .slide { min-width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; padding: 2.5rem 1.25rem 3rem; }
+    .slide-inner { max-width: 1180px; margin: 0 auto; }
+    .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(15,23,42,.18); border-radius: 999px; }
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(15,23,42,.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15,23,42,.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    @keyframes floatY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+    @keyframes pulseGlow { 0%,100% { box-shadow: 0 0 0 rgba(0,209,209,0); } 50% { box-shadow: 0 0 36px rgba(0,209,209,.35); } }
+    @keyframes dataFlow { 0% { transform: translateX(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateX(155px); opacity: 0; } }
+    @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+    .animate-float { animation: floatY 3.2s ease-in-out infinite; }
+    .animate-glow { animation: pulseGlow 2.8s ease-in-out infinite; }
+    .animate-data { animation: dataFlow 2.2s linear infinite; }
+    .shimmer {
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.45) 50%, rgba(255,255,255,0) 100%);
+      background-size: 200% 100%;
+      animation: shimmer 2.8s linear infinite;
+    }
+    .glass { backdrop-filter: blur(12px); background: rgba(255,255,255,.82); }
+    .code { background: #111827; color: #d1d5db; }
+    .reveal { opacity: 0; transform: translateY(24px); transition: all .65s ease; }
+    .reveal.active { opacity: 1; transform: translateY(0); }
+
+    .code-card { position: relative; border-radius: 1.5rem; overflow: hidden; border: 1px solid rgba(148,163,184,.18); background: linear-gradient(180deg, #0b1220 0%, #111827 100%); box-shadow: 0 20px 60px rgba(2,6,23,.28); }
+    .code-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .9rem 1rem; border-bottom: 1px solid rgba(148,163,184,.16); background: rgba(255,255,255,.03); position: sticky; top: 0; z-index: 5; }
+    .code-meta { display: flex; align-items: center; gap: .8rem; color: #93c5fd; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; font-weight: 800; }
+    .code-dots { display: flex; gap: .38rem; }
+    .code-dots span { width: .72rem; height: .72rem; border-radius: 999px; display: inline-block; }
+    .code-dots span:nth-child(1){ background:#fb7185; }
+    .code-dots span:nth-child(2){ background:#fbbf24; }
+    .code-dots span:nth-child(3){ background:#4ade80; }
+    .copy-btn { display: inline-flex; align-items: center; gap: .45rem; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06); color: #e2e8f0; padding: .52rem .85rem; border-radius: .9rem; font-size: .78rem; font-weight: 700; cursor: pointer; transition: all .2s ease; }
+    .copy-btn:hover { transform: translateY(-1px); background: rgba(255,255,255,.12); }
+    .copy-btn.copied { color: #86efac; border-color: rgba(134,239,172,.35); }
+    .code-card pre { margin: 0; padding: 1.25rem 1.1rem 1.35rem; overflow-x: auto; }
+
+  </style>
+</head>
+<body class="text-deep">
+  <header class="h-[82px] glass border-b border-slate-200 flex items-center justify-between px-5 md:px-10 relative z-20">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-full bg-cyanBrand flex items-center justify-center shadow-glow">
+        <div class="w-7 h-4 rounded-full bg-deep flex items-center justify-center text-[8px] text-cyanBrand font-black">&gt;_</div>
+      </div>
+      <div class="leading-none">
+        <div class="font-black text-xl tracking-tight text-ink">PDP</div>
+        <div class="font-bold text-sm text-cyanBrand">Junior</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <button id="prevBtn" class="w-10 h-10 rounded-full border border-slate-300 bg-white text-slate-500 hover:text-cyanBrand hover:border-cyanBrand transition"><i class="fa-solid fa-chevron-left"></i></button>
+      <div id="counter" class="px-4 py-2 rounded-full bg-slate-100 text-slate-600 font-mono font-bold text-sm">1 / 10</div>
+      <button id="nextBtn" class="w-10 h-10 rounded-full bg-cyanBrand text-white shadow-glow hover:scale-105 transition"><i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+  </header>
+
+  <main class="slider-window" id="touchArea">
+    <div class="slides-wrapper" id="slidesWrapper">
+
+      <section class="slide bg-slate-950 text-white relative custom-scrollbar">
+        <div class="absolute inset-0 opacity-20" style="background-image:url('https://www.transparenttextures.com/patterns/carbon-fibre.png')"></div>
+        <div class="absolute top-10 left-8 md:left-20 w-72 h-72 bg-violetSoft/30 blur-3xl rounded-full animate-float"></div>
+        <div class="absolute bottom-10 right-10 w-80 h-80 bg-cyanBrand/20 blur-3xl rounded-full animate-float" style="animation-delay:1.2s"></div>
+        <div class="slide-inner min-h-full flex items-center justify-center relative z-10">
+          <div class="text-center max-w-5xl">
+            <div class="flex items-center justify-center gap-4 md:gap-8 mb-8 flex-wrap">
+              <div class="w-20 h-20 rounded-3xl bg-white/10 border border-white/15 flex items-center justify-center"><i class="fa-solid fa-robot text-5xl text-cyanBrand"></i></div>
+              <i class="fa-solid fa-arrow-right text-cyanBrand text-2xl md:text-3xl animate-pulse"></i>
+              <div class="w-24 h-24 rounded-full bg-white/10 border-4 border-cyanBrand/70 flex items-center justify-center animate-glow"><i class="fa-solid fa-brain text-6xl text-pinkSoft"></i></div>
+              <i class="fa-solid fa-arrow-right text-cyanBrand text-2xl md:text-3xl animate-pulse"></i>
+              <div class="w-20 h-20 rounded-3xl bg-white/10 border border-white/15 flex items-center justify-center"><i class="fa-solid fa-code text-5xl text-violetSoft"></i></div>
+            </div>
+            <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-cyanBrand/15 border border-cyanBrand/30 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs md:text-sm mb-5">
+              <i class="fa-solid fa-bolt"></i> Dars 1
+            </div>
+            <h1 class="text-5xl md:text-7xl font-black tracking-tighter leading-tight">Sun'iy intellekt<br><span class="text-transparent bg-clip-text bg-gradient-to-r from-cyanBrand via-sky-300 to-violetSoft">kirish</span></h1>
+
+          </div>
+        </div>
+      </section>
+
+      <section class="slide bg-white grid-bg custom-scrollbar">
+        <div class="slide-inner py-6 md:py-10">
+          <div class="text-center mb-10 reveal">
+            <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">1-bo‘lim</div>
+            <h2 class="text-4xl md:text-5xl font-black tracking-tight">Sun'iy intellekt nima?</h2>
+            <p class="mt-4 text-slate-600 text-lg max-w-3xl mx-auto">PDF dagi ta’rifga tayangan holda, sun'iy intellekt inson ongiga taqlid qiluvchi dasturlar sifatida tanishtiriladi.</p>
+          </div>
+          <div class="grid md:grid-cols-2 gap-7 items-stretch">
+            <div class="bg-white rounded-[2rem] p-7 shadow-soft border border-slate-200 reveal">
+              <div class="w-16 h-16 rounded-2xl bg-cyanBrand/10 text-cyanBrand flex items-center justify-center text-3xl mb-5"><i class="fa-solid fa-lightbulb"></i></div>
+              <h3 class="text-2xl font-black mb-3">Sodda ta’rif</h3>
+              <p class="text-slate-600 leading-relaxed">Sun'iy intellekt — bu kompyuter dasturlarining inson kabi fikrlashga, tahlil qilishga, tanlashga yoki vazifani bajarishga urinishidir. U qaror qabul qiladi, ma’lumotni qayta ishlaydi va natija chiqaradi.</p>
+              <div class="mt-6 rounded-3xl bg-slate-900 text-white p-5">
+                <div class="text-cyanBrand text-xs uppercase tracking-[0.2em] font-black mb-2">Kalit g‘oya</div>
+                <p class="text-slate-300">AI doimo “insonni nusxalash” emas, balki ayrim aqliy vazifalarni avtomatlashtirishdir.</p>
+              </div>
+            </div>
+            <div class="bg-slate-900 rounded-[2rem] p-7 text-white relative overflow-hidden reveal">
+              <div class="absolute top-6 right-6 w-28 h-28 bg-cyanBrand/20 blur-2xl rounded-full"></div>
+              <h3 class="text-2xl font-black mb-5">Vizual tushuntirish</h3>
+              <div class="space-y-5 relative z-10">
+                <div class="flex items-center gap-4">
+                  <div class="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center"><i class="fa-solid fa-eye text-sky-300"></i></div>
+                  <div>
+                    <div class="font-bold">Kirish</div>
+                    <div class="text-slate-400 text-sm">Rasm, matn, ovoz yoki sensor ma’lumoti</div>
+                  </div>
+                </div>
+                <div class="relative h-10 ml-7">
+                  <div class="absolute top-1/2 left-0 right-0 -translate-y-1/2 h-1 rounded-full bg-white/10"></div>
+                  <div class="absolute top-1/2 left-2 -translate-y-1/2 w-4 h-4 rounded-full bg-cyanBrand animate-data"></div>
+                </div>
+                <div class="flex items-center gap-4">
+                  <div class="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center"><i class="fa-solid fa-gears text-cyanBrand"></i></div>
+                  <div>
+                    <div class="font-bold">Qayta ishlash</div>
+                    <div class="text-slate-400 text-sm">Algoritm ma’lumotdan naqsh topadi</div>
+                  </div>
+                </div>
+                <div class="relative h-10 ml-7">
+                  <div class="absolute top-1/2 left-0 right-0 -translate-y-1/2 h-1 rounded-full bg-white/10"></div>
+                  <div class="absolute top-1/2 left-2 -translate-y-1/2 w-4 h-4 rounded-full bg-violetSoft animate-data" style="animation-delay:.8s"></div>
+                </div>
+                <div class="flex items-center gap-4">
+                  <div class="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center"><i class="fa-solid fa-check text-emerald-400"></i></div>
+                  <div>
+                    <div class="font-bold">Natija</div>
+                    <div class="text-slate-400 text-sm">Tavsiyalar, topilgan obyekt, javob yoki qaror</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide bg-slate-50 custom-scrollbar">
+        <div class="slide-inner py-6 md:py-10">
+          <div class="text-center mb-10 reveal">
+            <div class="inline-block px-4 py-1 rounded-full bg-violetSoft/10 text-violetSoft font-black uppercase tracking-[0.18em] text-xs mb-4">2-bo‘lim</div>
+            <h2 class="text-4xl md:text-5xl font-black tracking-tight">Kundalik hayotdagi AI</h2>
+            <p class="mt-4 text-slate-600 text-lg max-w-3xl mx-auto">PDF slaydlarida Tesla, Yandex Alisa, Google Translate va ChatGPT misollari orqali AI allaqachon atrofimizda ekani ko‘rsatilgan.</p>
+          </div>
+          <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-6">
+            <div class="bg-white rounded-[2rem] p-6 shadow-soft border border-slate-200 reveal">
+              <div class="w-16 h-16 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center text-3xl mb-5"><i class="fa-solid fa-car-side"></i></div>
+              <h3 class="font-black text-2xl mb-2">Tesla</h3>
+              <p class="text-slate-600 leading-relaxed">Kamera va sensor ma’lumotlarini tahlil qilib, yo‘l sharoitini tushunishga yordam beradigan avtomobil tizimlari.</p>
+            </div>
+            <div class="bg-white rounded-[2rem] p-6 shadow-soft border border-slate-200 reveal">
+              <div class="w-16 h-16 rounded-2xl bg-purple-50 text-purple-500 flex items-center justify-center text-3xl mb-5"><i class="fa-solid fa-microphone-lines"></i></div>
+              <h3 class="font-black text-2xl mb-2">Ovozli yordamchi</h3>
+              <p class="text-slate-600 leading-relaxed">Inson nutqini eshitadi, ma’nosini aniqlaydi va buyruqqa mos javob qaytaradi.</p>
+            </div>
+            <div class="bg-white rounded-[2rem] p-6 shadow-soft border border-slate-200 reveal">
+              <div class="w-16 h-16 rounded-2xl bg-sky-50 text-sky-500 flex items-center justify-center text-3xl mb-5"><i class="fa-solid fa-language"></i></div>
+              <h3 class="font-black text-2xl mb-2">Tarjima</h3>
+              <p class="text-slate-600 leading-relaxed">Matnni bir tildan boshqasiga o‘tkazib, mazmunni saqlashga harakat qiladi.</p>
+            </div>
+            <div class="bg-white rounded-[2rem] p-6 shadow-soft border border-slate-200 reveal">
+              <div class="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-500 flex items-center justify-center text-3xl mb-5"><i class="fa-solid fa-comments"></i></div>
+              <h3 class="font-black text-2xl mb-2">Chatbotlar</h3>
+              <p class="text-slate-600 leading-relaxed">Savollarga javob beradi, matn yozadi, fikr beradi va foydalanuvchi bilan muloqot qiladi.</p>
+            </div>
+          </div>
+          <div class="mt-8 bg-slate-900 rounded-[2rem] p-7 text-white reveal">
+            <h3 class="text-2xl font-black mb-3">Muhim xulosa</h3>
+            <p class="text-slate-300 text-lg">Biz ko‘pincha sezmagan holda ham har kuni sun'iy intellektli tizimlardan foydalanamiz: qidiruv, tarjima, tavsiya, kamera, chatbot va boshqa servislar shular jumlasidan.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide bg-white custom-scrollbar">
+        <div class="slide-inner py-6 md:py-10">
+          <div class="text-center mb-10 reveal">
+            <div class="inline-block px-4 py-1 rounded-full bg-amber-100 text-amber-700 font-black uppercase tracking-[0.18em] text-xs mb-4">3-bo‘lim</div>
+            <h2 class="text-4xl md:text-5xl font-black tracking-tight">AI inson o‘rnini egallaydimi?</h2>
+            <p class="mt-4 text-slate-600 text-lg max-w-3xl mx-auto">PDF mazmunida bu savolga to‘liq “ha” emas, balki insonning ayrim ustun tomonlarini ajratib ko‘rsatish orqali yondashilgan.</p>
+          </div>
+          <div class="grid lg:grid-cols-[1.2fr_.8fr] gap-7 items-start">
+            <div class="grid sm:grid-cols-3 gap-5 reveal">
+              <div class="rounded-[2rem] p-6 bg-gradient-to-br from-cyan-50 to-white border border-cyan-200 shadow-soft">
+                <div class="w-14 h-14 rounded-2xl bg-cyanBrand text-white flex items-center justify-center text-2xl mb-4"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <h3 class="text-xl font-black mb-2">Kreativlik</h3>
+                <p class="text-slate-600">Yangi g‘oya topish, noodatiy yechimlar o‘ylab chiqish va san’atkorona qarash insonda kuchliroq.</p>
+              </div>
+              <div class="rounded-[2rem] p-6 bg-gradient-to-br from-violet-50 to-white border border-violet-200 shadow-soft">
+                <div class="w-14 h-14 rounded-2xl bg-violetSoft text-white flex items-center justify-center text-2xl mb-4"><i class="fa-solid fa-heart"></i></div>
+                <h3 class="text-xl font-black mb-2">Inson omili</h3>
+                <p class="text-slate-600">Empatiya, mas’uliyat, axloqiy tanlov va haqiqiy ijtimoiy munosabatlar hali ham inson markazida.</p>
+              </div>
+              <div class="rounded-[2rem] p-6 bg-gradient-to-br from-emerald-50 to-white border border-emerald-200 shadow-soft">
+                <div class="w-14 h-14 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-2xl mb-4"><i class="fa-solid fa-arrows-rotate"></i></div>
+                <h3 class="text-xl font-black mb-2">Moslashuvchanlik</h3>
+                <p class="text-slate-600">Yangi vaziyatni chuqur tushunish va turli kontekstlarda tabiiy moslashish insonda yuqori darajada.</p>
+              </div>
+            </div>
+            <div class="bg-slate-900 rounded-[2rem] p-7 text-white relative overflow-hidden reveal">
+              <div class="absolute inset-0 opacity-40" style="background-image: radial-gradient(circle at 20% 20%, rgba(0,209,209,.35), transparent 35%), radial-gradient(circle at 80% 80%, rgba(124,58,237,.35), transparent 32%)"></div>
+              <div class="relative z-10">
+                <div class="text-cyanBrand text-xs uppercase tracking-[0.2em] font-black mb-3">Asosiy fikr</div>
+                <h3 class="text-3xl font-black leading-tight mb-4">AI ko‘p vazifani tezlashtiradi, lekin insonni to‘liq almashtirish emas, ko‘proq qo‘llab-quvvatlash uchun ishlatiladi.</h3>
+                <p class="text-slate-300 leading-relaxed">Demak, eng to‘g‘ri yondashuv — “inson + AI” hamkorligi. AI hisoblaydi, tahlil qiladi, taklif beradi; inson esa maqsad, ma’no va yakuniy tanlovni belgilaydi.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide bg-slate-950 text-white custom-scrollbar">
+        <div class="slide-inner py-6 md:py-10">
+          <div class="text-center mb-10 reveal">
+            <div class="inline-block px-4 py-1 rounded-full bg-white/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4 border border-white/10">4-bo‘lim</div>
+            <h2 class="text-4xl md:text-5xl font-black tracking-tight">Sun'iy intellekt qanday ishlaydi?</h2>
+            <p class="mt-4 text-slate-300 text-lg max-w-3xl mx-auto">PDF da AI asosan ma’lumot va algoritm bilan ishlashi ko‘rsatilgan. Quyidagi sxema shu umumiy mazmunni vizual tarzda tushuntiradi.</p>
+          </div>
+          <div class="grid lg:grid-cols-3 gap-6 items-stretch">
+            <div class="rounded-[2rem] bg-white/5 border border-white/10 p-7 reveal">
+              <div class="w-16 h-16 rounded-2xl bg-cyanBrand/20 text-cyanBrand flex items-center justify-center text-3xl mb-4"><i class="fa-solid fa-database"></i></div>
+              <h3 class="text-2xl font-black mb-3">1. Ma’lumot</h3>
+              <p class="text-slate-300">AI ishlashi uchun rasm, matn, audio yoki boshqa turdagi data kerak bo‘ladi. Ma’lumot qancha yaxshi bo‘lsa, natija ham shuncha sifatli bo‘ladi.</p>
+            </div>
+            <div class="rounded-[2rem] bg-white/5 border border-white/10 p-7 reveal">
+              <div class="w-16 h-16 rounded-2xl bg-violetSoft/20 text-violetSoft flex items-center justify-center text-3xl mb-4"><i class="fa-solid fa-gears"></i></div>
+              <h3 class="text-2xl font-black mb-3">2. Algoritm</h3>
+              <p class="text-slate-300">Algoritm ma’lumotni o‘rganadi, ulardagi bog‘lanish va naqshlarni topadi, keyin yangi kirish ma’lumotida shu bilimni qo‘llaydi.</p>
+            </div>
+            <div class="rounded-[2rem] bg-white/5 border border-white/10 p-7 reveal">
+              <div class="w-16 h-16 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-3xl mb-4"><i class="fa-solid fa-chart-line"></i></div>
+              <h3 class="text-2xl font-black mb-3">3. Natija</h3>
+              <p class="text-slate-300">Topilgan obyekt, bashorat, tarjima, tavsiya yoki javob foydalanuvchiga qaytariladi. Shundan keyin tizim yana yaxshilanib borishi mumkin.</p>
+            </div>
+          </div>
+          <div class="mt-10 rounded-[2rem] border border-cyanBrand/20 bg-gradient-to-r from-cyanBrand/10 via-white/5 to-violetSoft/10 p-7 reveal">
+            <div class="flex flex-col md:flex-row md:items-center gap-4 md:gap-6 justify-between">
+              <div>
+                <div class="text-cyanBrand text-xs uppercase tracking-[0.2em] font-black mb-2">Animatsion oqim</div>
+                <div class="text-2xl md:text-3xl font-black">Ma’lumot → O‘rganish → Qaror</div>
+              </div>
+              <div class="flex items-center gap-3 text-2xl md:text-3xl">
+                <span class="px-4 py-3 rounded-2xl bg-white/10">Data</span>
+                <i class="fa-solid fa-arrow-right text-cyanBrand animate-pulse"></i>
+                <span class="px-4 py-3 rounded-2xl bg-white/10">Model</span>
+                <i class="fa-solid fa-arrow-right text-cyanBrand animate-pulse"></i>
+                <span class="px-4 py-3 rounded-2xl bg-white/10">Output</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide bg-white custom-scrollbar">
+        <div class="slide-inner py-6 md:py-10">
+          <div class="text-center mb-10 reveal">
+            <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">5-bo‘lim</div>
+            <h2 class="text-4xl md:text-5xl font-black tracking-tight">Python kutubxonalari</h2>
+            <p class="mt-4 text-slate-600 text-lg max-w-3xl mx-auto">PDF da Python orqali AI bilan ishlash uchun bir nechta mashhur kutubxonalar tilga olingan.</p>
+          </div>
+          <div class="grid md:grid-cols-3 gap-6">
+            <div class="rounded-[2rem] border border-orange-200 bg-orange-50/60 p-7 shadow-soft reveal">
+              <div class="text-4xl mb-4">🟧</div>
+              <h3 class="text-2xl font-black mb-2">TensorFlow</h3>
+              <p class="text-slate-600">Chuqur o‘rganish va neyron tarmoqlar bilan ishlashda qo‘llanadigan mashhur framework.</p>
+            </div>
+            <div class="rounded-[2rem] border border-sky-200 bg-sky-50/60 p-7 shadow-soft reveal">
+              <div class="text-4xl mb-4"><i class="fa-solid fa-camera-retro text-sky-500"></i></div>
+              <h3 class="text-2xl font-black mb-2">OpenCV</h3>
+              <p class="text-slate-600">Rasm va video bilan ishlash, obyekt topish, ko‘rish bilan bog‘liq loyihalar uchun juda qulay kutubxona.</p>
+            </div>
+            <div class="rounded-[2rem] border border-emerald-200 bg-emerald-50/60 p-7 shadow-soft reveal">
+              <div class="text-4xl mb-4"><i class="fa-brands fa-python text-emerald-600"></i></div>
+              <h3 class="text-2xl font-black mb-2">NLTK</h3>
+              <p class="text-slate-600">Tabiiy til bilan ishlash, matnni tahlil qilish va tilga oid masalalarda foydali kutubxona.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide bg-white custom-scrollbar">
+        <div class="slide-inner py-6 md:py-10">
+          <div class="text-center mb-10 reveal">
+            <div class="inline-block px-4 py-1 rounded-full bg-indigo-100 text-indigo-700 font-black uppercase tracking-[0.18em] text-xs mb-4">7-bo‘lim</div>
+            <h2 class="text-4xl md:text-5xl font-black tracking-tight">PyCharm’da yangi 7-modulni boshlash</h2>
+            <p class="mt-4 text-slate-600 text-lg max-w-4xl mx-auto">Bu bo‘limda PyCharm ichida <b>New Project</b> ochish, loyiha nomini <b>7-modul</b> deb berish, <b>Python 3.10</b> interpreterini tanlash va terminaldan <b>cv2</b> kutubxonasini o‘rnatish jarayoni vizual tarzda ko‘rsatiladi.</p>
+          </div>
+
+          <div class="grid xl:grid-cols-[1.15fr_.85fr] gap-7 items-start">
+            <div class="bg-slate-950 rounded-[2rem] p-7 text-white shadow-soft reveal overflow-hidden relative">
+              <div class="absolute -top-10 -right-8 w-44 h-44 rounded-full bg-cyanBrand/20 blur-3xl"></div>
+              <div class="relative z-10">
+                <div class="flex items-center gap-3 mb-6">
+                  <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-cyanBrand text-2xl"><i class="fa-solid fa-folder-plus"></i></div>
+                  <div>
+                    <div class="text-cyanBrand text-xs uppercase tracking-[0.2em] font-black">Vizual yo‘riqnoma</div>
+                    <div class="text-2xl font-black">New Project oynasi</div>
+                  </div>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-4">
+                  <div class="rounded-3xl bg-white/5 border border-white/10 p-5">
+                    <div class="text-xs uppercase tracking-[0.18em] text-cyanBrand font-black mb-3">1-qadam</div>
+                    <div class="w-12 h-12 rounded-2xl bg-cyanBrand/15 text-cyanBrand flex items-center justify-center text-xl mb-3"><i class="fa-solid fa-computer"></i></div>
+                    <h3 class="font-black text-xl mb-2">PyCharm’ni oching</h3>
+                    <p class="text-slate-300 leading-relaxed">Boshlang‘ich oynada <b>New Project</b> tugmasini bosing.</p>
+                  </div>
+
+                  <div class="rounded-3xl bg-white/5 border border-white/10 p-5">
+                    <div class="text-xs uppercase tracking-[0.18em] text-cyanBrand font-black mb-3">2-qadam</div>
+                    <div class="w-12 h-12 rounded-2xl bg-violetSoft/20 text-violetSoft flex items-center justify-center text-xl mb-3"><i class="fa-solid fa-signature"></i></div>
+                    <h3 class="font-black text-xl mb-2">Loyiha nomi</h3>
+                    <p class="text-slate-300 leading-relaxed"><b>Location</b> qismida papkani tanlang va loyiha nomini <b>7-modul</b> deb yozing.</p>
+                  </div>
+
+                  <div class="rounded-3xl bg-white/5 border border-white/10 p-5">
+                    <div class="text-xs uppercase tracking-[0.18em] text-cyanBrand font-black mb-3">3-qadam</div>
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl mb-3"><i class="fa-brands fa-python"></i></div>
+                    <h3 class="font-black text-xl mb-2">Python 3.10</h3>
+                    <p class="text-slate-300 leading-relaxed"><b>Interpreter</b> yoki <b>Previously configured interpreter</b> bo‘limidan <b>Python 3.10</b> ni tanlang.</p>
+                  </div>
+                </div>
+
+                <div class="mt-6 rounded-[1.6rem] border border-cyanBrand/20 bg-white/5 p-5">
+                  <div class="text-cyanBrand text-xs uppercase tracking-[0.2em] font-black mb-3">New Project oynasi qanday ko‘rinadi?</div>
+                  <div class="grid md:grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-3 text-center">
+                    <div class="rounded-2xl bg-white/10 p-4">
+                      <div class="text-sm text-slate-400 mb-2">Project name</div>
+                      <div class="font-black text-lg">7-modul</div>
+                    </div>
+                    <i class="fa-solid fa-arrow-right text-cyanBrand text-xl hidden md:block"></i>
+                    <div class="rounded-2xl bg-white/10 p-4">
+                      <div class="text-sm text-slate-400 mb-2">Interpreter</div>
+                      <div class="font-black text-lg">Python 3.10</div>
+                    </div>
+                    <i class="fa-solid fa-arrow-right text-cyanBrand text-xl hidden md:block"></i>
+                    <div class="rounded-2xl bg-cyanBrand text-deep p-4">
+                      <div class="text-sm opacity-80 mb-2">Yakun</div>
+                      <div class="font-black text-lg">Create Project</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-6">
+              <div class="bg-slate-50 rounded-[2rem] p-6 border border-slate-200 shadow-soft reveal">
+                <div class="flex items-center gap-3 mb-4">
+                  <div class="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center text-xl"><i class="fa-solid fa-terminal"></i></div>
+                  <div>
+                    <div class="text-slate-500 text-xs uppercase tracking-[0.2em] font-black">4-qadam</div>
+                    <h3 class="text-2xl font-black">cv2 ni o‘rnatish</h3>
+                  </div>
+                </div>
+                <p class="text-slate-600 leading-relaxed mb-4">Loyiha ochilgach, pastdagi <b>Terminal</b> bo‘limini oching va quyidagi buyruqni yozing:</p>
+                <div class="code rounded-[1.6rem] shadow-soft reveal">
+                  <div class="text-xs uppercase tracking-[0.2em] text-cyan-300 font-black mb-4">Terminal buyrug‘i</div>
+                  <pre class="font-mono text-sm md:text-base leading-7 whitespace-pre-wrap">pip install opencv-python</pre>
+                </div>
+                <div class="mt-4 rounded-2xl bg-white p-4 border border-slate-200 text-slate-600 leading-relaxed">
+                  <b>Eslatma:</b> Python’da <b>cv2</b> deb import qilinadi, lekin o‘rnatish buyrug‘i <b>opencv-python</b> bo‘ladi.
+                </div>
+              </div>
+
+              <div class="bg-white rounded-[2rem] p-6 border border-slate-200 shadow-soft reveal">
+                <h3 class="text-2xl font-black mb-4">Qisqa tekshiruv</h3>
+                <div class="space-y-3 text-slate-600">
+                  <div class="rounded-2xl bg-slate-50 p-4 border border-slate-100"><b>1.</b> PyCharm ochildi</div>
+                  <div class="rounded-2xl bg-slate-50 p-4 border border-slate-100"><b>2.</b> New Project tanlandi</div>
+                  <div class="rounded-2xl bg-slate-50 p-4 border border-slate-100"><b>3.</b> Loyiha nomi: <b>7-modul</b></div>
+                  <div class="rounded-2xl bg-slate-50 p-4 border border-slate-100"><b>4.</b> Interpreter: <b>Python 3.10</b></div>
+                  <div class="rounded-2xl bg-slate-50 p-4 border border-slate-100"><b>5.</b> Terminalga <b>pip install opencv-python</b> yozildi</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide bg-slate-50 custom-scrollbar">
+        <div class="slide-inner py-6 md:py-10">
+          <div class="text-center mb-10 reveal">
+            <div class="inline-block px-4 py-1 rounded-full bg-slate-900 text-white font-black uppercase tracking-[0.18em] text-xs mb-4">6-bo‘lim</div>
+            <h2 class="text-4xl md:text-5xl font-black tracking-tight">OpenCV: kutubxonani tekshirish</h2>
+            <p class="mt-4 text-slate-600 text-lg max-w-3xl mx-auto">PDF da OpenCV o‘rnatilgandan keyin versiyani tekshirish uchun juda sodda misol berilgan.</p>
+          </div>
+          <div class="grid lg:grid-cols-[1fr_.9fr] gap-7 items-center">
+            <div class="code rounded-[2rem] p-7 shadow-soft reveal overflow-hidden relative">
+              <div class="absolute inset-0 shimmer opacity-20 pointer-events-none"></div>
+              <div class="text-xs uppercase tracking-[0.2em] text-cyan-300 font-black mb-4">Python kodi</div>
+              <pre class="font-mono text-sm md:text-base leading-8 whitespace-pre-wrap">import cv2
+
+print(cv2.__version__)</pre>
+            </div>
+            <div class="bg-white rounded-[2rem] p-7 border border-slate-200 shadow-soft reveal">
+              <h3 class="text-2xl font-black mb-4">Bu kod nima qiladi?</h3>
+              <div class="space-y-4 text-slate-600 leading-relaxed">
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">1. <b>cv2</b> kutubxonasini import qiladi.</div>
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">2. O‘rnatilgan OpenCV versiyasini ekranga chiqaradi.</div>
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">3. Demak, kutubxona to‘g‘ri ishlayotganini tekshirishga yordam beradi.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      
+      </section>
+
+      <section class="slide bg-white custom-scrollbar">
+        <div class="slide-inner py-6 md:py-10">
+          <div class="text-center mb-10 reveal">
+            <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">8-bo‘lim</div>
+            <h2 class="text-4xl md:text-5xl font-black tracking-tight">Rasm bilan ishlash</h2>
+            <p class="mt-4 text-slate-600 text-lg max-w-3xl mx-auto">PDF ning keyingi qismida OpenCV yordamida rasmni yuklash, oynaga chiqarish va oynani yopish ko‘rsatilgan.</p>
+          </div>
+          <div class="grid lg:grid-cols-2 gap-7">
+            <div class="code rounded-[2rem] p-7 shadow-soft reveal">
+              <div class="text-xs uppercase tracking-[0.2em] text-cyan-300 font-black mb-4">Asosiy misol</div>
+              <pre class="font-mono text-sm md:text-base leading-7 whitespace-pre-wrap">import cv2
+
+image = cv2.imread('image.jpg')
+cv2.imshow('Rasm', image)
+
+while True:
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
+cv2.destroyAllWindows()</pre>
+            </div>
+            <div class="bg-slate-900 rounded-[2rem] p-7 text-white reveal">
+              <h3 class="text-2xl font-black mb-5">Bosqichma-bosqich tushuntirish</h3>
+              <div class="space-y-4">
+                <div class="rounded-2xl bg-white/5 border border-white/10 p-4"><b>cv2.imread()</b> — rasmni fayldan o‘qiydi va o‘zgaruvchiga yuklaydi.</div>
+                <div class="rounded-2xl bg-white/5 border border-white/10 p-4"><b>cv2.imshow()</b> — rasmni alohida oynada ko‘rsatadi.</div>
+                <div class="rounded-2xl bg-white/5 border border-white/10 p-4"><b>cv2.waitKey()</b> — oynani yopilib ketmasdan ushlab turadi.</div>
+                <div class="rounded-2xl bg-white/5 border border-white/10 p-4"><b>cv2.destroyAllWindows()</b> — dastur tugaganda barcha oynalarni yopadi.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide bg-slate-950 text-white custom-scrollbar">
+        <div class="slide-inner py-6 md:py-10">
+          <div class="text-center mb-10 reveal">
+            <div class="inline-block px-4 py-1 rounded-full bg-emerald-500/15 text-emerald-300 font-black uppercase tracking-[0.18em] text-xs mb-4">9-bo‘lim</div>
+            <h2 class="text-4xl md:text-5xl font-black tracking-tight">Nega kod ishlamasligi mumkin?</h2>
+            <p class="mt-4 text-slate-300 text-lg max-w-3xl mx-auto">PDF da alohida slaydda shu muammo ko‘tarilib, javob sifatida oynani ushlab turuvchi buyruq kerakligi eslatilgan.</p>
+          </div>
+          <div class="grid lg:grid-cols-[.9fr_1.1fr] gap-7 items-center">
+            <div class="rounded-[2rem] bg-white/5 border border-white/10 p-7 reveal">
+              <div class="text-6xl mb-4">🤔</div>
+              <h3 class="text-2xl font-black mb-3">Muammo</h3>
+              <p class="text-slate-300 leading-relaxed">Agar <code class="font-mono text-cyan-300">imshow()</code> dan keyin dastur darrov tugab qolsa, oyna bir zumda yopilib ketishi mumkin. Shunda foydalanuvchi rasmni ko‘rolmaydi.</p>
+            </div>
+            <div class="code rounded-[2rem] p-7 shadow-soft reveal">
+              <div class="text-xs uppercase tracking-[0.2em] text-cyan-300 font-black mb-4">Muammoning yechimi</div>
+              <pre class="font-mono text-sm md:text-base leading-7 whitespace-pre-wrap">while True:
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
+cv2.destroyAllWindows()</pre>
+              <p class="mt-5 text-slate-300 leading-relaxed">Bu yerda dastur klaviaturadan <b>q</b> tugmasi bosilmaguncha oynani ochiq saqlab turadi. Shuning uchun PDF da <b>destroyAllWindows()</b> kod oxirida bo‘lishi shart ekani alohida urg‘ulangan.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide bg-slate-50 custom-scrollbar">
+        <div class="slide-inner py-6 md:py-10">
+          <div class="text-center mb-10 reveal">
+            <div class="inline-block px-4 py-1 rounded-full bg-pink-100 text-pink-600 font-black uppercase tracking-[0.18em] text-xs mb-4">10-bo‘lim</div>
+            <h2 class="text-4xl md:text-5xl font-black tracking-tight">Rasm o‘lchamini o‘zgartirish</h2>
+            <p class="mt-4 text-slate-600 text-lg max-w-3xl mx-auto">PDF da <code>cv2.resize()</code> yordamida rasmni yangi o‘lchamda chiqarish misoli ko‘rsatilgan.</p>
+          </div>
+          <div class="grid lg:grid-cols-[1fr_.9fr] gap-7 items-center">
+            <div class="code rounded-[2rem] p-7 shadow-soft reveal">
+              <div class="text-xs uppercase tracking-[0.2em] text-cyan-300 font-black mb-4">Resize misoli</div>
+              <pre class="font-mono text-sm md:text-base leading-7 whitespace-pre-wrap">import cv2
+
+image = cv2.imread('image.jpg')
+image_resize = cv2.resize(image, (400, 350))
+cv2.imshow('Rasm', image_resize)
+
+while True:
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
+cv2.destroyAllWindows()</pre>
+            </div>
+            <div class="bg-white rounded-[2rem] p-7 border border-slate-200 shadow-soft reveal">
+              <h3 class="text-2xl font-black mb-4">Mazmuni</h3>
+              <div class="space-y-4 text-slate-600">
+                <div class="rounded-2xl bg-slate-50 border border-slate-100 p-4">Rasm avval yuklanadi.</div>
+                <div class="rounded-2xl bg-slate-50 border border-slate-100 p-4">Keyin <b>400 × 350</b> o‘lchamga moslab qayta ishlanadi.</div>
+                <div class="rounded-2xl bg-slate-50 border border-slate-100 p-4">So‘ng yangi o‘lchamdagi rasm oynaga chiqariladi.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide bg-white custom-scrollbar">
+        <div class="slide-inner py-6 md:py-10">
+          <div class="text-center mb-10 reveal">
+            <div class="inline-block px-4 py-1 rounded-full bg-red-100 text-red-600 font-black uppercase tracking-[0.18em] text-xs mb-4">11-bo‘lim</div>
+            <h2 class="text-4xl md:text-5xl font-black tracking-tight">Mustaqil ish va keyingi qadam</h2>
+            <p class="mt-4 text-slate-600 text-lg max-w-3xl mx-auto">PDF yakunida mustaqil topshiriq va keyingi darsga tayyorgarlik sifatida MediaPipe kutubxonasini o‘rnatish tavsiya etilgan.</p>
+          </div>
+          <div class="grid lg:grid-cols-2 gap-7">
+            <div class="rounded-[2rem] bg-slate-900 text-white p-7 reveal shadow-soft">
+              <div class="text-cyanBrand text-xs uppercase tracking-[0.2em] font-black mb-3">Mustaqil ish</div>
+              <h3 class="text-2xl font-black mb-4">Internetdan rasm oling va o‘lchamini o‘zgartiring</h3>
+              <p class="text-slate-300 leading-relaxed">Yoqtirgan biror rasmni yuklab olib, OpenCV yordamida hajmini o‘zgartiring va uni ekranga chiqaring. Shu orqali <b>imread</b>, <b>resize</b>, <b>imshow</b> va <b>destroyAllWindows</b> ni amalda ishlatib ko‘rasiz.</p>
+            </div>
+            <div class="rounded-[2rem] bg-gradient-to-br from-cyanBrand to-sky-400 text-deep p-7 reveal shadow-soft">
+              <div class="text-xs uppercase tracking-[0.2em] font-black mb-3">Keyingi tayyorgarlik</div>
+              <h3 class="text-2xl font-black mb-4">MediaPipe o‘rnatish</h3>
+              <div class="code-block bg-white/70 rounded-3xl p-0 overflow-hidden border border-white/40 shadow-soft">
+                <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200/70 bg-white/40">
+                  <div class="font-mono text-xs md:text-sm font-bold text-slate-700">Terminal buyruği</div>
+                  <button class="copy-btn inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:scale-105 transition" data-copy="pip install mediapipe==0.10.11">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <pre class="font-mono font-bold text-lg text-slate-900 px-5 py-4 whitespace-pre-wrap overflow-x-auto"><code>pip install mediapipe==0.10.11</code></pre>
+              </div>
+              <p class="mt-4 text-deep/80 leading-relaxed">Bu kutubxona qo‘l, yuz va tana landmarklarini topish kabi computer vision loyihalarida juda foydali bo‘ladi.</p>
+            </div>
+          </div>
+          <div class="mt-8 text-center reveal">
+            <h3 class="text-3xl md:text-4xl font-black tracking-tight">Mavzu shu yerda yakunlandi</h3>
+            <p class="mt-3 text-slate-500 text-lg">Savollar bo‘lsa, endi shu HTML ichiga test, viktorina yoki interaktiv mashq ham qo‘shish mumkin.</p>
+          </div>
+        </div>
+      </section>
+
+
+      <section class="slide bg-slate-50 custom-scrollbar">
+        <div class="slide-inner py-6 md:py-10">
+          <div class="text-center mb-10 reveal">
+            <div class="inline-block px-4 py-1 rounded-full bg-amber-100 text-amber-700 font-black uppercase tracking-[0.18em] text-xs mb-4">12-bo‘lim</div>
+            <h2 class="text-4xl md:text-5xl font-black tracking-tight">Homework</h2>
+            <p class="mt-4 text-slate-600 text-lg max-w-3xl mx-auto">Darsdan keyin bajarish uchun asosiy uyga vazifalar ro‘yxati.</p>
+          </div>
+          <div class="max-w-5xl mx-auto bg-white rounded-[2rem] border border-slate-200 shadow-soft p-6 md:p-8 reveal">
+            <div class="flex items-center gap-4 mb-6">
+              <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-3xl"><i class="fa-solid fa-book-open-reader"></i></div>
+              <div>
+                <h3 class="text-2xl md:text-3xl font-black">Uyga vazifa</h3>
+                <p class="text-slate-500">Berilgan topshiriqlarni ketma-ket bajarib chiqing.</p>
+              </div>
+            </div>
+            <div class="space-y-4 text-slate-700 text-lg leading-relaxed">
+              <div class="flex gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200"><div class="min-w-10 h-10 rounded-full bg-slate-900 text-white flex items-center justify-center font-black">1</div><div>Darsda yozilgan kodlarni slayd orqali qaytadan tahlil qiling.</div></div>
+              <div class="flex gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200"><div class="min-w-10 h-10 rounded-full bg-slate-900 text-white flex items-center justify-center font-black">2</div><div>Slaydda berilgan sun’iy intellekt haqida nazariya bilimlarini o‘qib keling.</div></div>
+              <div class="flex gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200"><div class="min-w-10 h-10 rounded-full bg-slate-900 text-white flex items-center justify-center font-black">3</div><div>Internetdan o‘zingiz yoqtirgan rasmni PyCharm’ga yuklang.</div></div>
+              <div class="flex gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200"><div class="min-w-10 h-10 rounded-full bg-slate-900 text-white flex items-center justify-center font-black">4</div><div>OpenCV yordamida rasm ustida ishlang va oyna o‘lchamini rasm o‘lchamiga moslashtiring.</div></div>
+              <div class="flex gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200"><div class="min-w-10 h-10 rounded-full bg-slate-900 text-white flex items-center justify-center font-black">5</div><div>MediaPipe kutubxonasini kompyuteringizga yuklab keling.</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide bg-slate-950 text-white custom-scrollbar">
+        <div class="slide-inner py-6 md:py-10">
+          <div class="text-center mb-10 reveal">
+            <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/15 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4 border border-cyanBrand/20">13-bo‘lim</div>
+            <h2 class="text-4xl md:text-5xl font-black tracking-tight">Extra Homework</h2>
+            <p class="mt-4 text-slate-300 text-lg max-w-3xl mx-auto">Bilimni mustahkamlash uchun qo‘shimcha topshiriqlar.</p>
+          </div>
+          <div class="grid lg:grid-cols-2 gap-7 items-stretch">
+            <div class="rounded-[2rem] bg-white/5 border border-white/10 p-7 reveal">
+              <div class="w-16 h-16 rounded-2xl bg-cyanBrand/20 text-cyanBrand flex items-center justify-center text-3xl mb-5"><i class="fa-solid fa-laptop-code"></i></div>
+              <h3 class="text-2xl font-black mb-4">Amaliy topshiriqlar</h3>
+              <div class="space-y-4 text-slate-300 leading-relaxed">
+                <div class="rounded-2xl bg-white/5 p-4 border border-white/10"><b>1.</b> Bitta rasmni original va resize qilingan holatda alohida oynalarda chiqaring.</div>
+                <div class="rounded-2xl bg-white/5 p-4 border border-white/10"><b>2.</b> Kod ichida <span class="font-mono text-cyan-300">print(image.shape)</span> yozib, rasmning eni va bo‘yini terminalda tekshirib ko‘ring.</div>
+                <div class="rounded-2xl bg-white/5 p-4 border border-white/10"><b>3.</b> <span class="font-mono text-cyan-300">cv2.resize()</span> yordamida rasmni kamida 3 xil o‘lchamda sinab ko‘ring.</div>
+              </div>
+            </div>
+            <div class="rounded-[2rem] bg-gradient-to-br from-white to-slate-100 text-slate-900 p-7 reveal shadow-soft">
+              <div class="w-16 h-16 rounded-2xl bg-violet-100 text-violet-700 flex items-center justify-center text-3xl mb-5"><i class="fa-solid fa-star"></i></div>
+              <h3 class="text-2xl font-black mb-4">Ijodiy topshiriqlar</h3>
+              <div class="space-y-4 leading-relaxed text-slate-700">
+                <div class="rounded-2xl bg-white p-4 border border-slate-200"><b>4.</b> O‘zingizga yoqqan rasm uchun oynaning nomini o‘zgartirib, masalan <span class="font-mono">"Mening rasmim"</span> deb chiqaring.</div>
+                <div class="rounded-2xl bg-white p-4 border border-slate-200"><b>5.</b> Mediapipe haqida qisqacha ma’lumot topib keling: u asosan qaysi vazifalarda ishlatiladi?</div>
+                <div class="rounded-2xl bg-white p-4 border border-slate-200"><b>6.</b> Keyingi dars uchun savol tayyorlab keling: OpenCV va Mediapipe o‘rtasidagi farq nimada?</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    const wrapper = document.getElementById('slidesWrapper');
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counter = document.getElementById('counter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    let current = 0;
+
+    function updateSlider() {
+      wrapper.style.transform = `translateX(-${current * 100}%)`;
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === slides.length - 1;
+      prevBtn.classList.toggle('opacity-40', current === 0);
+      nextBtn.classList.toggle('opacity-40', current === slides.length - 1);
+      activateReveal(slides[current]);
+    }
+
+    function activateReveal(scope) {
+      scope.querySelectorAll('.reveal').forEach((el, idx) => {
+        setTimeout(() => el.classList.add('active'), 70 * idx);
+      });
+    }
+
+    function copyText(copyBtn, value) {
+      navigator.clipboard.writeText(value).then(() => {
+        copyBtn.classList.add('copied');
+        copyBtn.innerHTML = '<i class="fa-solid fa-check"></i><span>Copied</span>';
+        setTimeout(() => {
+          copyBtn.classList.remove('copied');
+          copyBtn.innerHTML = '<i class="fa-regular fa-copy"></i><span>Copy</span>';
+        }, 1800);
+      }).catch(() => {
+        copyBtn.innerHTML = '<i class="fa-solid fa-xmark"></i><span>Copy error</span>';
+      });
+    }
+
+    function beautifyCodeBlocks() {
+      document.querySelectorAll('.code').forEach((block) => {
+        if (block.dataset.enhanced === '1') return;
+        const pre = block.querySelector('pre');
+        if (!pre) return;
+        const label = block.querySelector('.text-xs');
+        const labelText = label ? label.textContent.trim() : 'Kod';
+        if (label) label.remove();
+
+        const card = document.createElement('div');
+        card.className = 'code-card';
+
+        const toolbar = document.createElement('div');
+        toolbar.className = 'code-toolbar';
+        toolbar.innerHTML = `
+          <div class="code-meta">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span>${labelText}</span>
+          </div>
+          <button class="copy-btn" type="button">
+            <i class="fa-regular fa-copy"></i>
+            <span>Copy</span>
+          </button>
+        `;
+
+        const copyBtn = toolbar.querySelector('.copy-btn');
+        copyBtn.addEventListener('click', () => copyText(copyBtn, pre.innerText));
+
+        pre.parentNode.insertBefore(card, pre);
+        card.appendChild(toolbar);
+        card.appendChild(pre);
+        block.dataset.enhanced = '1';
+      });
+    }
+
+    function setupStandaloneCopyButtons() {
+      document.querySelectorAll('[data-copy]').forEach((btn) => {
+        if (btn.dataset.copyReady === '1') return;
+        btn.dataset.copyReady = '1';
+        btn.addEventListener('click', () => copyText(btn, btn.dataset.copy));
+      });
+    }
+
+    prevBtn.addEventListener('click', () => {
+      if (current > 0) {
+        current--;
+        updateSlider();
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (current < slides.length - 1) {
+        current++;
+        updateSlider();
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') nextBtn.click();
+      if (e.key === 'ArrowLeft') prevBtn.click();
+    });
+
+    let startX = 0;
+    let endX = 0;
+    const touchArea = document.getElementById('touchArea');
+    touchArea.addEventListener('touchstart', (e) => startX = e.changedTouches[0].clientX, { passive: true });
+    touchArea.addEventListener('touchend', (e) => {
+      endX = e.changedTouches[0].clientX;
+      const diff = startX - endX;
+      if (Math.abs(diff) > 60) {
+        if (diff > 0) nextBtn.click();
+        else prevBtn.click();
+      }
+    }, { passive: true });
+
+    beautifyCodeBlocks();
+    setupStandaloneCopyButtons();
+    updateSlider();
+  </script>
+</body>
+</html>

@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Virtual mouse — Dars 10</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap"
+          rel="stylesheet"/>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cyanBrand: '#19d4e5',
+                        deep: '#0f172a',
+                        ink: '#082032',
+                        violetSoft: '#7c3aed',
+                        pinkSoft: '#ec4899'
+                    },
+                    boxShadow: {
+                        glow: '0 0 40px rgba(25,212,229,.30)',
+                        soft: '0 20px 60px rgba(15,23,42,.12)',
+                        card: '0 22px 60px rgba(2,6,23,.18)'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            background: #edf3f7
+        }
+
+        .font-mono {
+            font-family: 'Fira Code', monospace
+        }
+
+        .slider-window {
+            width: 100%;
+            height: calc(100vh - 82px);
+            overflow: hidden;
+            position: relative
+        }
+
+        .fit-slide {
+            display: flex;
+            align-items: center
+        }
+
+        .slides-wrapper {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform .75s cubic-bezier(.65, 0, .35, 1);
+            will-change: transform
+        }
+
+        .slide {
+            min-width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 1rem .9rem 1.5rem;
+            scroll-behavior: smooth;
+            overscroll-behavior: contain
+        }
+
+        .slide-inner {
+            max-width: 1160px;
+            margin: 0 auto
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(15, 23, 42, .18);
+            border-radius: 999px
+        }
+
+        .grid-bg {
+            background-image: linear-gradient(rgba(15, 23, 42, .08) 1px, transparent 1px), linear-gradient(90deg, rgba(15, 23, 42, .08) 1px, transparent 1px);
+            background-size: 28px 28px
+        }
+
+        .diamond-bg {
+            background-image: linear-gradient(45deg, rgba(8, 32, 50, .1) 1px, transparent 1px), linear-gradient(-45deg, rgba(8, 32, 50, .1) 1px, transparent 1px);
+            background-size: 42px 42px;
+            background-position: center
+        }
+
+        .glass {
+            backdrop-filter: blur(12px);
+            background: rgba(255, 255, 255, .82)
+        }
+
+        @keyframes floatY {
+            0%, 100% {
+                transform: translateY(0)
+            }
+            50% {
+                transform: translateY(-12px)
+            }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% {
+                box-shadow: 0 0 0 rgba(25, 212, 229, 0)
+            }
+            50% {
+                box-shadow: 0 0 36px rgba(25, 212, 229, .35)
+            }
+        }
+
+        .animate-float {
+            animation: floatY 3.2s ease-in-out infinite
+        }
+
+        .animate-glow {
+            animation: pulseGlow 2.8s ease-in-out infinite
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: all .65s ease
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0)
+        }
+
+        .hero-card {
+            transform: rotate(-2deg)
+        }
+
+        .compact-head {
+            margin-bottom: 1.25rem !important
+        }
+
+        .compact-head h1, .compact-head h2 {
+            line-height: 1.05
+        }
+
+        .compact-head p {
+            margin-top: .75rem !important;
+            font-size: 1.02rem !important;
+            line-height: 1.6 !important
+        }
+
+        .fit-two-col {
+            display: grid;
+            grid-template-columns:1fr 1fr;
+            gap: 1.1rem;
+            align-items: stretch
+        }
+
+        .panel-fit {
+            border-radius: 1.8rem;
+            background: rgba(255, 255, 255, .92);
+            border: 1px solid rgba(148, 163, 184, .2);
+            box-shadow: 0 16px 40px rgba(15, 23, 42, .10);
+            padding: 1.1rem;
+            overflow: hidden;
+            min-height: 390px;
+            height: 390px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center
+        }
+
+        .video-frame {
+            width: 100%;
+            border-radius: 2rem;
+            overflow: hidden;
+            background: #000;
+            box-shadow: 0 18px 40px rgba(2, 6, 23, .18);
+            display: flex;
+            flex-direction: column;
+            min-height: 390px;
+            height: 390px
+        }
+
+        .video-frame video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            background: #000
+        }
+
+        .hero-video {
+            width: 100%;
+            max-width: 860px;
+            height: 430px;
+            min-height: 430px;
+            margin: 0 auto;
+            border-radius: 2rem;
+            overflow: hidden;
+            background: #000;
+            box-shadow: 0 18px 40px rgba(2, 6, 23, .18)
+        }
+
+        .hero-video video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block
+        }
+
+        .code-card {
+            position: relative;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            border: 1px solid rgba(148, 163, 184, .18);
+            background: linear-gradient(180deg, #0b1220 0%, #111827 100%);
+            box-shadow: 0 20px 60px rgba(2, 6, 23, .28);
+            min-height: 390px;
+            height: 390px
+        }
+
+        .code-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: .8rem 1rem;
+            border-bottom: 1px solid rgba(148, 163, 184, .16);
+            background: rgba(255, 255, 255, .03)
+        }
+
+        .code-meta {
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+            color: #93c5fd;
+            font-size: .72rem;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            font-weight: 800
+        }
+
+        .code-dots {
+            display: flex;
+            gap: .38rem
+        }
+
+        .code-dots span {
+            width: .72rem;
+            height: .72rem;
+            border-radius: 999px;
+            display: inline-block
+        }
+
+        .code-dots span:nth-child(1) {
+            background: #fb7185
+        }
+
+        .code-dots span:nth-child(2) {
+            background: #fbbf24
+        }
+
+        .code-dots span:nth-child(3) {
+            background: #4ade80
+        }
+
+        .code-card pre {
+            margin: 0;
+            padding: 1rem 1rem 1.15rem;
+            overflow: auto;
+            color: #d1d5db;
+            font-size: .94rem;
+            line-height: 1.72;
+            white-space: pre-wrap
+        }
+
+        .copy-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: .45rem;
+            border: 1px solid rgba(255, 255, 255, .12);
+            background: rgba(255, 255, 255, .06);
+            color: #e2e8f0;
+            padding: .45rem .8rem;
+            border-radius: .8rem;
+            font-size: .78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .2s ease
+        }
+
+        .copy-btn:hover {
+            transform: translateY(-1px);
+            background: rgba(255, 255, 255, .12)
+        }
+
+        .copy-btn.copied {
+            color: #86efac;
+            border-color: rgba(134, 239, 172, .35)
+        }
+
+        .task-shell {
+            position: relative;
+            overflow: hidden
+        }
+
+        .task-shell::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top left, rgba(25, 212, 229, .18), transparent 28%), radial-gradient(circle at bottom right, rgba(124, 58, 237, .16), transparent 26%);
+            pointer-events: none
+        }
+
+
+
+        .solo-code-wrap {
+            max-width: 980px;
+            margin: 0 auto;
+        }
+
+        .code-card.tall-center {
+            min-height: 500px;
+            height: 500px;
+            border-radius: 2rem;
+        }
+
+        .code-card.tall-center pre {
+            display: flex;
+            align-items: center;
+            min-height: calc(500px - 66px);
+            font-size: 1rem;
+            line-height: 1.9;
+            padding: 1.5rem 1.4rem 1.6rem;
+        }
+
+        .code-card.tall-center code {
+            display: block;
+            width: 100%;
+        }
+
+        @media (max-width: 900px) {
+            .fit-two-col {
+                grid-template-columns:1fr
+            }
+
+            .slide {
+                padding: .75rem .75rem 1rem
+            }
+
+            .panel-fit, .video-frame, .code-card, .hero-video {
+                height: 320px;
+                min-height: 320px
+            }
+
+            .code-card.tall-center {
+                height: 380px;
+                min-height: 380px
+            }
+
+            .code-card.tall-center pre {
+                min-height: calc(380px - 66px);
+                font-size: .92rem;
+                line-height: 1.75;
+                padding: 1rem 1rem 1.15rem
+            }
+        }
+    </style>
+</head>
+<body class="text-deep">
+<header class="h-[82px] glass border-b border-slate-200 flex items-center justify-between px-5 md:px-10 relative z-20">
+    <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-cyanBrand flex items-center justify-center shadow-glow">
+            <div class="w-7 h-4 rounded-full bg-deep flex items-center justify-center text-[8px] text-cyanBrand font-black">
+                &gt;_
+            </div>
+        </div>
+        <div class="leading-none">
+            <div class="font-black text-xl tracking-tight text-ink">PDP</div>
+            <div class="font-bold text-sm text-cyanBrand">Junior</div>
+        </div>
+    </div>
+    <div class="flex items-center gap-3">
+        <button class="w-10 h-10 rounded-full border border-slate-300 bg-white text-slate-500 hover:text-cyanBrand hover:border-cyanBrand transition"
+                id="prevBtn"><i class="fa-solid fa-chevron-left"></i></button>
+        <div class="px-4 py-2 rounded-full bg-slate-100 text-slate-600 font-mono font-bold text-sm" id="counter">1 /
+            11
+        </div>
+        <button class="w-10 h-10 rounded-full bg-cyanBrand text-white shadow-glow hover:scale-105 transition"
+                id="nextBtn"><i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+</header>
+<main class="slider-window" id="touchArea">
+    <div class="slides-wrapper" id="slidesWrapper">
+
+        <section class="slide bg-slate-950 text-white relative custom-scrollbar diamond-bg">
+            <div class="absolute top-10 left-8 md:left-16 w-72 h-72 bg-cyanBrand/25 blur-3xl rounded-full animate-float"></div>
+            <div class="absolute bottom-10 right-10 w-80 h-80 bg-violetSoft/20 blur-3xl rounded-full animate-float"
+                 style="animation-delay:1.2s"></div>
+            <div class="slide-inner min-h-full flex items-center justify-center relative z-10">
+                <div class="max-w-5xl text-center">
+                    <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-cyanBrand/15 border border-cyanBrand/30 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs md:text-sm mb-6">
+                        <i class="fa-solid fa-computer-mouse"></i> Dars 10
+                    </div>
+                    <div class="flex items-center justify-center gap-5 md:gap-8 mb-8 flex-wrap">
+                        <div class="w-24 h-24 rounded-[2rem] bg-white/10 border border-white/15 flex items-center justify-center animate-glow">
+                            <i class="fa-solid fa-camera text-5xl text-cyanBrand"></i></div>
+                        <div class="w-24 h-24 rounded-full bg-white/10 border border-white/15 flex items-center justify-center animate-glow">
+                            <i class="fa-solid fa-hand text-5xl text-pinkSoft"></i></div>
+                        <div class="w-28 h-20 rounded-[2rem] bg-white/10 border border-white/15 flex items-center justify-center animate-glow">
+                            <i class="fa-solid fa-computer-mouse text-5xl text-violetSoft"></i></div>
+                    </div>
+                    <div class="bg-cyanBrand text-slate-950 rounded-[2.4rem] px-8 py-10 shadow-glow hero-card border-4 border-white/10">
+                        <h1 class="text-5xl md:text-7xl font-black tracking-tighter leading-tight">Virtual mouse</h1>
+                        <p class="mt-5 text-xl md:text-3xl font-extrabold">Qo‘l harakati orqali sichqonchani
+                            boshqarish</p>
+                        <p class="mt-3 text-lg md:text-2xl font-bold">Dars 10</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide bg-white grid-bg custom-scrollbar fit-slide">
+            <div class="slide-inner py-2 md:py-3">
+                <div class="text-center mb-10 reveal compact-head">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">
+                        Kirish
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Darsning umumiy ko‘rinishi</h2>
+                </div>
+                <div class="reveal flex items-center justify-center">
+                    <div class="hero-video">
+                        <video autoplay controls loop muted playsinline preload="auto" src="1.mp4"></video>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section
+                class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+            <div class="slide-inner py-2 md:py-3 relative z-10">
+                <div class="text-center reveal compact-head mb-6">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">
+                        1-qadam
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Dastlab loyihamizga kamerani to‘g‘irlab
+                        olamiz</h2></div>
+                <div class="fit-two-col">
+                    <div class="panel-fit reveal">
+                        <div class="grid gap-4 h-full content-center">
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-camera-rotate"></i>
+                                </div>
+                                <div class="font-black text-xl mb-2">Maqsad</div>
+                                <p class="text-slate-600">Kamera tasvirini foydalanuvchiga qulay ko‘rinishga keltirib,
+                                    keyingi jarayonlar uchun tayyorlaymiz.</p></div>
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-circle-info"></i></div>
+                                <div class="font-black text-xl mb-2">Natija</div>
+                                <p class="text-slate-600">Qo‘l ko‘rinishi aniq bo‘ladi va keyingi bosqichlar barqaror
+                                    ishlaydi.</p></div>
+                        </div>
+                    </div>
+                    <div class="video-frame reveal">
+                        <video autoplay controls loop muted playsinline preload="auto" src="2.mp4"></video>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section
+                class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+            <div class="slide-inner py-2 md:py-3 relative z-10">
+                <div class="text-center reveal compact-head mb-6">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">
+                        2-qadam
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Qo‘l skeletini chizish</h2></div>
+                <div class="fit-two-col">
+                    <div class="panel-fit reveal">
+                        <div class="grid gap-4 h-full content-center">
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-hand-dots"></i></div>
+                                <div class="font-black text-xl mb-2">Vazifa</div>
+                                <p class="text-slate-600">Qo‘l nuqtalari va ularning o‘zaro bog‘lanishlari ekranga
+                                    chiziladi.</p></div>
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-diagram-project"></i>
+                                </div>
+                                <div class="font-black text-xl mb-2">Foyda</div>
+                                <p class="text-slate-600">Barmoqlar holatini tekshirish osonlashadi.</p></div>
+                        </div>
+                    </div>
+                    <div class="video-frame reveal">
+                        <video autoplay controls loop muted playsinline preload="auto" src="3.mp4"></video>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section
+                class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+            <div class="slide-inner py-2 md:py-3 relative z-10">
+                <div class="text-center reveal compact-head mb-6">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">
+                        3-qadam
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">PyAutoGUI kutubxonasiga tegishli kodlarni
+                        chaqirib olamiz</h2></div>
+                <div class="reveal max-w-5xl mx-auto">
+                    <div class="code-card" style="height:auto; min-height:0;">
+                        <div class="code-toolbar">
+                            <div class="code-meta">
+                                <div class="code-dots"><span></span><span></span><span></span></div>
+                                <span>pyautogui setup</span></div>
+                            <button class="copy-btn" onclick="copyCode(this)" type="button"><i
+                                    class="fa-regular fa-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre><code>import pyautogui
+
+pyautogui.FAILSAFE = False
+screen_width, screen_height = pyautogui.size()
+clicked = False
+double_clicked = False</code></pre>
+                    </div>
+                    <div class="grid md:grid-cols-3 gap-4 mt-4">
+                        <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/85 shadow-soft">
+                            <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-display"></i></div>
+                            <div class="font-black text-xl mb-2">Ekran o‘lchami</div>
+                            <p class="text-slate-600">Kursorni to‘g‘ri boshqarish uchun monitorning eni va bo‘yi olinadi.</p>
+                        </div>
+                        <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/85 shadow-soft">
+                            <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-shield"></i></div>
+                            <div class="font-black text-xl mb-2">Failsafe</div>
+                            <p class="text-slate-600">Kursor harakati uzluksiz ishlashi uchun xavfsizlik cheklovi moslanadi.</p>
+                        </div>
+                        <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/85 shadow-soft">
+                            <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-computer-mouse"></i></div>
+                            <div class="font-black text-xl mb-2">Holat bayroqlari</div>
+                            <p class="text-slate-600">Click va double click uchun boshlang‘ich qiymatlar tayyorlab olinadi.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section
+                class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+            <div class="slide-inner py-2 md:py-3 relative z-10">
+                <div class="text-center reveal compact-head mb-6">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">
+                        4-qadam
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Kamera orqali qo‘l harakati yordamida
+                        sichqonchani boshqarish</h2></div>
+                <div class="fit-two-col">
+                    <div class="code-card reveal">
+                        <div class="code-toolbar">
+                            <div class="code-meta">
+                                <div class="code-dots"><span></span><span></span><span></span></div>
+                                <span>move cursor</span></div>
+                            <button class="copy-btn" onclick="copyCode(this)" type="button"><i
+                                    class="fa-regular fa-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre><code>landmarks = hand.landmark
+index_x = int(landmarks[8].x * screen_width)
+index_y = int(landmarks[8].y * screen_height)
+pyautogui.moveTo(index_x, index_y)</code></pre>
+                    </div>
+                    <div class="video-frame reveal">
+                        <video autoplay controls loop muted playsinline preload="auto" src="4.mp4"></video>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <section class="slide bg-white custom-scrollbar fit-slide">
+            <div class="slide-inner mini-gap w-full">
+                <div class="w-full max-w-5xl mx-auto reveal">
+                    <div class="text-center mb-8 compact-head">
+                        <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">
+                            Mustaqil ish
+                        </div>
+                        <h2 class="text-4xl md:text-5xl font-black tracking-tight">Faqat ko‘rsatgich barmoq ko‘tarilganda
+                            sichqoncha boshqarilsin</h2>
+                    </div>
+                    <div class="rounded-[2rem] border border-slate-200 bg-[linear-gradient(135deg,#f8fcff_0%,#eef8ff_55%,#f7fbff_100%)] shadow-soft p-8 md:p-10 relative overflow-hidden">
+                        <div class="absolute -top-10 -left-10 w-40 h-40 rounded-full bg-cyanBrand/10 blur-2xl"></div>
+                        <div class="absolute -bottom-12 -right-8 w-44 h-44 rounded-full bg-violetSoft/10 blur-2xl"></div>
+                        <div class="relative z-10 grid md:grid-cols-2 gap-5 items-stretch">
+                            <div class="rounded-[1.6rem] p-6 border border-slate-200 bg-white/90 shadow-sm">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-hand-pointer"></i></div>
+                                <div class="font-black text-2xl mb-2">Shart</div>
+                                <p class="text-slate-600 text-lg leading-8">Faqat ko‘rsatgich barmoq ochiq bo‘lsa, kursor harakatlansin.</p>
+                            </div>
+                            <div class="rounded-[1.6rem] p-6 border border-slate-200 bg-white/90 shadow-sm">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-filter"></i></div>
+                                <div class="font-black text-2xl mb-2">Foyda</div>
+                                <p class="text-slate-600 text-lg leading-8">Keraksiz harakatlar kamayadi va boshqaruv aniqroq bo‘ladi.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide bg-white custom-scrollbar">
+            <div class="slide-inner mini-gap">
+                <div class="text-center mb-8 reveal compact-head">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">
+                        Mustaqil ish
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Ko‘rsatgich, o‘rta va nomsiz barmoqlar
+                        ochilganda click bo‘lsin</h2></div>
+                <div class="fit-two-col">
+                    <div class="panel-fit reveal">
+                        <div class="grid gap-4 h-full content-center">
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-computer-mouse"></i>
+                                </div>
+                                <div class="font-black text-xl mb-2">Click</div>
+                                <p class="text-slate-600">Ikki barmoq kombinatsiyasi bosish buyrug‘iga
+                                    aylantiriladi.</p></div>
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-laptop"></i></div>
+                                <div class="font-black text-xl mb-2">Amaliy natija</div>
+                                <p class="text-slate-600">Sichqoncha bosish harakati qo‘l bilan bajariladi.</p></div>
+                        </div>
+                    </div>
+                    <div class="video-frame reveal">
+                        <video autoplay controls loop muted playsinline preload="auto" src="6.mp4"></video>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section
+                class="slide bg-[linear-gradient(135deg,#f7fbff_0%,#eef7ff_46%,#f6faff_100%)] custom-scrollbar task-shell">
+            <div class="slide-inner py-2 md:py-3 relative z-10">
+                <div class="text-center reveal compact-head mb-6">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">
+                        Mustaqil ish
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Agar hamma barmoqlar ochilsa fayl va
+                        papkalarni ochish imkoniyati berilsin</h2></div>
+                <div class="fit-two-col">
+                    <div class="panel-fit reveal">
+                        <div class="grid gap-4 h-full content-center">
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-folder-open"></i></div>
+                                <div class="font-black text-xl mb-2">Ochish amali</div>
+                                <p class="text-slate-600">Barcha barmoqlar ochiq holatda fayl yoki papka ochish
+                                    harakatini ulash mumkin.</p></div>
+                            <div class="rounded-[1.6rem] p-5 border border-slate-200 bg-white/80">
+                                <div class="text-3xl text-cyanBrand mb-3"><i class="fa-solid fa-desktop"></i></div>
+                                <div class="font-black text-xl mb-2">Ishlatish</div>
+                                <p class="text-slate-600">Bu holat double click yoki maxsus buyruq bilan bog‘lanadi.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="video-frame reveal">
+                        <video autoplay controls loop muted playsinline preload="auto" src="7.mp4"></video>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <section class="slide bg-white custom-scrollbar">
+            <div class="slide-inner mini-gap">
+                <div class="text-center mb-8 reveal compact-head">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">
+                        5-qadam
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Ko‘rsatgich va o‘rta barmoqlar yordamida
+                        scroll qilish</h2></div>
+                <div class="fit-two-col">
+                    <div class="code-card reveal">
+                        <div class="code-toolbar">
+                            <div class="code-meta">
+                                <div class="code-dots"><span></span><span></span><span></span></div>
+                                <span>scroll logic</span></div>
+                            <button class="copy-btn" onclick="copyCode(this)" type="button"><i
+                                    class="fa-regular fa-copy"></i> Copy
+                            </button>
+                        </div>
+                        <pre><code>if index_middle:
+    if prev_index_y is not None:
+        dy = prev_index_y - index_y
+        if abs(dy) > 20:
+            pyautogui.scroll(-dy // 2)
+    prev_index_y = index_y
+else:
+    prev_index_y = None</code></pre>
+                    </div>
+                    <div class="video-frame reveal">
+                        <video autoplay controls loop muted playsinline preload="auto" src="8.mp4"></video>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide bg-white custom-scrollbar fit-slide">
+            <div class="slide-inner py-2 md:py-3">
+                <div class="text-center mb-10 reveal compact-head">
+                    <div class="inline-block px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs mb-4">
+                        Homework
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-black tracking-tight">Oldingi darsdagi ovozni ko‘tarish yoki
+                        tushirish qismini shu loyihaga qo‘shing</h2></div>
+                <div class="reveal flex items-center justify-center">
+                    <div class="video-frame w-full max-w-4xl" style="height:430px; min-height:430px;">
+                        <video autoplay controls loop muted playsinline preload="auto" src="9.mp4"></video>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide bg-slate-950 text-white relative custom-scrollbar diamond-bg">
+            <div class="slide-inner min-h-full flex items-center justify-center relative z-10">
+                <div class="max-w-4xl text-center">
+                    <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-cyanBrand/15 border border-cyanBrand/30 text-cyanBrand font-black uppercase tracking-[0.18em] text-xs md:text-sm mb-6">
+                        <i class="fa-solid fa-circle-question"></i> Yakun
+                    </div>
+                    <h2 class="text-5xl md:text-7xl font-black tracking-tighter leading-tight">Mavzu shulardan iborat
+                        edi</h2>
+                    <p class="mt-5 text-xl md:text-3xl font-extrabold text-slate-200">Savollar?</p></div>
+            </div>
+        </section>
+
+    </div>
+</main>
+<script>
+    function copyCode(btn) {
+        const code = btn.closest('.code-card').querySelector('code, pre').innerText;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.classList.add('copied');
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
+            setTimeout(() => {
+                btn.classList.remove('copied');
+                btn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy';
+            }, 1400);
+        });
+    }
+
+    const slidesWrapper = document.getElementById('slidesWrapper');
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counter = document.getElementById('counter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    let current = 0;
+
+    function updateSlide() {
+        slidesWrapper.style.transform = `translateX(-${current * 100}%)`;
+        counter.textContent = `${current + 1} / ${slides.length}`;
+        prevBtn.disabled = current === 0;
+        nextBtn.disabled = current === slides.length - 1;
+        prevBtn.classList.toggle('opacity-50', current === 0);
+        nextBtn.classList.toggle('opacity-50', current === slides.length - 1);
+        revealCurrent();
+    }
+
+    function revealCurrent() {
+        slides[current].querySelectorAll('.reveal').forEach((el, i) => {
+            setTimeout(() => el.classList.add('active'), i * 80);
+        });
+    }
+
+    prevBtn.addEventListener('click', () => {
+        if (current > 0) {
+            current--;
+            updateSlide();
+        }
+    });
+    nextBtn.addEventListener('click', () => {
+        if (current < slides.length - 1) {
+            current++;
+            updateSlide();
+        }
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' && current < slides.length - 1) {
+            current++;
+            updateSlide();
+        }
+        if (e.key === 'ArrowLeft' && current > 0) {
+            current--;
+            updateSlide();
+        }
+    });
+    let startX = 0;
+    const touchArea = document.getElementById('touchArea');
+    touchArea.addEventListener('touchstart', (e) => startX = e.changedTouches[0].screenX, {passive: true});
+    touchArea.addEventListener('touchend', (e) => {
+        const diff = e.changedTouches[0].screenX - startX;
+        if (diff < -50 && current < slides.length - 1) {
+            current++;
+            updateSlide();
+        }
+        if (diff > 50 && current > 0) {
+            current--;
+            updateSlide();
+        }
+    }, {passive: true});
+    updateSlide();
+</script>
+</body>
+</html>

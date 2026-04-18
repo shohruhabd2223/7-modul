@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDP Junior Mentor Guide — PyAutoGUI va Threading</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cyanBrand: '#00D1D1',
+            deep: '#0F172A',
+            ink: '#0B233C',
+            violetSoft: '#7C3AED',
+            pinkSoft: '#EC4899',
+            emeraldSoft: '#10B981',
+            amberSoft: '#F59E0B'
+          },
+          boxShadow: {
+            glow: '0 0 45px rgba(0,209,209,.18)',
+            soft: '0 20px 60px rgba(15,23,42,.18)'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Montserrat', sans-serif; background:#0F172A; color:#E5EEF7; }
+    .font-mono { font-family: 'Fira Code', monospace; }
+    .glass { background: rgba(15,23,42,.82); backdrop-filter: blur(16px); }
+    .card { background: linear-gradient(180deg, rgba(30,41,59,.96), rgba(15,23,42,.96)); border:1px solid rgba(148,163,184,.14); }
+    .card:hover { border-color: rgba(0,209,209,.35); transform: translateY(-2px); }
+    .timeline::before { content:''; position:absolute; left:20px; top:0; bottom:0; width:2px; background:linear-gradient(to bottom, #00D1D1, #7C3AED, #EC4899); }
+    .dot { position:absolute; left:10px; top:28px; width:22px; height:22px; border-radius:999px; background:#0F172A; border:4px solid #00D1D1; z-index:10; }
+    .tip { background: rgba(251,191,36,.08); border-left: 4px solid #FBBF24; }
+    .prompt { background: rgba(124,58,237,.12); border:1px dashed rgba(167,139,250,.45); }
+    .code { background:#0b1220; border:1px solid rgba(148,163,184,.16); }
+    .hero-grid { background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 28px 28px; }
+  </style>
+</head>
+<body class="min-h-screen selection:bg-cyanBrand selection:text-deep">
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="absolute top-0 right-0 w-[32rem] h-[32rem] rounded-full bg-violetSoft/20 blur-3xl"></div>
+    <div class="absolute bottom-0 left-0 w-[32rem] h-[32rem] rounded-full bg-cyanBrand/10 blur-3xl"></div>
+  </div>
+
+  <header class="glass sticky top-0 z-50 h-20 border-b border-white/10">
+    <div class="max-w-7xl mx-auto h-full px-6 lg:px-10 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-cyanBrand flex items-center justify-center shadow-glow">
+          <div class="w-6 h-3 rounded-full bg-deep flex items-center justify-center text-[6px] text-cyanBrand font-black">&gt;_</div>
+        </div>
+        <div class="leading-none">
+          <div class="text-white font-black text-xl tracking-tight">Mentor <span class="text-cyanBrand">Guide</span></div>
+          <div class="text-[11px] uppercase tracking-[0.2em] text-slate-400 font-bold mt-1">PyAutoGUI va Threading darsi</div>
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-6 text-sm font-bold text-slate-300">
+        <a href="#maqsad" class="hover:text-white">Maqsad</a>
+        <a href="#xarita" class="hover:text-white">Dars xaritasi</a>
+        <a href="#promptlar" class="hover:text-white">Promptlar</a>
+        <a href="#homework" class="hover:text-white">Homework</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 md:px-8 lg:px-10 py-10 md:py-14">
+    <section class="relative overflow-hidden rounded-[2rem] border border-white/10 bg-slate-900 hero-grid p-8 md:p-12 mb-12 shadow-glow">
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(124,58,237,.22),transparent_30%),radial-gradient(circle_at_bottom_left,rgba(0,209,209,.18),transparent_28%)]"></div>
+      <div class="relative z-10 grid lg:grid-cols-[1.2fr_0.8fr] gap-10 items-center">
+        <div>
+          <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cyanBrand/15 text-cyanBrand font-black tracking-widest uppercase text-xs border border-cyanBrand/20 mb-5">
+            Teacher version
+          </div>
+          <h1 class="text-4xl md:text-5xl font-black text-white leading-tight tracking-tight mb-5">
+            PyAutoGUI va Threading uchun <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyanBrand via-sky-300 to-violetSoft">teacher qo‘llanma</span><br>
+            o‘quvchi sayti bilan bir xil yo‘nalishda
+          </h1>
+          <p class="text-slate-300 text-lg leading-relaxed max-w-3xl mb-6">
+            Bu qo‘llanma o‘qituvchiga darsni aniq va bir xil ritmda o‘tishga yordam beradi. Mavzular o‘quvchi saytiga mos ketma-ketlikda tuzilgan: PyAutoGUI kirish, sichqoncha va klaviatura boshqaruvi, size va screenshot, Threading nazariyasi, oddiy usul va threading farqi, mustaqil ishlar hamda homework.
+          </p>
+          <div class="grid sm:grid-cols-3 gap-4 max-w-3xl">
+            <div class="rounded-2xl border border-white/10 bg-slate-800/80 p-4">
+              <div class="text-cyanBrand text-xl mb-2"><i class="fas fa-bullseye"></i></div>
+              <div class="text-xs uppercase tracking-widest text-slate-400 font-bold">Maqsad</div>
+              <div class="text-white font-black mt-1">Automation + threading logic</div>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-slate-800/80 p-4">
+              <div class="text-emeraldSoft text-xl mb-2"><i class="fas fa-clock"></i></div>
+              <div class="text-xs uppercase tracking-widest text-slate-400 font-bold">Dars vaqti</div>
+              <div class="text-white font-black mt-1">70–90 daqiqa</div>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-slate-800/80 p-4">
+              <div class="text-pinkSoft text-xl mb-2"><i class="fas fa-laptop-code"></i></div>
+              <div class="text-xs uppercase tracking-widest text-slate-400 font-bold">Amaliy qism</div>
+              <div class="text-white font-black mt-1">PyAutoGUI + Threading</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="rounded-[2rem] border border-white/10 bg-slate-800 p-6 shadow-soft">
+            <div class="grid grid-cols-3 gap-3 mb-4">
+              <div class="rounded-2xl bg-cyanBrand/10 border border-cyanBrand/20 p-4 text-center">
+                <i class="fa-solid fa-computer-mouse text-cyanBrand text-3xl"></i>
+                <div class="mt-2 text-xs text-slate-300 font-bold">PyAutoGUI</div>
+              </div>
+              <div class="rounded-2xl bg-violetSoft/10 border border-violetSoft/20 p-4 text-center">
+                <i class="fa-solid fa-code-branch text-violetSoft text-3xl"></i>
+                <div class="mt-2 text-xs text-slate-300 font-bold">Threading</div>
+              </div>
+              <div class="rounded-2xl bg-pinkSoft/10 border border-pinkSoft/20 p-4 text-center">
+                <i class="fa-brands fa-python text-pinkSoft text-3xl"></i>
+                <div class="mt-2 text-xs text-slate-300 font-bold">Python</div>
+              </div>
+            </div>
+            <div class="rounded-3xl bg-slate-900 border border-white/10 p-5">
+              <div class="text-white font-black text-lg mb-2">Darsdagi asosiy oqim</div>
+              <div class="text-slate-400 text-sm leading-relaxed">Nazariya → amaliy kod → vizual tushuntirish → mustaqil ish → homework → extra homework.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="maqsad" class="mb-12">
+      <div class="card rounded-[2rem] p-8 md:p-10 transition-all">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Darsning asosiy maqsadi</div>
+            <h2 class="text-3xl font-black text-white">O‘quvchi dars oxirida nimani bilishi kerak?</h2>
+          </div>
+          <div class="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-sm font-bold text-slate-300">Beginner friendly</div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-6 text-slate-300 leading-relaxed">
+          <div class="rounded-2xl bg-slate-900/70 border border-white/10 p-6">
+            O‘quvchi <b class="text-white">PyAutoGUI yordamida sichqoncha va klaviaturani avtomatik boshqarish</b>, shuningdek <b class="text-white">size()</b> va <b class="text-white">screenshot()</b> kabi funksiyalarni amalda ishlata olishi kerak.
+          </div>
+          <div class="rounded-2xl bg-slate-900/70 border border-white/10 p-6">
+            O‘quvchi <b class="text-white">threading nima ekanini</b>, oddiy usul va parallel ishlash o‘rtasidagi farqni tushunishi, <b class="text-white">Thread(target=...)</b> orqali kichik misollarni yozib ko‘rishi kerak.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="xarita" class="mb-12">
+      <div class="mb-6">
+        <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Step by step</div>
+        <h2 class="text-3xl font-black text-white">Dars o‘tish xaritasi</h2>
+      </div>
+
+      <div class="relative timeline pl-14 space-y-8">
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black text-xs uppercase tracking-widest border border-cyanBrand/20">1-qadam · kirish</span>
+            <span class="text-xs text-slate-400 font-bold">6–8 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">PyAutoGUI ni sodda va xavfsiz tushuntiring</h3>
+          <p class="text-slate-300 leading-relaxed mb-4">PyAutoGUI bu kompyuter bilan avtomatik ishlashga yordam beradigan kutubxona ekanini ayting. Sichqoncha yurishi, bosishi, yozish va screenshot olishini bir gap bilan bog‘lang.</p>
+          <div class="tip rounded-r-2xl p-4 text-sm text-amber-100/90 leading-relaxed">FAILSAFE ni albatta ayting: kursor burchakka borib qolsa dastur to‘xtashi mumkin.</div>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#38BDF8"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-sky-400/10 text-sky-300 font-black text-xs uppercase tracking-widest border border-sky-400/20">2-qadam · Sichqoncha amaliyoti</span>
+            <span class="text-xs text-slate-400 font-bold">8–10 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">moveTo, click va doubleClick ni ketma-ket ko‘rsating</h3>
+          <p class="text-slate-300 leading-relaxed mb-5">O‘quvchi kursor ekranda haqiqatan harakatlanayotganini ko‘rishi kerak. Har bir kod satridan keyin “hozir nima bo‘ldi?” deb so‘rab, interaktiv olib boring.</p>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>pyautogui.moveTo(100, 200, duration=1)
+pyautogui.click(300, 400)
+pyautogui.doubleClick()</pre></div>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#44B78B"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-emerald-400/10 text-emerald-300 font-black text-xs uppercase tracking-widest border border-emerald-400/20">3-qadam · Klaviatura amaliyoti</span>
+            <span class="text-xs text-slate-400 font-bold">6–8 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">write va press farqini ko‘rsatib bering</h3>
+          <p class="text-slate-300 leading-relaxed mb-4">write matn yozishini, press esa bitta tugmani bosishini ko‘rsating. Ism yozib, keyin enter bosish misoli yaxshi ishlaydi.</p>
+          <div class="grid md:grid-cols-2 gap-5">
+            <div class="rounded-2xl border border-white/10 bg-slate-900 p-5">
+              <div class="font-black text-white mb-2">write()</div>
+              <div class="text-sm text-slate-400">Matnni avtomatik yozib beradi.</div>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-slate-900 p-5">
+              <div class="font-black text-white mb-2">press()</div>
+              <div class="text-sm text-slate-400">Klaviaturadagi aniq tugmani bosadi.</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#EC4899"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-pinkSoft/10 text-pinkSoft font-black text-xs uppercase tracking-widest border border-pinkSoft/20">4-qadam · Screen tools</span>
+            <span class="text-xs text-slate-400 font-bold">6–8 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">size va screenshot orqali ekranni boshqarish g‘oyasini tushuntiring</h3>
+          <p class="text-slate-300 leading-relaxed mb-5">Bu qismda koordinata va ekran o‘lchami bir-biriga bog‘liqligini ayting. Screenshot esa natijani saqlash uchun ishlatilishini ta’kidlang.</p>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>screen_size = pyautogui.size()
+image = pyautogui.screenshot()
+image.save("rasm.png")</pre></div>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#FBBF24"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-amber-300/10 text-amber-300 font-black text-xs uppercase tracking-widest border border-amber-300/20">5-qadam · Threading kirish</span>
+            <span class="text-xs text-slate-400 font-bold">8–10 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Threading ni restoran yoki bir nechta ish misolida tushuntiring</h3>
+          <p class="text-slate-300 leading-relaxed mb-5">“Bir vaqtning o‘zida bir nechta ish bajarish” degan sodda ta’rif bering. Navbat bilan bajarish va parallelga yaqin bajarish farqini 3 ta stul misoli bilan ko‘rsating.</p>
+          <div class="grid md:grid-cols-2 gap-5">
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5"><div class="text-white font-black mb-2">Oddiy usul</div><div class="text-sm text-slate-400">3s + 5s + 2s = 10s</div></div>
+            <div class="rounded-2xl bg-slate-900 border border-white/10 p-5"><div class="text-white font-black mb-2">Threading</div><div class="text-sm text-slate-400">Vaqt qisqaradi, tartib o‘zgarishi mumkin</div></div>
+          </div>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#00D1D1"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-cyanBrand/10 text-cyanBrand font-black text-xs uppercase tracking-widest border border-cyanBrand/20">6-qadam · Oddiy kod</span>
+            <span class="text-xs text-slate-400 font-bold">6–8 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Funksiyalar ketma-ket ishlaganda umumiy vaqt yig‘ilishini ko‘rsating</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>def table():
+    ...
+
+def table2():
+    ...
+
+def table3():
+    ...
+
+table()
+table2()
+table3()</pre></div>
+          <p class="text-slate-300 leading-relaxed">PDF dagi misolda shu usul bilan umumiy vaqt 10 sekund bo‘lib tushuntirilganini ayting.</p>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#7C3AED"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-violetSoft/10 text-violetSoft font-black text-xs uppercase tracking-widest border border-violetSoft/20">7-qadam · Thread ochish</span>
+            <span class="text-xs text-slate-400 font-bold">8–10 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">threading.Thread(target=...) ni amalda yozdiring</h3>
+          <div class="code rounded-3xl p-5 mb-4 font-mono text-sm text-slate-200 overflow-x-auto"><pre>import threading
+
+t1 = threading.Thread(target=table)
+t2 = threading.Thread(target=table2)
+t3 = threading.Thread(target=table3)
+
+t1.start()
+t2.start()
+t3.start()</pre></div>
+          <p class="text-slate-300 leading-relaxed">Bu yerda har bir funksiya uchun alohida ish oqimi ochilayotganini sodda tilda ayting.</p>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#38BDF8"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-sky-400/10 text-sky-300 font-black text-xs uppercase tracking-widest border border-sky-400/20">8-qadam · Savol-javob</span>
+            <span class="text-xs text-slate-400 font-bold">5–7 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">O‘quvchilarga qisqa savollar bering</h3>
+          <div class="grid md:grid-cols-2 gap-5">
+            <div class="rounded-2xl border border-white/10 bg-slate-900 p-5">
+              <div class="text-white font-black mb-3">PyAutoGUI bo‘yicha</div>
+              <ul class="space-y-2 text-sm text-slate-300">
+                <li>• moveTo nima qiladi?</li>
+                <li>• doubleClick qachon kerak?</li>
+                <li>• screenshot nimaga ishlatiladi?</li>
+                <li>• FAILSAFE nega muhim?</li>
+              </ul>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-slate-900 p-5">
+              <div class="text-white font-black mb-3">Threading bo‘yicha</div>
+              <ul class="space-y-2 text-sm text-slate-300">
+                <li>• Threading nimani anglatadi?</li>
+                <li>• Oddiy usulda vaqt nega ko‘proq?</li>
+                <li>• Thread qanday ochiladi?</li>
+                <li>• Nega chiqish tartibi o‘zgarishi mumkin?</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="relative card rounded-[2rem] p-7 md:p-8 transition-all">
+          <div class="dot" style="border-color:#EC4899"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <span class="inline-flex px-4 py-1 rounded-full bg-pinkSoft/10 text-pinkSoft font-black text-xs uppercase tracking-widest border border-pinkSoft/20">9-qadam · Mustaqil ish</span>
+            <span class="text-xs text-slate-400 font-bold">8–10 min</span>
+          </div>
+          <h3 class="text-2xl font-black text-white mb-3">Dars ichidagi topshiriqlarni nazorat qilib boring</h3>
+          <div class="grid md:grid-cols-2 gap-5">
+            <div class="rounded-2xl border border-white/10 bg-slate-900 p-5">
+              <div class="text-white font-black mb-3">PyAutoGUI task</div>
+              <p class="text-sm text-slate-300">Papka ustiga borish, ism yozish, screenshot saqlash va rasmni ochish.</p>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-slate-900 p-5">
+              <div class="text-white font-black mb-3">Threading task</div>
+              <p class="text-sm text-slate-300">2 ta funksiya ochib, oddiy va threading usulida natijani solishtirish.</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="promptlar" class="mb-12">
+      <div class="card rounded-[2rem] p-8 md:p-10 transition-all">
+        <div class="text-cyanBrand font-black uppercase tracking-[0.2em] text-xs mb-2">Mentor promptlari</div>
+        <h2 class="text-3xl font-black text-white mb-6">Darsni tez tayyorlash uchun foydali promptlar</h2>
+        <div class="grid lg:grid-cols-3 gap-5">
+          <div class="prompt rounded-2xl p-5">
+            <div class="text-white font-black mb-3">Nazariya uchun</div>
+            <p class="font-mono text-[12px] leading-relaxed text-slate-200">PyAutoGUI nima ekanini 12 yoshli bola tushunadigan tilda tushuntir. Sichqoncha, klaviatura va screenshot misollarini ishlat.</p>
+          </div>
+          <div class="prompt rounded-2xl p-5">
+            <div class="text-white font-black mb-3">Threading uchun</div>
+            <p class="font-mono text-[12px] leading-relaxed text-slate-200">Threading ni restoran yoki bir vaqtning o‘zida bajariladigan ishlar misolida juda sodda tilda tushuntir.</p>
+          </div>
+          <div class="prompt rounded-2xl p-5">
+            <div class="text-white font-black mb-3">Uyga vazifa uchun</div>
+            <p class="font-mono text-[12px] leading-relaxed text-slate-200">PyAutoGUI va Threading bo‘yicha beginner daraja uchun 4 ta homework va 1 ta extra homework yozib ber.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="homework">
+      <div class="card rounded-[2rem] p-8 md:p-10 border border-violetSoft/30 shadow-[0_0_30px_rgba(124,58,237,0.12)]">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <div class="text-violetSoft font-black uppercase tracking-[0.2em] text-xs mb-2">Homework</div>
+            <h2 class="text-3xl font-black text-white">O‘quvchi saytiga mos uyga vazifa</h2>
+          </div>
+          <div class="px-4 py-2 rounded-full bg-violetSoft/10 border border-violetSoft/20 text-sm font-bold text-violetSoft">Majburiy</div>
+        </div>
+        <ol class="space-y-3 text-slate-300 leading-relaxed list-decimal pl-6 mb-8">
+          <li>PyAutoGUI yordamida papkaga sichqoncha olib borish va bosish.</li>
+          <li>Avtomatik ism yozish va klaviatura tugmalarini ishlatish.</li>
+          <li>Screenshot olib saqlash va saqlangan rasmni avtomatik ochish.</li>
+          <li>2 ta funksiya ochib, oddiy usul va threading usulini solishtirish.</li>
+        </ol>
+
+        <div class="grid md:grid-cols-2 gap-5">
+          <div class="rounded-2xl bg-slate-900 border border-white/10 p-5">
+            <div class="text-white font-black mb-3">Extra Homework</div>
+            <ul class="space-y-2 text-sm text-slate-300">
+              <li>• PyAutoGUI va Threading ni bitta mini loyiha ichida birlashtiring.</li>
+              <li>• Thread ichida matn chiqib tursin, shu paytda pyautogui bilan avtomatik yozish ishlasin.</li>
+              <li>• Oxirida screenshot olib natijani saqlang.</li>
+            </ul>
+          </div>
+          <div class="rounded-2xl bg-slate-900 border border-white/10 p-5">
+            <div class="text-white font-black mb-3">Mentor checklist</div>
+            <ul class="space-y-2 text-sm text-slate-300">
+              <li>• FAILSAFE tushuntirildimi?</li>
+              <li>• moveTo, click, write, screenshot ishladimi?</li>
+              <li>• Thread ochish qismi tushunarli bo‘ldimi?</li>
+              <li>• Oddiy va threading farqi aytildimi?</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="py-10 border-t border-white/10 text-center text-slate-500 text-sm">
+    Mentor qo‘llanma sayti · PyAutoGUI va Threading mavzusiga moslab yangilandi
+  </footer>
+</body>
+</html>
